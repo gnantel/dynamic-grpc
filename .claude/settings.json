@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(just:*)",
+      "Bash(mise:*)",
+      "Bash(mvn:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git merge-base:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(git show:*)",
+      "Bash(git status:*)"
+    ]
+  },
+  "enabledPlugins": {
+    "spring-boot@personal": true
+  }
+}
