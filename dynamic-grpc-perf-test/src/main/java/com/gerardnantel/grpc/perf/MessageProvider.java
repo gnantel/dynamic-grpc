@@ -1,0 +1,28 @@
+package com.gerardnantel.grpc.perf;
+
+import java.io.InputStream;
+
+import com.google.common.io.ByteStreams;
+
+class MessageProvider {
+    private static final String packageResourcePath = MessageProvider.class.getPackage().getName().replace(".", "/");
+    private static final byte[] messageBytes = getMessageBytes(packageResourcePath + "/message1.proto");
+
+    static byte[] getMessageBytes() {
+        return messageBytes;
+    }
+
+    @SuppressWarnings("UnstableApiUsage")
+    private static byte[] getMessageBytes(String messageResource) {
+        try {
+            InputStream input = MessageProvider.class.getClassLoader().getResourceAsStream(messageResource);
+            if (input != null) {
+                return ByteStreams.toByteArray(input);
+            }
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+        return null;
+    }
+
+}

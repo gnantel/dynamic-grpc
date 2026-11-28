@@ -1,0 +1,44 @@
+package com.gerardnantel.grpc.message;
+
+import java.io.IOException;
+
+import com.google.protobuf.CodedOutputStream;
+
+import com.gerardnantel.grpc.field.FieldMetadata;
+import com.gerardnantel.grpc.field.serializer.AnyFieldSerializer;
+import com.gerardnantel.grpc.field.serializer.IFieldSerializer;
+import com.gerardnantel.grpc.utils.IIntegerKeyedCollection;
+
+public class MessageWriter<MessageType> {
+    private final IIntegerKeyedCollection<IFieldSerializer> fieldSerializers;
+
+    MessageWriter(IIntegerKeyedCollection<IFieldSerializer> fieldSerializers) {
+        this.fieldSerializers = fieldSerializers;
+    }
+
+    public void write(MessageType message, CodedOutputStream output) throws IOException {
+        for (IFieldSerializer fieldSerializer : fieldSerializers) {
+            fieldSerializer.serialize(message, output);
+        }
+    }
+
+    public int getSerializedSize(MessageType message) {
+        int size = 0;
+        for (IFieldSerializer fieldSerializer : fieldSerializers) {
+            size += fieldSerializer.getSerializedSize(message);
+        }
+        return size;
+    }
+
+    void addFieldSerializer(FieldMetadata fieldMetadata, IFieldSerializer fieldSerializer) {
+        IFieldSerializer existingFieldSerializer = fieldSerializers.get(fieldMetadata.getFieldNumber());
+        if (existingFieldSerializer != null) {
+            if (!(existingFieldSerializer instanceof AnyFieldSerializer)) {
+                throw new IllegalStateException("More than one Java field is annotated with the same field number and not annotated with @Any");
+            }
+            ((AnyFieldSerializer) existingFieldSerializer).addFieldSerializer(fieldMetadata.getTypeUrl(), fieldSerializer);
+        } else {
+            fieldSerializers.add(fieldMetadata.getFieldNumber(), fieldSerializer);
+        }
+    }
+}

@@ -1,0 +1,21 @@
+package com.gerardnantel.grpc.message;
+
+import com.gerardnantel.grpc.field.FieldMetadata;
+import com.gerardnantel.grpc.field.parser.IFieldParser;
+import com.gerardnantel.grpc.utils.IIntegerKeyedCollection;
+import com.gerardnantel.grpc.utils.IntegerKeyedCollectionFactory;
+
+public class MessageParserFactory {
+    private final IMessageFactory messageFactory;
+
+    MessageParserFactory(IMessageFactory messageFactory) {
+        this.messageFactory = messageFactory;
+    }
+
+    @SuppressWarnings("unchecked")
+    public <MessageType> MessageParser<MessageType> create(MessageMetadata messageMetadata) {
+        IIntegerKeyedCollection<IFieldParser> fieldParsers =
+                IntegerKeyedCollectionFactory.create(messageMetadata.getFields(), FieldMetadata::getFieldNumber);
+        return new MessageParser<>((Class<MessageType>) messageMetadata.getRawType(), fieldParsers, messageFactory);
+    }
+}

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.gerardnantel</groupId>
+        <artifactId>dynamic-grpc-parent</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../dynamic-grpc-parent</relativePath>
+    </parent>
+
+    <artifactId>dynamic-grpc</artifactId>
+
+    <properties>
+        <java.version>1.8</java.version>
+        <maven.compiler.source>${java.version}</maven.compiler.source>
+        <maven.compiler.target>${java.version}</maven.compiler.target>
+
+        <commons-lang3.version>3.8.1</commons-lang3.version>
+        <grpc.version>1.20.0</grpc.version>
+        <grpc-spring-boot-starter.version>2.4.0.RELEASE</grpc-spring-boot-starter.version>
+        <os-maven-plugin.version>1.6.2</os-maven-plugin.version>
+        <protobuf-maven-plugin.version>0.6.1</protobuf-maven-plugin.version>
+        <protoc.version>3.7.1</protoc.version>
+        <spring-boot.version>2.1.10.RELEASE</spring-boot.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.gerardnantel</groupId>
+            <artifactId>dynamic-grpc-annotations</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-core</artifactId>
+            <version>${grpc.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-protobuf</artifactId>
+            <version>${grpc.version}</version>
+        </dependency>
+        <!--        <dependency>-->
+        <!--            <groupId>io.grpc</groupId>-->
+        <!--            <artifactId>grpc-protobuf-lite</artifactId>-->
+        <!--            <version>${grpc.version}</version>-->
+        <!--        </dependency>-->
+        <dependency>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-stub</artifactId>
+            <version>${grpc.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>net.devh</groupId>
+            <artifactId>grpc-server-spring-boot-starter</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-lang3</artifactId>
+            <version>${commons-lang3.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <!--    <profiles>-->
+    <!--        <profile>-->
+    <!--            <id>generate-grpc</id>-->
+    <!--            <build>-->
+    <!--                <plugins>-->
+    <!--                    <plugin>-->
+    <!--                        <groupId>org.xolstice.maven.plugins</groupId>-->
+    <!--                        <artifactId>protobuf-maven-plugin</artifactId>-->
+    <!--                        <version>${protobuf-maven-plugin.version}</version>-->
+    <!--                        <configuration>-->
+    <!--                            &lt;!&ndash; for more information - https://www.xolstice.org/protobuf-maven-plugin/examples/protoc-artifact.html &ndash;&gt;-->
+    <!--                            <protocArtifact>com.google.protobuf:protoc:${protoc.version}:exe:${os.detected.classifier}</protocArtifact>-->
+    <!--                            <pluginId>grpc-java</pluginId>-->
+    <!--                            <pluginArtifact>io.grpc:protoc-gen-grpc-java:${grpc.version}:exe:${os.detected.classifier}</pluginArtifact>-->
+    <!--                        </configuration>-->
+    <!--                        <executions>-->
+    <!--                            <execution>-->
+    <!--                                <goals>-->
+    <!--                                    <goal>test-compile</goal>-->
+    <!--                                    <goal>test-compile-custom</goal>-->
+    <!--                                </goals>-->
+    <!--                            </execution>-->
+    <!--                        </executions>-->
+    <!--                    </plugin>-->
+    <!--                </plugins>-->
+    <!--            </build>-->
+    <!--        </profile>-->
+    <!--    </profiles>-->
+
+    <!--    <build>-->
+    <!--        <extensions>-->
+    <!--            <extension>-->
+    <!--                <groupId>kr.motd.maven</groupId>-->
+    <!--                <artifactId>os-maven-plugin</artifactId>-->
+    <!--               <version>${os-maven-plugin.version}</version>-->
+    <!--            </extension>-->
+    <!--        </extensions>-->
+    <!--        <plugins>-->
+    <!--            <plugin>-->
+    <!--                <groupId>org.xolstice.maven.plugins</groupId>-->
+    <!--                <artifactId>protobuf-maven-plugin</artifactId>-->
+    <!--                <version>${protobuf-maven-plugin.version}</version>-->
+    <!--                <configuration>-->
+    <!--                    &lt;!&ndash; for more information - https://www.xolstice.org/protobuf-maven-plugin/examples/protoc-artifact.html &ndash;&gt;-->
+    <!--                    <protocArtifact>com.google.protobuf:protoc:${protoc.version}:exe:${os.detected.classifier}</protocArtifact>-->
+    <!--                    <pluginId>grpc-java</pluginId>-->
+    <!--                    <pluginArtifact>io.grpc:protoc-gen-grpc-java:${grpc.version}:exe:${os.detected.classifier}</pluginArtifact>-->
+    <!--                </configuration>-->
+    <!--                <executions>-->
+    <!--                    <execution>-->
+    <!--                        <goals>-->
+    <!--                            <goal>test-compile</goal>-->
+    <!--                            <goal>test-compile-custom</goal>-->
+    <!--                        </goals>-->
+    <!--                    </execution>-->
+    <!--                </executions>-->
+    <!--            </plugin>-->
+    <!--        </plugins>-->
+    <!--    </build>-->
+</project>

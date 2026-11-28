@@ -1,0 +1,59 @@
+package com.gerardnantel.grpc.message;
+
+import java.lang.reflect.Type;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+
+import com.gerardnantel.grpc.field.FieldMetadata;
+
+public class MessageMetadata {
+    private final Class<?> rawType;
+    private final Type type;
+    private final String typeUrl;
+
+    private final List<FieldMetadata> fields = new ArrayList<>();
+
+    MessageMetadata(Class<?> rawType, Type type, String typeUrl) {
+        this.rawType = rawType;
+        this.type = type;
+        this.typeUrl = typeUrl;
+    }
+
+    Class<?> getRawType() {
+        return rawType;
+    }
+
+    public Type getType() {
+        return type;
+    }
+
+    String getTypeUrl() {
+        return typeUrl;
+    }
+
+    void addField(FieldMetadata field) {
+        fields.add(field);
+    }
+
+    public List<FieldMetadata> getFields() {
+        return fields.stream()
+                     .sorted(Comparator.comparingInt(FieldMetadata::getFieldNumber))
+                     .collect(Collectors.toList());
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        MessageMetadata that = (MessageMetadata) o;
+        return type.equals(that.type);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(type);
+    }
+}

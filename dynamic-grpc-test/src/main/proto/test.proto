@@ -1,0 +1,118 @@
+syntax = "proto3";
+
+package com.gerardnantel;
+
+import "any.proto";
+
+option java_multiple_files = true;
+option java_package = "com.gerardnantel.grpc.test.generated";
+option java_outer_classname = "TestProto";
+
+service Test {
+    rpc TestUnary (TestMessage) returns (TestMessage);
+}
+
+// TODO: follow proto recommended naming conventions (underscores)!
+
+message TestMessage {
+    int32 int32Field = 1;
+    uint32 unsignedInt32Field = 2;
+    sint32 signedInt32Field = 3;
+    int64 int64Field = 4;
+    uint64 unsignedInt64Field = 5;
+    sint64 signedInt64Field = 6;
+    bool boolField = 7;
+    TestEnum enumField = 8;
+    fixed64 fixed64Field = 9;
+    sfixed64 signedFixed64Field = 10;
+    double doubleField = 11;
+    string stringField = 12;
+    bytes bytesField = 13;
+    fixed32 fixed32Field = 14;
+    sfixed32 signedFixed32Field = 15;
+    float floatField = 16;
+    TestMessage messageField = 17;
+    google.protobuf.Any anyField = 18;
+
+    // Lists
+    repeated int32 int32List = 21;
+    repeated uint32 unsignedInt32List = 22;
+    repeated sint32 signedInt32List = 23;
+    repeated int64 int64List = 24;
+    repeated uint64 unsignedInt64List = 25;
+    repeated sint64 signedInt64List = 26;
+    repeated bool boolList = 27;
+    repeated TestEnum enumList = 28;
+    repeated fixed64 fixed64List = 29;
+    repeated sfixed64 signedFixed64List = 30;
+    repeated double doubleList = 31;
+    repeated string stringList = 32;
+    repeated bytes bytesList = 33;
+    repeated fixed32 fixed32List = 34;
+    repeated sfixed32 signedFixed32List = 35;
+    repeated float floatList = 36;
+    repeated TestMessage messageList = 37;
+
+    // Maps
+    map<int32, int32> int32ByInt32 = 41;
+    map<uint32, int32> int32ByUnsignedInt32 = 42;
+    map<sint32, int32> int32BySignedInt32 = 43;
+    map<int64, int32> int32ByInt64 = 44;
+    map<uint64, int32> int32ByUnsignedInt64 = 45;
+    map<sint64, int32> int32BySignedInt64 = 46;
+    map<bool, int32> int32ByBool = 47;
+    map<fixed64, int32> int32ByFixed64 = 49;
+    map<sfixed64, int32> int32BySignedFixed64 = 50;
+    map<string, int32> int32ByString = 52;
+    map<fixed32, int32> int32ByFixed32 = 54;
+    map<sfixed32, int32> int32BySignedFixed32 = 55;
+
+    map<int32, uint32> unsignedInt32ByInt32 = 62;
+    map<int32, sint32> signedInt32ByInt32 = 63;
+    map<int32, int64> int64ByInt32 = 64;
+    map<int32, uint64> unsignedInt64ByInt32 = 65;
+    map<int32, sint64> signedInt64ByInt32 = 66;
+    map<int32, bool> boolsByInt32 = 67;
+    map<int32, TestEnum> enumsByInt32 = 68;
+    map<int32, fixed64> fixed64ByInt32 = 69;
+    map<int32, sfixed64> signedFixed64ByInt32 = 70;
+    map<int32, double> doublesByInt32 = 71;
+    map<int32, string> stringsByInt32 = 72;
+    map<int32, bytes> bytesByInt32 = 73;
+    map<int32, fixed32> fixed32ByInt32 = 74;
+    map<int32, sfixed32> signedFixed32ByInt32 = 75;
+    map<int32, float> floatsByInt32 = 76;
+    map<int32, TestMessage> messagesByInt32 = 77;
+
+    oneof optional_int {
+        int32 optionalInt32Field = 80;
+    }
+
+    // NOTE: oneof's cannot include repeated fields nor maps (as maps are represented as repeated map entries)
+    oneof all_fields_union {
+        int32 int32OneOf = 81;
+        uint32 unsignedInt32OneOf = 82;
+        sint32 signedInt32OneOf = 83;
+        int64 int64OneOf = 84;
+        uint64 unsignedInt64OneOf = 85;
+        sint64 signedInt64OneOf = 86;
+        bool boolOneOf = 87;
+        TestEnum enumOneOf = 88;
+        fixed64 fixed64OneOf = 89;
+        sfixed64 signedFixed64OneOf = 90;
+        double doubleOneOf = 91;
+        string stringOneOf = 92;
+        bytes bytesOneOf = 93;
+        fixed32 fixed32OneOf = 94;
+        sfixed32 signedFixed32OneOf = 95;
+        float floatOneOf = 96;
+        TestMessage messageOneOf = 97;
+        google.protobuf.Any anyOneOf = 98;
+    }
+}
+
+enum TestEnum {
+    FIRST_VALUE = 0;
+    SECOND_VALUE = 1;
+    THIRD_VALUE = 2;
+}

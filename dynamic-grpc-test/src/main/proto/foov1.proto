@@ -1,0 +1,8 @@
+syntax = "proto3";
+
+package com.gerardnantel.v1;
+
+message Foo {
+    int32 intField = 1;
+    string stringField = 2;
+}
