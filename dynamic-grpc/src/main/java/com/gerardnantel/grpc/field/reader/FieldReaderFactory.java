@@ -72,7 +72,10 @@ public class FieldReaderFactory {
             case SFixed64:
                 return (IFieldReader<FieldType>) fixed64FieldReader;
             default:
-                throw new IllegalStateException("Unhandled field protobuf type " + field.getProtoBufType());
+                throw new IllegalStateException(
+                        "Unhandled field protobuf type "
+                                + field.getProtoBufType()
+                );
         }
     }
 

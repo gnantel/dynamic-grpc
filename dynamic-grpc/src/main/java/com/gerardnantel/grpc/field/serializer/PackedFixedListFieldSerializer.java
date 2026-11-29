@@ -33,12 +33,16 @@ public class PackedFixedListFieldSerializer<ElementType> implements IFieldSerial
     @Override
     public <MessageType> void serialize(MessageType message, CodedOutputStream output) throws IOException {
         List<ElementType> list = fieldReader.read(message);
-        if (list == null || list.isEmpty()) {
+        if (list == null
+                || list.isEmpty()) {
             return;
         }
 
         output.writeTag(fieldNumber, WireFormat.WIRETYPE_LENGTH_DELIMITED);
-        output.writeUInt32NoTag(elementSize * list.size());
+        output.writeUInt32NoTag(
+                elementSize
+                        * list.size()
+        );
         for (ElementType element : list) {
             elementWriter.write(element, output);
         }
@@ -47,11 +51,15 @@ public class PackedFixedListFieldSerializer<ElementType> implements IFieldSerial
     @Override
     public <MessageType> int getSerializedSize(MessageType message) {
         List<ElementType> list = fieldReader.read(message);
-        if (list == null || list.isEmpty()) {
+        if (list == null
+                || list.isEmpty()) {
             return 0;
         }
 
-        int dataSize = elementSize * list.size();
-        return tagSize + CodedOutputStream.computeInt32SizeNoTag(dataSize) + dataSize;
+        int dataSize = elementSize
+                * list.size();
+        return tagSize
+                + CodedOutputStream.computeInt32SizeNoTag(dataSize)
+                + dataSize;
     }
 }

@@ -31,10 +31,18 @@ public class GeneratedServiceTestRunner implements ApplicationRunner {
 
         int numRequests = applicationContext.getEnvironment().getProperty("test.requests", Integer.class, 100_000);
 
-        System.out.println("Generating " + numRequests + " test messages");
+        System.out.println(
+                "Generating "
+                        + numRequests
+                        + " test messages"
+        );
         TestMessage[] messages = messageGenerator.generate(numRequests);
 
-        System.out.println("Executing " + numRequests + " requests");
+        System.out.println(
+                "Executing "
+                        + numRequests
+                        + " requests"
+        );
 
         long start = System.nanoTime();
 
@@ -42,12 +50,17 @@ public class GeneratedServiceTestRunner implements ApplicationRunner {
             generatedService.testUnary(messages[i], new NoOpStreamObserver<>());
         }
 
-        long duration = System.nanoTime() - start;
+        long duration = System.nanoTime()
+                - start;
 
         System.out.println("Test complete");
         System.out.println();
         System.out.println("***************************************************");
-        System.out.println("Duration: " + TimeUnit.MICROSECONDS.convert(duration, TimeUnit.NANOSECONDS) + " microseconds");
+        System.out.println(
+                "Duration: "
+                        + TimeUnit.MICROSECONDS.convert(duration, TimeUnit.NANOSECONDS)
+                        + " microseconds"
+        );
         System.out.println("***************************************************");
         System.out.println();
 

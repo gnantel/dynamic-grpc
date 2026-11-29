@@ -9,7 +9,8 @@ import java.util.Map;
  * Serializes mapped values into protobuf Any fields.
  */
 public class AnyFieldSerializer implements IFieldSerializer {
-    private static final int anyTagsSize = CodedOutputStream.computeTagSize(1) + CodedOutputStream.computeTagSize(2);
+    private static final int anyTagsSize = CodedOutputStream.computeTagSize(1)
+            + CodedOutputStream.computeTagSize(2);
     private static final int typeUrlTag = 10;
     private static final int valueTag = 18;
 
@@ -55,7 +56,9 @@ public class AnyFieldSerializer implements IFieldSerializer {
             int valueSizeWithLengthHeader = serializer.getSerializedSize(message);
             if (valueSizeWithLengthHeader != 0) {
                 int dataSize = getAnyMessageSerializedSize(entry.getKey(), valueSizeWithLengthHeader);
-                return tagSize + CodedOutputStream.computeUInt32SizeNoTag(dataSize) + dataSize;
+                return tagSize
+                        + CodedOutputStream.computeUInt32SizeNoTag(dataSize)
+                        + dataSize;
             }
         }
         return 0;
@@ -64,7 +67,10 @@ public class AnyFieldSerializer implements IFieldSerializer {
     private int getAnyMessageSerializedSize(String typeUrl, int valueSizeWithLengthHeader) {
         int typeUrlSize = typeUrl.length();
         // NOTE: value size includes the tag size
-        return anyTagsSize + CodedOutputStream.computeUInt32SizeNoTag(typeUrlSize) + typeUrlSize + valueSizeWithLengthHeader;
+        return anyTagsSize
+                + CodedOutputStream.computeUInt32SizeNoTag(typeUrlSize)
+                + typeUrlSize
+                + valueSizeWithLengthHeader;
     }
 
     public void addFieldSerializer(String typeUrl, IFieldSerializer serializer) {

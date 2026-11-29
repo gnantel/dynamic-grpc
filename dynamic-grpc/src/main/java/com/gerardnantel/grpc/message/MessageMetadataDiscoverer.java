@@ -101,12 +101,14 @@ public class MessageMetadataDiscoverer {
         if (typeUrl.startsWith(TYPE_URL_PREFIX)) {
             return typeUrl;
         }
-        return TYPE_URL_PREFIX + typeUrl;
+        return TYPE_URL_PREFIX
+                + typeUrl;
     }
 
     private String getTypeUrlPossiblyWithoutPrefix(Class<?> rawType) {
         ProtoMessage messageAnnotation = rawType.getAnnotation(ProtoMessage.class);
-        if ((messageAnnotation != null) && StringUtils.isNotEmpty(messageAnnotation.url())) {
+        if ((messageAnnotation != null)
+                && StringUtils.isNotEmpty(messageAnnotation.url())) {
             return messageAnnotation.url();
         }
         return rawType.getName();

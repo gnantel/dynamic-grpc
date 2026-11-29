@@ -35,13 +35,19 @@ public enum ProtoBufType {
     private final boolean packable;
 
     ProtoBufType(int wireType) {
-        this(wireType, wireType == WIRETYPE_FIXED32 || wireType == WIRETYPE_FIXED64);
+        this(
+                wireType,
+                wireType == WIRETYPE_FIXED32
+                        || wireType == WIRETYPE_FIXED64
+        );
     }
 
     ProtoBufType(int wireType, boolean fixedSize) {
         this.wireType = wireType;
         this.fixedSize = fixedSize;
-        packable = wireType == WIRETYPE_VARINT || wireType == WIRETYPE_FIXED32 || wireType == WIRETYPE_FIXED64;
+        packable = wireType == WIRETYPE_VARINT
+                || wireType == WIRETYPE_FIXED32
+                || wireType == WIRETYPE_FIXED64;
     }
 
     public int getWireType() {

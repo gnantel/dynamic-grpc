@@ -15,7 +15,10 @@ public class MessageParserRegistry {
     public <T> MessageParser<T> getForType(Type type) {
         MessageParser<T> parser = (MessageParser<T>) parsersByMessageType.get(type);
         if (parser == null) {
-            throw new IllegalArgumentException("No message parser has been registered for message type " + type);
+            throw new IllegalArgumentException(
+                    "No message parser has been registered for message type "
+                            + type
+            );
         }
         return parser;
     }
@@ -24,7 +27,10 @@ public class MessageParserRegistry {
     public <T> MessageParser<T> getForTypeUrl(String typeUrl) {
         MessageParser<T> parser = (MessageParser<T>) parsersByMessageTypeUrl.get(typeUrl);
         if (parser == null) {
-            throw new IllegalArgumentException("No message parser has been registered for message type URL " + typeUrl);
+            throw new IllegalArgumentException(
+                    "No message parser has been registered for message type URL "
+                            + typeUrl
+            );
         }
         return parser;
     }

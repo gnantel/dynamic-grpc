@@ -38,7 +38,8 @@ public class FieldMetadata {
     }
 
     private static int determineTag(int fieldNumber, ProtoBufType type) {
-        return fieldNumber << 3 | type.getWireType();
+        return fieldNumber << 3
+                | type.getWireType();
     }
 
     public Field getField() {

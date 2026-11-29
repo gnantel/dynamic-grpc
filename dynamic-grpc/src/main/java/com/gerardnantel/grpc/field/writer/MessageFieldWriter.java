@@ -31,6 +31,7 @@ public class MessageFieldWriter<MessageType> implements IFieldWriter<MessageType
     public int getSerializedSize(MessageType message) {
         // Here we include both the size of the message and the size of the size value itself
         int dataSize = messageWriter.getSerializedSize(message);
-        return CodedOutputStream.computeUInt32SizeNoTag(dataSize) + dataSize;
+        return CodedOutputStream.computeUInt32SizeNoTag(dataSize)
+                + dataSize;
     }
 }

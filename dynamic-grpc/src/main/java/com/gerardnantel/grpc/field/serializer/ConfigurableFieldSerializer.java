@@ -47,7 +47,9 @@ public class ConfigurableFieldSerializer<FieldType> implements IFieldSerializer 
     }
 
     private boolean shouldWriteValue(FieldType value) {
-        return value != null && (writeDefaults || isNotDefaultValue(value));
+        return value != null
+                && (writeDefaults
+                        || isNotDefaultValue(value));
     }
 
     private boolean isNotDefaultValue(FieldType value) {

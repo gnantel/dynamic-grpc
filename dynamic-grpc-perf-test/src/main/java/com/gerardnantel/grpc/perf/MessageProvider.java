@@ -8,7 +8,10 @@ import java.io.InputStream;
  */
 class MessageProvider {
     private static final String packageResourcePath = MessageProvider.class.getPackage().getName().replace(".", "/");
-    private static final byte[] messageBytes = getMessageBytes(packageResourcePath + "/message1.proto");
+    private static final byte[] messageBytes = getMessageBytes(
+            packageResourcePath
+                    + "/message1.proto"
+    );
 
     static byte[] getMessageBytes() {
         return messageBytes;

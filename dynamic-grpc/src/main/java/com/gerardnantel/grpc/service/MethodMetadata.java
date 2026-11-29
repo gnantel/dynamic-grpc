@@ -30,7 +30,9 @@ public class MethodMetadata {
 
     private static String determineMethodName(ServiceMetadata serviceMetadata, Method method, GrpcMethod annotation) {
         String shortName = determineShortMethodName(method, annotation);
-        return serviceMetadata.getName() + "/" + shortName;
+        return serviceMetadata.getName()
+                + "/"
+                + shortName;
     }
 
     private static String determineShortMethodName(Method method, GrpcMethod annotation) {
@@ -59,7 +61,10 @@ public class MethodMetadata {
                 );
                 return getStreamObserverTypeArgument(method.getGenericReturnType());
             default:
-                throw new IllegalStateException("Unhandled RPC method call type " + callType);
+                throw new IllegalStateException(
+                        "Unhandled RPC method call type "
+                                + callType
+                );
         }
     }
 
@@ -78,7 +83,10 @@ public class MethodMetadata {
                 Validate.isTrue(parameterTypes.length > 0, "Missing response observer argument to client or bidi streaming method");
                 return getStreamObserverTypeArgument(parameterTypes[0]);
             default:
-                throw new IllegalStateException("Unhandled RPC method call type " + callType);
+                throw new IllegalStateException(
+                        "Unhandled RPC method call type "
+                                + callType
+                );
         }
     }
 

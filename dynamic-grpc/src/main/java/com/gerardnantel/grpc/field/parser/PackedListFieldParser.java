@@ -17,7 +17,8 @@ public class PackedListFieldParser<FieldType> extends FieldParser<FieldType> {
     @Override
     public <MessageType> void parse(int tag, MessageType message, CodedInputStream input) throws IOException {
         // TODO: For lists, a check will be done for a null list for each element and doesn't have to be.
-        int wireType = tag % 8;
+        int wireType = tag
+                % 8;
         if (wireType == WireFormat.WIRETYPE_LENGTH_DELIMITED) {
             int length = input.readRawVarint32();
             int oldLimit = input.pushLimit(length);

@@ -36,7 +36,8 @@ public class MapFieldSerializer<KeyType, ValueType> implements IFieldSerializer 
         this.valueFieldWriter = valueFieldWriter;
 
         tagSize = CodedOutputStream.computeTagSize(fieldNumber);
-        baseMapEntrySize = CodedOutputStream.computeTagSize(1) + CodedOutputStream.computeTagSize(2);
+        baseMapEntrySize = CodedOutputStream.computeTagSize(1)
+                + CodedOutputStream.computeTagSize(2);
     }
 
     @Override
@@ -49,8 +50,9 @@ public class MapFieldSerializer<KeyType, ValueType> implements IFieldSerializer 
         for (Map.Entry<KeyType, ValueType> entry : map.entrySet()) {
             output.writeTag(fieldNumber, WireFormat.WIRETYPE_LENGTH_DELIMITED);
 
-            int serializedSize = baseMapEntrySize + keyFieldWriter.getSerializedSize(entry.getKey())
-                    + valueFieldWriter.getSerializedSize(entry.getValue());
+            int keySize = keyFieldWriter.getSerializedSize(entry.getKey());
+            int valueSize = valueFieldWriter.getSerializedSize(entry.getValue());
+            int serializedSize = baseMapEntrySize + keySize + valueSize;
             output.writeUInt32NoTag(serializedSize);
 
             output.writeUInt32NoTag(keyFieldTag);
@@ -64,19 +66,25 @@ public class MapFieldSerializer<KeyType, ValueType> implements IFieldSerializer 
     @Override
     public <MessageType> int getSerializedSize(MessageType message) {
         Map<KeyType, ValueType> map = fieldReader.read(message);
-        if (map == null || map.isEmpty()) {
+        if (map == null
+                || map.isEmpty()) {
             return 0;
         }
 
         // Size of all tags
-        int serializedSize = (tagSize + baseMapEntrySize) * map.size();
+        int serializedSize = (tagSize
+                + baseMapEntrySize)
+                * map.size();
 
         for (Map.Entry<KeyType, ValueType> entry : map.entrySet()) {
             int entrySize = keyFieldWriter.getSerializedSize(entry.getKey());
             entrySize += valueFieldWriter.getSerializedSize(entry.getValue());
             serializedSize += entrySize;
             // Size of encoded entry length
-            serializedSize += CodedOutputStream.computeUInt32SizeNoTag(baseMapEntrySize + entrySize);
+            serializedSize += CodedOutputStream.computeUInt32SizeNoTag(
+                    baseMapEntrySize
+                            + entrySize
+            );
         }
 
         return serializedSize;

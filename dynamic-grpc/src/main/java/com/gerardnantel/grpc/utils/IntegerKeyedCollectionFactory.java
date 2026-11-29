@@ -22,8 +22,12 @@ public class IntegerKeyedCollectionFactory {
         }
 
         // TODO: Figure out the proper heuristic to determine when to use an array vs. a map
-        if ((maxKey - numElements) < numElements) {
-            return new ArrayBackedIntegerKeyedCollection<>(maxKey + 1);
+        if ((maxKey
+                - numElements) < numElements) {
+            return new ArrayBackedIntegerKeyedCollection<>(
+                    maxKey
+                            + 1
+            );
         }
         return new MapBackedIntegerKeyedCollection<>(numElements);
     }

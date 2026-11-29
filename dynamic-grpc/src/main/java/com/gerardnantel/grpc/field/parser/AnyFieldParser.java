@@ -35,7 +35,8 @@ public class AnyFieldParser implements IFieldParser {
         }
 
         IFieldParser fieldParser = parsersByTypeUrl.get(typeUrl);
-        if ((fieldParser != null) && (bytes != null)) {
+        if ((fieldParser != null)
+                && (bytes != null)) {
             fieldParser.parse(tag, message, bytes.newCodedInput());
         }
 
