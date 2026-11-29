@@ -1,13 +1,12 @@
 package com.gerardnantel.grpc.field.reader;
 
+import com.gerardnantel.grpc.utils.IIntegerKeyedCollection;
+import com.gerardnantel.grpc.utils.IntegerKeyedCollectionFactory;
+import com.google.protobuf.CodedInputStream;
 import java.io.IOException;
 import java.util.Arrays;
 
-import com.google.protobuf.CodedInputStream;
-
-import com.gerardnantel.grpc.utils.IIntegerKeyedCollection;
-import com.gerardnantel.grpc.utils.IntegerKeyedCollectionFactory;
-
+/** Reads protobuf enum numbers into Java enum constants by ordinal. */
 class EnumFieldReader<EnumType extends Enum<EnumType>> implements IFieldReader<EnumType> {
     private final IIntegerKeyedCollection<EnumType> enumValuesByOrdinal;
 
@@ -15,14 +14,9 @@ class EnumFieldReader<EnumType extends Enum<EnumType>> implements IFieldReader<E
         enumValuesByOrdinal = getEnumValuesByOrdinal(enumType);
     }
 
+    @SuppressWarnings("EnumOrdinal")
     private IIntegerKeyedCollection<EnumType> getEnumValuesByOrdinal(Class<EnumType> enumType) {
         EnumType[] enumConstants = enumType.getEnumConstants();
-//        int maxOrdinal = 0;
-//        for (EnumType enumConstant : enumConstants) {
-//            if (enumConstant.ordinal() > maxOrdinal) {
-//                maxOrdinal = enumConstant.ordinal();
-//            }
-//        }
 
         IIntegerKeyedCollection<EnumType> enumValuesByOrdinal =
                 IntegerKeyedCollectionFactory.create(Arrays.asList(enumConstants), Enum::ordinal);

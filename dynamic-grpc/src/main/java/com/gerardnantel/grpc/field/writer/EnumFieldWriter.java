@@ -1,9 +1,10 @@
 package com.gerardnantel.grpc.field.writer;
 
+import com.google.protobuf.CodedOutputStream;
 import java.io.IOException;
 
-import com.google.protobuf.CodedOutputStream;
-
+/** Writes Java enum ordinals as protobuf enum numbers. */
+@SuppressWarnings("EnumOrdinal")
 public class EnumFieldWriter<E extends Enum<E>> implements IFieldWriter<E> {
     private final E defaultValue;
 

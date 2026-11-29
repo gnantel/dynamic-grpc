@@ -1,0 +1,3 @@
+# Runs every repository ast-grep rule from the standard lint command.
+ruleDirs:
+  - rules

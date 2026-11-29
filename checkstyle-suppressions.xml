@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN" "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+<!-- Records temporary Checkstyle exemptions for legacy source-length violations. -->
+<suppressions>
+  <suppress files="FieldMetadataFactory.java" checks="FileLength"/>
+  <suppress files="TestUtils.java" checks="FileLength|MethodLength"/>
+  <suppress files="TestMessage.java" checks="FileLength"/>
+  <suppress files="SpringBootIntegrationTest.java" checks="FileLength"/>
+</suppressions>

@@ -1,0 +1,12 @@
+# Formats staged Java files and validates the project before pushes.
+pre-commit:
+  jobs:
+    - name: format
+      glob: "*.java"
+      run: scripts/format-java.sh {staged_files}
+      stage_fixed: true
+
+pre-push:
+  jobs:
+    - name: check
+      run: just check
