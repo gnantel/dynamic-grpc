@@ -29,12 +29,16 @@ public class FieldParserFactory {
 
     private <FieldType> IFieldParser create(
             FieldMetadata field, IFieldReader<FieldType> fieldReader, IFieldSetter<FieldType> fieldSetter) {
-        if (List.class.isAssignableFrom(field.getField().getType())
-                && ReflectionUtils.anyAssignableFrom(
-                        field.getEffectiveRawType(), Number.class, Boolean.class, Enum.class)) {
+        if (isPackedRepeatedField(field)) {
             return new PackedListFieldParser<>(fieldReader, fieldSetter);
         }
         return wrapWithAnyIfNecessary(field, new FieldParser<>(fieldReader, fieldSetter));
+    }
+
+    private boolean isPackedRepeatedField(FieldMetadata field) {
+        return List.class.isAssignableFrom(field.getField().getType())
+                && ReflectionUtils.anyAssignableFrom(
+                        field.getEffectiveRawType(), Number.class, Boolean.class, Enum.class);
     }
 
     private <FieldType> IFieldParser wrapWithAnyIfNecessary(FieldMetadata field, FieldParser<FieldType> fieldParser) {
