@@ -43,6 +43,14 @@ public class ConfigurableFieldSerializer<FieldType> implements IFieldSerializer 
         }
     }
 
+    private boolean shouldWriteValue(FieldType value) {
+        return value != null && (writeDefaults || isNotDefaultValue(value));
+    }
+
+    private boolean isNotDefaultValue(FieldType value) {
+        return !Objects.equals(value, defaultValue);
+    }
+
     @Override
     public <MessageType> int getSerializedSize(MessageType message) {
         FieldType value = fieldReader.read(message);
@@ -55,13 +63,5 @@ public class ConfigurableFieldSerializer<FieldType> implements IFieldSerializer 
         }
 
         return 0;
-    }
-
-    private boolean shouldWriteValue(FieldType value) {
-        return value != null && (writeDefaults || isNotDefaultValue(value));
-    }
-
-    private boolean isNotDefaultValue(FieldType value) {
-        return !Objects.equals(value, defaultValue);
     }
 }
