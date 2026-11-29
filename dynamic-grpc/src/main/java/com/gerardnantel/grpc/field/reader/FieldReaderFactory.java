@@ -5,7 +5,9 @@ import com.gerardnantel.grpc.message.MessageParserRegistry;
 import com.google.protobuf.ExtensionRegistryLite;
 import java.lang.reflect.Type;
 
-/** Selects a protobuf field reader from field metadata. */
+/**
+ * Selects a protobuf field reader from field metadata.
+ */
 public class FieldReaderFactory {
     private static final Int32FieldReader int32FieldReader = new Int32FieldReader();
     private static final SInt32FieldReader sInt32FieldReader = new SInt32FieldReader();
@@ -20,7 +22,6 @@ public class FieldReaderFactory {
     private static final BytesFieldReader bytesFieldReader = new BytesFieldReader();
     private static final Fixed32FieldReader fixed32FieldReader = new Fixed32FieldReader();
     private static final Fixed64FieldReader fixed64FieldReader = new Fixed64FieldReader();
-
     private final MessageParserRegistry messageParserRegistry;
     private final ExtensionRegistryLite extensionRegistry;
 

@@ -2,7 +2,6 @@ package com.gerardnantel.grpc.test;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
-
 import com.gerardnantel.grpc.test.generated.TestEnum;
 import com.gerardnantel.grpc.test.generated.TestMessage;
 import com.google.protobuf.ByteString;
@@ -10,7 +9,9 @@ import java.util.HashMap;
 import java.util.Map;
 import org.junit.Test;
 
-/** Verifies map field mapping through the Spring gRPC server. */
+/**
+ * Verifies map field mapping through the Spring gRPC server.
+ */
 public class MapFieldIntegrationTest extends SpringGrpcIntegrationTest {
     @Test
     public void parsesAndSerializesInt32KeyedMap() {

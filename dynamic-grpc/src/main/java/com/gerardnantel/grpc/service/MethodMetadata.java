@@ -9,7 +9,9 @@ import java.lang.reflect.Type;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 
-/** Describes a dynamically bound gRPC method and its message types. */
+/**
+ * Describes a dynamically bound gRPC method and its message types.
+ */
 public class MethodMetadata {
     private final Method method;
     private final String name;
@@ -43,20 +45,17 @@ public class MethodMetadata {
             case UNARY:
             case SERVER_STREAMING:
                 // Methods are of the form void method(RequestType, StreamObserver<ResponseType>)
-                Validate.isTrue(
-                        method.getReturnType() == Void.TYPE,
-                        "Expected void return type for unary or server streaming method");
-
+                Validate.isTrue(method.getReturnType() == Void.TYPE, "Expected void return type for unary or server streaming method");
                 Type[] parameterTypes = method.getGenericParameterTypes();
-                Validate.isTrue(
-                        parameterTypes.length > 0, "Missing request argument to unary or server streaming method");
+                Validate.isTrue(parameterTypes.length > 0, "Missing request argument to unary or server streaming method");
                 return parameterTypes[0];
             case CLIENT_STREAMING:
             case BIDI_STREAMING:
                 // Methods are of the form StreamObserver<RequestType> method(StreamObserver<ResponseType>)
                 Validate.isTrue(
                         method.getReturnType() == StreamObserver.class,
-                        "Expected request observer as client or bidi streaming method return type");
+                        "Expected request observer as client or bidi streaming method return type"
+                );
                 return getStreamObserverTypeArgument(method.getGenericReturnType());
             default:
                 throw new IllegalStateException("Unhandled RPC method call type " + callType);
@@ -70,16 +69,12 @@ public class MethodMetadata {
             case UNARY:
             case SERVER_STREAMING:
                 // Methods are of the form void method(RequestType, StreamObserver<ResponseType>)
-                Validate.isTrue(
-                        parameterTypes.length > 1,
-                        "Missing response observer argument to unary or server streaming method");
+                Validate.isTrue(parameterTypes.length > 1, "Missing response observer argument to unary or server streaming method");
                 return getStreamObserverTypeArgument(parameterTypes[1]);
             case CLIENT_STREAMING:
             case BIDI_STREAMING:
                 // Methods are of the form StreamObserver<RequestType> method(StreamObserver<ResponseType>)
-                Validate.isTrue(
-                        parameterTypes.length > 0,
-                        "Missing response observer argument to client or bidi streaming method");
+                Validate.isTrue(parameterTypes.length > 0, "Missing response observer argument to client or bidi streaming method");
                 return getStreamObserverTypeArgument(parameterTypes[0]);
             default:
                 throw new IllegalStateException("Unhandled RPC method call type " + callType);
@@ -92,7 +87,8 @@ public class MethodMetadata {
         Class<?> rawType = (Class<?>) parameterizedType.getRawType();
         Validate.isTrue(
                 StreamObserver.class.isAssignableFrom(rawType),
-                "First parameter of client or bidi streaming method is expected to be a StreamObserver");
+                "First parameter of client or bidi streaming method is expected to be a StreamObserver"
+        );
         return parameterizedType.getActualTypeArguments()[0];
     }
 

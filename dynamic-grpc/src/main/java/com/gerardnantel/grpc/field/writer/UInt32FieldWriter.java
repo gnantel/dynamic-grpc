@@ -3,7 +3,9 @@ package com.gerardnantel.grpc.field.writer;
 import com.google.protobuf.CodedOutputStream;
 import java.io.IOException;
 
-/** Writes Java values using protobuf uint32 encoding. */
+/**
+ * Writes Java values using protobuf uint32 encoding.
+ */
 public class UInt32FieldWriter implements IFieldWriter<Integer> {
     @Override
     public Integer getDefaultValue() {

@@ -6,11 +6,12 @@ import com.google.protobuf.ExtensionRegistryLite;
 import io.grpc.MethodDescriptor;
 import java.io.InputStream;
 
-/** Marshals mapped Java messages for gRPC transport. */
+/**
+ * Marshals mapped Java messages for gRPC transport.
+ */
 public class MessageMarshaller<T> implements MethodDescriptor.Marshaller<T> {
     private final MessageParser<T> parser;
     private final MessageWriter<T> writer;
-
     // TODO: Provide a way to pass the extension registry
     private static final ExtensionRegistryLite EMPTY_REGISTRY = ExtensionRegistryLite.getEmptyRegistry();
 

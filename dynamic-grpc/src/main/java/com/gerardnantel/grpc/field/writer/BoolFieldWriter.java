@@ -3,7 +3,9 @@ package com.gerardnantel.grpc.field.writer;
 import com.google.protobuf.CodedOutputStream;
 import java.io.IOException;
 
-/** Writes Java values using protobuf boolean encoding. */
+/**
+ * Writes Java values using protobuf boolean encoding.
+ */
 public class BoolFieldWriter implements IFieldWriter<Boolean> {
     @Override
     public Boolean getDefaultValue() {

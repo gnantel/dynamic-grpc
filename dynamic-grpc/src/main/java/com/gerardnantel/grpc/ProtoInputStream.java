@@ -21,9 +21,7 @@ public class ProtoInputStream<MessageType> extends InputStream implements Draina
     // Once there has been a read operation on this stream, *message* is serialized to *partial*
     private final MessageWriter<MessageType> writer;
     private final MessageType message;
-
     private final int serializedSize;
-
     private ByteArrayInputStream partial;
 
     public ProtoInputStream(MessageWriter<MessageType> writer, MessageType message) {
@@ -94,9 +92,7 @@ public class ProtoInputStream<MessageType> extends InputStream implements Draina
             return (int) ByteStreams.copy(partial, target);
         }
 
-        int bufferSize = serializedSize > CodedOutputStream.DEFAULT_BUFFER_SIZE
-                ? CodedOutputStream.DEFAULT_BUFFER_SIZE
-                : serializedSize;
+        int bufferSize = serializedSize > CodedOutputStream.DEFAULT_BUFFER_SIZE ? CodedOutputStream.DEFAULT_BUFFER_SIZE : serializedSize;
         final CodedOutputStream codedOutput = CodedOutputStream.newInstance(target, bufferSize);
         writer.write(message, codedOutput);
         codedOutput.flush();

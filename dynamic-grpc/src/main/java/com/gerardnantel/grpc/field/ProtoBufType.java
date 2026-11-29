@@ -6,7 +6,9 @@ import static com.google.protobuf.WireFormat.WIRETYPE_LENGTH_DELIMITED;
 import static com.google.protobuf.WireFormat.WIRETYPE_START_GROUP;
 import static com.google.protobuf.WireFormat.WIRETYPE_VARINT;
 
-/** Enumerates supported protobuf field types and their wire encodings. */
+/**
+ * Enumerates supported protobuf field types and their wire encodings.
+ */
 public enum ProtoBufType {
     InferredAutomatically(-1),
     Double(WIRETYPE_FIXED64),
@@ -27,7 +29,6 @@ public enum ProtoBufType {
     SFixed64(WIRETYPE_FIXED64),
     SInt32(WIRETYPE_VARINT),
     SInt64(WIRETYPE_VARINT);
-
     private final int wireType;
     private final boolean fixedSize;
     private final boolean packable;

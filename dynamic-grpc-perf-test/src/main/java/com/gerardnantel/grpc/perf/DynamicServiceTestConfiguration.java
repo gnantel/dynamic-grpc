@@ -9,7 +9,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 
-/** Configures the dynamic service performance scenario. */
+/**
+ * Configures the dynamic service performance scenario.
+ */
 @Configuration
 @ConditionalOnProperty(value = "test.server", havingValue = "dynamic")
 @Import({GrpcServerAutoConfiguration.class, GrpcServerFactoryAutoConfiguration.class})
@@ -24,7 +26,6 @@ public class DynamicServiceTestConfiguration {
     //                                                             DynamicMessageGenerator messageGenerator) {
     //        return new DynamicServiceTestRunner(applicationContext, testService(), messageGenerator);
     //    }
-
     @Bean
     public DynamicMessageGenerator dynamicMessageGenerator(MessageParserRegistry messageParserRegistry) {
         return new DynamicMessageGenerator(messageParserRegistry);

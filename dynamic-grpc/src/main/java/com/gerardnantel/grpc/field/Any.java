@@ -7,15 +7,15 @@ import com.gerardnantel.grpc.message.MessageParser;
 import com.gerardnantel.grpc.message.MessageParserRegistry;
 import com.google.protobuf.InvalidProtocolBufferException;
 
-/** Provides access to a protobuf Any value's type URL, encoded bytes, and decoded value. */
+/**
+ * Provides access to a protobuf Any value's type URL, encoded bytes, and decoded value.
+ */
 @ProtoMessage(url = "google.protobuf.Any")
 public class Any {
     @ProtoField(1)
     private String typeUrl;
-
     @ProtoField(2)
     private byte[] rawBytes;
-
     private MessageParserRegistry messageParserRegistry;
 
     public String getTypeUrl() {

@@ -8,7 +8,9 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ApplicationContext;
 
-/** Measures request handling through the dynamically mapped gRPC service. */
+/**
+ * Measures request handling through the dynamically mapped gRPC service.
+ */
 public class DynamicServiceTestRunner implements ApplicationRunner {
     private final ApplicationContext applicationContext;
     private final TestService testService;
@@ -17,7 +19,8 @@ public class DynamicServiceTestRunner implements ApplicationRunner {
     DynamicServiceTestRunner(
             ApplicationContext applicationContext,
             TestService testService,
-            IMessageGenerator<TestMessage> messageGenerator) {
+            IMessageGenerator<TestMessage> messageGenerator
+    ) {
         this.applicationContext = applicationContext;
         this.testService = testService;
         this.messageGenerator = messageGenerator;
@@ -45,8 +48,7 @@ public class DynamicServiceTestRunner implements ApplicationRunner {
         System.out.println("Test complete");
         System.out.println();
         System.out.println("***************************************************");
-        System.out.println(
-                "Duration: " + TimeUnit.MICROSECONDS.convert(duration, TimeUnit.NANOSECONDS) + " microseconds");
+        System.out.println("Duration: " + TimeUnit.MICROSECONDS.convert(duration, TimeUnit.NANOSECONDS) + " microseconds");
         System.out.println("***************************************************");
         System.out.println();
 

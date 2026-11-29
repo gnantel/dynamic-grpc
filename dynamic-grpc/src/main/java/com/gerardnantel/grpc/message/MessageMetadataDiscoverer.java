@@ -17,21 +17,22 @@ import java.util.Map;
 import java.util.Set;
 import org.apache.commons.lang3.StringUtils;
 
-/** Discovers metadata for message types reachable from a gRPC service. */
+/**
+ * Discovers metadata for message types reachable from a gRPC service.
+ */
 public class MessageMetadataDiscoverer {
     @SuppressWarnings("SpellCheckingInspection")
     private static final String TYPE_URL_PREFIX = "type.googleapis.com/";
-
     private final MessageMetadataRegistry registry;
     private final FieldMetadataFactory fieldMetadataFactory;
-
     private final Set<MessageMetadata> messagesToProcess = new LinkedHashSet<>();
     private final Set<Type> newMessageTypes = new LinkedHashSet<>();
 
     public MessageMetadataDiscoverer(
             MessageMetadataRegistry registry,
             FieldMetadataFactory fieldMetadataFactory,
-            ServiceMetadata serviceMetadata) {
+            ServiceMetadata serviceMetadata
+    ) {
         this.registry = registry;
         this.fieldMetadataFactory = fieldMetadataFactory;
 
@@ -61,8 +62,7 @@ public class MessageMetadataDiscoverer {
         Map<Field, ProtoField> annotationsByField =
                 ReflectionUtils.getDeclaredFieldsWithAnnotation(messageMetadata.getRawType(), ProtoField.class);
         for (Map.Entry<Field, ProtoField> entry : annotationsByField.entrySet()) {
-            FieldMetadata fieldMetadata =
-                    fieldMetadataFactory.create(entry.getKey(), entry.getValue(), messageMetadata);
+            FieldMetadata fieldMetadata = fieldMetadataFactory.create(entry.getKey(), entry.getValue(), messageMetadata);
             messageMetadata.addField(fieldMetadata);
         }
 

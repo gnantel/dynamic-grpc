@@ -2,10 +2,11 @@ package com.gerardnantel.grpc.message;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
-
 import org.junit.Test;
 
-/** Verifies the resolved Java type equality contract for message metadata. */
+/**
+ * Verifies the resolved Java type equality contract for message metadata.
+ */
 public class MessageMetadataTest {
     @Test
     public void equalWhenResolvedTypesMatchDespiteDifferentTypeUrls() {

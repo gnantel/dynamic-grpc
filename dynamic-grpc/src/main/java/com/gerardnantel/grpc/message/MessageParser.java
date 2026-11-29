@@ -13,24 +13,23 @@ import com.google.protobuf.ExtensionRegistryLite;
 import com.google.protobuf.InvalidProtocolBufferException;
 import java.io.IOException;
 
-/** Parses protobuf input into mapped Java message instances. */
+/**
+ * Parses protobuf input into mapped Java message instances.
+ */
 public class MessageParser<MessageType> extends AbstractParser<ProtoMessageLite<MessageType>> {
     private final Class<MessageType> messageType;
     private final IIntegerKeyedCollection<IFieldParser> fieldParsers;
     private final IMessageFactory messageFactory;
 
-    MessageParser(
-            Class<MessageType> messageType,
-            IIntegerKeyedCollection<IFieldParser> fieldParsers,
-            IMessageFactory messageFactory) {
+    MessageParser(Class<MessageType> messageType, IIntegerKeyedCollection<IFieldParser> fieldParsers, IMessageFactory messageFactory) {
         this.messageType = messageType;
         this.fieldParsers = fieldParsers;
         this.messageFactory = messageFactory;
     }
 
     @Override
-    public ProtoMessageLite<MessageType> parsePartialFrom(
-            CodedInputStream input, ExtensionRegistryLite extensionRegistry) throws InvalidProtocolBufferException {
+    public ProtoMessageLite<MessageType> parsePartialFrom(CodedInputStream input, ExtensionRegistryLite extensionRegistry)
+            throws InvalidProtocolBufferException {
         MessageType message = newDefaultInstance();
 
         OneOfParsingContext context = null;
@@ -51,8 +50,8 @@ public class MessageParser<MessageType> extends AbstractParser<ProtoMessageLite<
         return new ProtoMessageLite<>(message);
     }
 
-    private OneOfParsingContext parseField(
-            MessageType message, int tag, CodedInputStream input, OneOfParsingContext context) throws IOException {
+    private OneOfParsingContext parseField(MessageType message, int tag, CodedInputStream input, OneOfParsingContext context)
+            throws IOException {
         IFieldParser fieldParser = fieldParsers.get(tag >> 3);
 
         if (fieldParser instanceof OneOfFieldParser) {
@@ -85,7 +84,8 @@ public class MessageParser<MessageType> extends AbstractParser<ProtoMessageLite<
             }
             if (!(existingFieldParser instanceof AnyFieldParser)) {
                 throw new IllegalStateException(
-                        "More than one Java field is annotated with the same field number and not annotated with @Any");
+                        "More than one Java field is annotated with the same field number and not annotated with @Any"
+                );
             }
             ((AnyFieldParser) existingFieldParser).addFieldParser(fieldMetadata.getTypeUrl(), fieldParser);
         } else {

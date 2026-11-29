@@ -3,7 +3,9 @@ package com.gerardnantel.grpc.utils;
 import java.util.Iterator;
 import org.springframework.lang.NonNull;
 
-/** Stores integer-keyed values in a compact array-backed collection. */
+/**
+ * Stores integer-keyed values in a compact array-backed collection.
+ */
 public class ArrayBackedIntegerKeyedCollection<T> implements IIntegerKeyedCollection<T> {
     private final Object[] elements;
 
@@ -30,7 +32,6 @@ public class ArrayBackedIntegerKeyedCollection<T> implements IIntegerKeyedCollec
 
     private static class NullSkippingArrayIterator<T> implements Iterator<T> {
         private final Object[] elements;
-
         private int position;
 
         NullSkippingArrayIterator(Object[] elements) {

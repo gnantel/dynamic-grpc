@@ -4,7 +4,9 @@ import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.message.MessageWriterRegistry;
 import java.lang.reflect.Type;
 
-/** Selects a protobuf value writer from field metadata. */
+/**
+ * Selects a protobuf value writer from field metadata.
+ */
 public class FieldWriterFactory {
     private static final Int32FieldWriter int32FieldWriter = new Int32FieldWriter();
     private static final SInt32FieldWriter sInt32FieldWriter = new SInt32FieldWriter();
@@ -19,7 +21,6 @@ public class FieldWriterFactory {
     private static final BytesFieldWriter bytesFieldWriter = new BytesFieldWriter();
     private static final Fixed32FieldWriter fixed32FieldWriter = new Fixed32FieldWriter();
     private static final Fixed64FieldWriter fixed64FieldWriter = new Fixed64FieldWriter();
-
     private final MessageWriterRegistry messageWriterRegistry;
 
     public FieldWriterFactory(MessageWriterRegistry messageWriterRegistry) {

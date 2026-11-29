@@ -6,7 +6,9 @@ import com.google.protobuf.CodedInputStream;
 import java.io.IOException;
 import java.util.Arrays;
 
-/** Reads protobuf enum numbers into Java enum constants by ordinal. */
+/**
+ * Reads protobuf enum numbers into Java enum constants by ordinal.
+ */
 class EnumFieldReader<EnumType extends Enum<EnumType>> implements IFieldReader<EnumType> {
     private final IIntegerKeyedCollection<EnumType> enumValuesByOrdinal;
 

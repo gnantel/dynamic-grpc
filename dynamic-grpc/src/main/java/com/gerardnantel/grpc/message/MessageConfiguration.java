@@ -5,12 +5,16 @@ import com.gerardnantel.grpc.field.serializer.FieldSerializerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Provides Spring beans for message parsing, writing, metadata, and marshalling. */
+/**
+ * Provides Spring beans for message parsing, writing, metadata, and marshalling.
+ */
 @Configuration
 public class MessageConfiguration {
     @Bean
     public MessageMarshallerFactory messageMarshallerFactory(
-            MessageParserRegistry messageParserRegistry, MessageWriterRegistry messageWriterRegistry) {
+            MessageParserRegistry messageParserRegistry,
+            MessageWriterRegistry messageWriterRegistry
+    ) {
         return new MessageMarshallerFactory(messageParserRegistry, messageWriterRegistry);
     }
 
@@ -39,9 +43,9 @@ public class MessageConfiguration {
             MessageMetadataRegistry messageMetadataRegistry,
             MessageParserFactory messageParserFactory,
             MessageParserRegistry messageParserRegistry,
-            FieldParserFactory fieldParserFactory) {
-        return new MessageParserRegistryPopulator(
-                messageMetadataRegistry, messageParserFactory, messageParserRegistry, fieldParserFactory);
+            FieldParserFactory fieldParserFactory
+    ) {
+        return new MessageParserRegistryPopulator(messageMetadataRegistry, messageParserFactory, messageParserRegistry, fieldParserFactory);
     }
 
     @Bean
@@ -59,9 +63,14 @@ public class MessageConfiguration {
             MessageMetadataRegistry messageMetadataRegistry,
             MessageWriterFactory messageWriterFactory,
             MessageWriterRegistry messageWriterRegistry,
-            FieldSerializerFactory fieldSerializerFactory) {
+            FieldSerializerFactory fieldSerializerFactory
+    ) {
         return new MessageWriterRegistryPopulator(
-                messageMetadataRegistry, messageWriterFactory, messageWriterRegistry, fieldSerializerFactory);
+                messageMetadataRegistry,
+                messageWriterFactory,
+                messageWriterRegistry,
+                fieldSerializerFactory
+        );
     }
 
     @Bean

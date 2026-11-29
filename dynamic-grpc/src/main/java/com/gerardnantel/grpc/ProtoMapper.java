@@ -46,18 +46,23 @@ public class ProtoMapper {
         FieldMetadataFactory fieldMetadataFactory = fieldConfiguration.fieldMetadataFactory();
         FieldSetterFactory fieldSetterFactory = fieldConfiguration.fieldSetterFactory();
         FieldReaderFactory fieldReaderFactory = fieldConfiguration.fieldReaderFactory(messageParserRegistry);
-        FieldParserFactory fieldParserFactory =
-                fieldConfiguration.fieldParserFactory(fieldReaderFactory, fieldSetterFactory);
+        FieldParserFactory fieldParserFactory = fieldConfiguration.fieldParserFactory(fieldReaderFactory, fieldSetterFactory);
         FieldWriterFactory fieldWriterFactory = fieldConfiguration.fieldWriterFactory(messageWriterRegistry);
         FieldSerializerFactory fieldSerializerFactory =
                 fieldConfiguration.fieldSerializerFactory(messageMetadataRegistry, fieldWriterFactory);
 
-        MessageParserRegistryPopulator messageParserRegistryPopulator =
-                messageConfiguration.messageParserRegistryPopulator(
-                        messageMetadataRegistry, messageParserFactory, messageParserRegistry, fieldParserFactory);
-        MessageWriterRegistryPopulator messageWriterRegistryPopulator =
-                messageConfiguration.messageWriterRegistryPopulator(
-                        messageMetadataRegistry, messageWriterFactory, messageWriterRegistry, fieldSerializerFactory);
+        MessageParserRegistryPopulator messageParserRegistryPopulator = messageConfiguration.messageParserRegistryPopulator(
+                messageMetadataRegistry,
+                messageParserFactory,
+                messageParserRegistry,
+                fieldParserFactory
+        );
+        MessageWriterRegistryPopulator messageWriterRegistryPopulator = messageConfiguration.messageWriterRegistryPopulator(
+                messageMetadataRegistry,
+                messageWriterFactory,
+                messageWriterRegistry,
+                fieldSerializerFactory
+        );
 
         ServiceConfiguration serviceConfiguration = new ServiceConfiguration();
         ServerServiceDefinitionFactory serverServiceDefinitionFactory =
@@ -67,7 +72,8 @@ public class ProtoMapper {
                 fieldMetadataFactory,
                 messageParserRegistryPopulator,
                 messageWriterRegistryPopulator,
-                serverServiceDefinitionFactory);
+                serverServiceDefinitionFactory
+        );
     }
 
     public <ServiceType> BindableService createBindableService(ServiceType service) {

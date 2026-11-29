@@ -4,7 +4,6 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.field.ProtoBufType;
 import com.gerardnantel.grpc.field.reader.FieldReaderFactory;
@@ -16,7 +15,9 @@ import java.util.List;
 import java.util.Set;
 import org.junit.Test;
 
-/** Verifies parser selection for packed and unpacked Java field shapes. */
+/**
+ * Verifies parser selection for packed and unpacked Java field shapes.
+ */
 public class FieldParserFactoryTest {
     private final FieldReaderFactory fieldReaderFactory = mock(FieldReaderFactory.class);
     private final FieldSetterFactory fieldSetterFactory = mock(FieldSetterFactory.class);

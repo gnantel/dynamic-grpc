@@ -4,7 +4,9 @@ import com.gerardnantel.grpc.GrpcMethod;
 import com.gerardnantel.grpc.GrpcService;
 import io.grpc.stub.StreamObserver;
 
-/** Provides the annotated echo service used by dynamic gRPC tests and benchmarks. */
+/**
+ * Provides the annotated echo service used by dynamic gRPC tests and benchmarks.
+ */
 @GrpcService(name = "com.gerardnantel.Test")
 public class TestService {
     @GrpcMethod(name = "TestUnary")

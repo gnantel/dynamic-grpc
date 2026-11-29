@@ -18,7 +18,6 @@ public final class MessageMetadata {
     private final Class<?> rawType;
     private final Type type;
     private final String typeUrl;
-
     private final List<FieldMetadata> fields = new ArrayList<>();
 
     MessageMetadata(Class<?> rawType, Type type, String typeUrl) {
@@ -44,15 +43,17 @@ public final class MessageMetadata {
     }
 
     public List<FieldMetadata> getFields() {
-        return fields.stream()
-                .sorted(Comparator.comparingInt(FieldMetadata::getFieldNumber))
-                .collect(Collectors.toList());
+        return fields.stream().sorted(Comparator.comparingInt(FieldMetadata::getFieldNumber)).collect(Collectors.toList());
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
         MessageMetadata that = (MessageMetadata) o;
         return type.equals(that.type);
     }

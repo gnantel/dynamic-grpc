@@ -8,11 +8,14 @@ import java.util.Map;
 import java.util.Random;
 import org.apache.commons.lang3.RandomStringUtils;
 
-/** Generates random scalar, collection, and map values for fixtures. */
+/**
+ * Generates random scalar, collection, and map values for fixtures.
+ */
 public final class RandomValueGenerator {
     private static Random random = new Random();
 
-    private RandomValueGenerator() {}
+    private RandomValueGenerator() {
+    }
 
     public static void setRandom(Random random) {
         RandomValueGenerator.random = random;
@@ -135,8 +138,7 @@ public final class RandomValueGenerator {
         return randomMap(keyType, valueType, keyUnsigned, false);
     }
 
-    static <K, V> Map<K, V> randomMap(
-            Class<K> keyType, Class<V> valueType, boolean keyUnsigned, boolean valueUnsigned) {
+    static <K, V> Map<K, V> randomMap(Class<K> keyType, Class<V> valueType, boolean keyUnsigned, boolean valueUnsigned) {
         int size = random.nextInt(20);
         Map<K, V> map = new HashMap<>();
         for (int i = 0; i < size; ++i) {

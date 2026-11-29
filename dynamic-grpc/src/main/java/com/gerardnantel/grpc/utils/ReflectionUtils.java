@@ -8,17 +8,20 @@ import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Provides reflection operations shared by message and service metadata mapping. */
+/**
+ * Provides reflection operations shared by message and service metadata mapping.
+ */
 public class ReflectionUtils {
-    public static <U extends Annotation> Map<Field, U> getDeclaredFieldsWithAnnotation(
-            Class<?> type, Class<U> annotationType) {
+    public static <U extends Annotation> Map<Field, U> getDeclaredFieldsWithAnnotation(Class<?> type, Class<U> annotationType) {
         Map<Field, U> fieldAnnotations = getDeclaredElementsWithAnnotation(type.getDeclaredFields(), annotationType);
         makeAccessible(fieldAnnotations.keySet());
         return fieldAnnotations;
     }
 
     private static <T extends AnnotatedElement, U extends Annotation> Map<T, U> getDeclaredElementsWithAnnotation(
-            T[] elements, Class<U> annotationType) {
+            T[] elements,
+            Class<U> annotationType
+    ) {
         Map<T, U> elementsWithAnnotation = new HashMap<>();
         for (T element : elements) {
             if (element.isAnnotationPresent(annotationType)) {
@@ -37,8 +40,7 @@ public class ReflectionUtils {
         return objects;
     }
 
-    public static <U extends Annotation> Map<Method, U> getDeclaredMethodsWithAnnotation(
-            Class<?> type, Class<U> annotationType) {
+    public static <U extends Annotation> Map<Method, U> getDeclaredMethodsWithAnnotation(Class<?> type, Class<U> annotationType) {
         Map<Method, U> methodAnnotations = getDeclaredElementsWithAnnotation(type.getDeclaredMethods(), annotationType);
         makeAccessible(methodAnnotations.keySet());
         return methodAnnotations;
@@ -54,8 +56,7 @@ public class ReflectionUtils {
         return false;
     }
 
-    public static <T extends Annotation> boolean hasAnnotation(
-            AnnotatedElement annotatedElement, Class<T> annotationClass) {
+    public static <T extends Annotation> boolean hasAnnotation(AnnotatedElement annotatedElement, Class<T> annotationClass) {
         Annotation annotation = annotatedElement.getAnnotation(annotationClass);
         return annotation != null;
     }

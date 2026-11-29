@@ -7,7 +7,9 @@ import io.grpc.stub.StreamObserver;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
-/** Builds gRPC call handlers that invoke annotated Java service methods. */
+/**
+ * Builds gRPC call handlers that invoke annotated Java service methods.
+ */
 class ServerCallHandlerBuilder<RequestType, ResponseType> {
     private Object service;
     private MethodType callType;

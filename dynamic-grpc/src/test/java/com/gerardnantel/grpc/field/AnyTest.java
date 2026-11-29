@@ -3,14 +3,15 @@ package com.gerardnantel.grpc.field;
 import static org.junit.Assert.assertSame;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-
 import com.gerardnantel.grpc.ProtoMessageLite;
 import com.gerardnantel.grpc.message.MessageParser;
 import com.gerardnantel.grpc.message.MessageParserRegistry;
 import org.junit.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
-/** Verifies successful typed access and rejection of mismatched types for decoded protobuf Any values. */
+/**
+ * Verifies successful typed access and rejection of mismatched types for decoded protobuf Any values.
+ */
 public class AnyTest {
     private static final String TYPE_URL = "type.googleapis.com/example.Message";
     private static final byte[] RAW_BYTES = {1, 2, 3};
@@ -44,5 +45,6 @@ public class AnyTest {
         return any;
     }
 
-    private static final class TestValue {}
+    private static final class TestValue {
+    }
 }

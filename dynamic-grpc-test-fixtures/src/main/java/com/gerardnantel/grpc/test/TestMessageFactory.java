@@ -1,21 +1,22 @@
 package com.gerardnantel.grpc.test;
 
 import static com.gerardnantel.grpc.test.RandomValueGenerator.*;
-
 import com.google.protobuf.ByteString;
 import org.springframework.test.util.ReflectionTestUtils;
 
-/** Creates equivalent generated and dynamically mapped message fixtures. */
+/**
+ * Creates equivalent generated and dynamically mapped message fixtures.
+ */
 public final class TestMessageFactory {
-    private TestMessageFactory() {}
+    private TestMessageFactory() {
+    }
 
     public static com.gerardnantel.grpc.test.generated.TestMessage randomClientMessage() {
         return randomClientMessage(true);
     }
 
     static com.gerardnantel.grpc.test.generated.TestMessage randomClientMessage(boolean allowRecursion) {
-        com.gerardnantel.grpc.test.generated.TestMessage.Builder builder =
-                com.gerardnantel.grpc.test.generated.TestMessage.newBuilder();
+        com.gerardnantel.grpc.test.generated.TestMessage.Builder builder = com.gerardnantel.grpc.test.generated.TestMessage.newBuilder();
         addClientScalarFields(builder, allowRecursion);
         addClientListFields(builder, allowRecursion);
         addClientMapFields(builder, allowRecursion);
@@ -23,89 +24,90 @@ public final class TestMessageFactory {
         return builder.build();
     }
 
-    private static void addClientScalarFields(
-            com.gerardnantel.grpc.test.generated.TestMessage.Builder builder, boolean allowRecursion) {
-        builder.setInt32Field(RandomValueGenerator.randomInt())
-                .setUnsignedInt32Field(RandomValueGenerator.randomUnsignedInt())
-                .setSignedInt32Field(RandomValueGenerator.randomSignedInt())
-                .setInt64Field(RandomValueGenerator.randomLong())
-                .setUnsignedInt64Field(RandomValueGenerator.randomUnsignedLong())
-                .setSignedInt64Field(RandomValueGenerator.randomSignedLong())
-                .setBoolField(RandomValueGenerator.randomBoolean())
-                .setEnumField(RandomValueGenerator.randomEnum(com.gerardnantel.grpc.test.generated.TestEnum.class))
-                .setFixed64Field(RandomValueGenerator.randomLong())
-                .setSignedFixed64Field(RandomValueGenerator.randomSignedLong())
-                .setDoubleField(RandomValueGenerator.randomDouble())
-                .setStringField(RandomValueGenerator.randomString())
-                .setBytesField(RandomValueGenerator.randomByteString())
-                .setFixed32Field(RandomValueGenerator.randomInt())
-                .setSignedFixed32Field(RandomValueGenerator.randomSignedInt())
-                .setFloatField(RandomValueGenerator.randomFloat());
+    private static void addClientScalarFields(com.gerardnantel.grpc.test.generated.TestMessage.Builder builder, boolean allowRecursion) {
+        builder
+            .setInt32Field(RandomValueGenerator.randomInt())
+            .setUnsignedInt32Field(RandomValueGenerator.randomUnsignedInt())
+            .setSignedInt32Field(RandomValueGenerator.randomSignedInt())
+            .setInt64Field(RandomValueGenerator.randomLong())
+            .setUnsignedInt64Field(RandomValueGenerator.randomUnsignedLong())
+            .setSignedInt64Field(RandomValueGenerator.randomSignedLong())
+            .setBoolField(RandomValueGenerator.randomBoolean())
+            .setEnumField(RandomValueGenerator.randomEnum(com.gerardnantel.grpc.test.generated.TestEnum.class))
+            .setFixed64Field(RandomValueGenerator.randomLong())
+            .setSignedFixed64Field(RandomValueGenerator.randomSignedLong())
+            .setDoubleField(RandomValueGenerator.randomDouble())
+            .setStringField(RandomValueGenerator.randomString())
+            .setBytesField(RandomValueGenerator.randomByteString())
+            .setFixed32Field(RandomValueGenerator.randomInt())
+            .setSignedFixed32Field(RandomValueGenerator.randomSignedInt())
+            .setFloatField(RandomValueGenerator.randomFloat());
         if (allowRecursion) {
             builder.setMessageField(randomClientMessage(false));
         }
     }
 
-    private static void addClientListFields(
-            com.gerardnantel.grpc.test.generated.TestMessage.Builder builder, boolean allowRecursion) {
-        builder.addAllInt32List(RandomValueGenerator.randomList(Integer.class))
-                .addAllUnsignedInt32List(RandomValueGenerator.randomList(Integer.class, true))
-                .addAllSignedInt32List(RandomValueGenerator.randomList(Integer.class))
-                .addAllInt64List(RandomValueGenerator.randomList(Long.class))
-                .addAllUnsignedInt64List(RandomValueGenerator.randomList(Long.class, true))
-                .addAllSignedInt64List(RandomValueGenerator.randomList(Long.class))
-                .addAllBoolList(RandomValueGenerator.randomList(Boolean.class))
-                .addAllEnumList(RandomValueGenerator.randomList(com.gerardnantel.grpc.test.generated.TestEnum.class))
-                .addAllFixed64List(RandomValueGenerator.randomList(Long.class))
-                .addAllSignedFixed64List(RandomValueGenerator.randomList(Long.class))
-                .addAllDoubleList(RandomValueGenerator.randomList(Double.class))
-                .addAllStringList(RandomValueGenerator.randomList(String.class))
-                .addAllBytesList(RandomValueGenerator.randomList(ByteString.class))
-                .addAllFixed32List(RandomValueGenerator.randomList(Integer.class))
-                .addAllSignedFixed32List(RandomValueGenerator.randomList(Integer.class))
-                .addAllFloatList(RandomValueGenerator.randomList(Float.class));
+    private static void addClientListFields(com.gerardnantel.grpc.test.generated.TestMessage.Builder builder, boolean allowRecursion) {
+        builder
+            .addAllInt32List(RandomValueGenerator.randomList(Integer.class))
+            .addAllUnsignedInt32List(RandomValueGenerator.randomList(Integer.class, true))
+            .addAllSignedInt32List(RandomValueGenerator.randomList(Integer.class))
+            .addAllInt64List(RandomValueGenerator.randomList(Long.class))
+            .addAllUnsignedInt64List(RandomValueGenerator.randomList(Long.class, true))
+            .addAllSignedInt64List(RandomValueGenerator.randomList(Long.class))
+            .addAllBoolList(RandomValueGenerator.randomList(Boolean.class))
+            .addAllEnumList(RandomValueGenerator.randomList(com.gerardnantel.grpc.test.generated.TestEnum.class))
+            .addAllFixed64List(RandomValueGenerator.randomList(Long.class))
+            .addAllSignedFixed64List(RandomValueGenerator.randomList(Long.class))
+            .addAllDoubleList(RandomValueGenerator.randomList(Double.class))
+            .addAllStringList(RandomValueGenerator.randomList(String.class))
+            .addAllBytesList(RandomValueGenerator.randomList(ByteString.class))
+            .addAllFixed32List(RandomValueGenerator.randomList(Integer.class))
+            .addAllSignedFixed32List(RandomValueGenerator.randomList(Integer.class))
+            .addAllFloatList(RandomValueGenerator.randomList(Float.class));
 
         if (allowRecursion) {
-            builder.addAllMessageList(
-                    RandomValueGenerator.randomList(com.gerardnantel.grpc.test.generated.TestMessage.class));
+            builder.addAllMessageList(RandomValueGenerator.randomList(com.gerardnantel.grpc.test.generated.TestMessage.class));
         }
     }
 
-    private static void addClientMapFields(
-            com.gerardnantel.grpc.test.generated.TestMessage.Builder builder, boolean allowRecursion) {
-        builder.putAllInt32ByInt32(RandomValueGenerator.randomMap(Integer.class, Integer.class))
-                .putAllInt32ByUnsignedInt32(RandomValueGenerator.randomMap(Integer.class, Integer.class, true))
-                .putAllInt32BySignedInt32(RandomValueGenerator.randomMap(Integer.class, Integer.class))
-                .putAllInt32ByInt64(RandomValueGenerator.randomMap(Long.class, Integer.class))
-                .putAllInt32ByUnsignedInt64(RandomValueGenerator.randomMap(Long.class, Integer.class, true))
-                .putAllInt32BySignedInt64(RandomValueGenerator.randomMap(Long.class, Integer.class))
-                .putAllInt32ByBool(RandomValueGenerator.randomMap(Boolean.class, Integer.class))
-                .putAllInt32ByFixed64(RandomValueGenerator.randomMap(Long.class, Integer.class))
-                .putAllInt32BySignedFixed64(RandomValueGenerator.randomMap(Long.class, Integer.class))
-                .putAllInt32ByString(RandomValueGenerator.randomMap(String.class, Integer.class))
-                .putAllInt32ByFixed32(RandomValueGenerator.randomMap(Integer.class, Integer.class))
-                .putAllInt32BySignedFixed32(RandomValueGenerator.randomMap(Integer.class, Integer.class));
+    private static void addClientMapFields(com.gerardnantel.grpc.test.generated.TestMessage.Builder builder, boolean allowRecursion) {
+        builder
+            .putAllInt32ByInt32(RandomValueGenerator.randomMap(Integer.class, Integer.class))
+            .putAllInt32ByUnsignedInt32(RandomValueGenerator.randomMap(Integer.class, Integer.class, true))
+            .putAllInt32BySignedInt32(RandomValueGenerator.randomMap(Integer.class, Integer.class))
+            .putAllInt32ByInt64(RandomValueGenerator.randomMap(Long.class, Integer.class))
+            .putAllInt32ByUnsignedInt64(RandomValueGenerator.randomMap(Long.class, Integer.class, true))
+            .putAllInt32BySignedInt64(RandomValueGenerator.randomMap(Long.class, Integer.class))
+            .putAllInt32ByBool(RandomValueGenerator.randomMap(Boolean.class, Integer.class))
+            .putAllInt32ByFixed64(RandomValueGenerator.randomMap(Long.class, Integer.class))
+            .putAllInt32BySignedFixed64(RandomValueGenerator.randomMap(Long.class, Integer.class))
+            .putAllInt32ByString(RandomValueGenerator.randomMap(String.class, Integer.class))
+            .putAllInt32ByFixed32(RandomValueGenerator.randomMap(Integer.class, Integer.class))
+            .putAllInt32BySignedFixed32(RandomValueGenerator.randomMap(Integer.class, Integer.class));
 
-        builder.putAllUnsignedInt32ByInt32(RandomValueGenerator.randomMap(Integer.class, Integer.class, false, true))
-                .putAllSignedInt32ByInt32(RandomValueGenerator.randomMap(Integer.class, Integer.class))
-                .putAllInt64ByInt32(RandomValueGenerator.randomMap(Integer.class, Long.class))
-                .putAllUnsignedInt64ByInt32(RandomValueGenerator.randomMap(Integer.class, Long.class, false, true))
-                .putAllSignedInt64ByInt32(RandomValueGenerator.randomMap(Integer.class, Long.class))
-                .putAllBoolsByInt32(RandomValueGenerator.randomMap(Integer.class, Boolean.class))
-                .putAllEnumsByInt32(RandomValueGenerator.randomMap(
-                        Integer.class, com.gerardnantel.grpc.test.generated.TestEnum.class))
-                .putAllFixed64ByInt32(RandomValueGenerator.randomMap(Integer.class, Long.class))
-                .putAllSignedFixed64ByInt32(RandomValueGenerator.randomMap(Integer.class, Long.class))
-                .putAllDoublesByInt32(RandomValueGenerator.randomMap(Integer.class, Double.class))
-                .putAllStringsByInt32(RandomValueGenerator.randomMap(Integer.class, String.class))
-                .putAllBytesByInt32(RandomValueGenerator.randomMap(Integer.class, ByteString.class))
-                .putAllFixed32ByInt32(RandomValueGenerator.randomMap(Integer.class, Integer.class))
-                .putAllSignedFixed32ByInt32(RandomValueGenerator.randomMap(Integer.class, Integer.class))
-                .putAllFloatsByInt32(RandomValueGenerator.randomMap(Integer.class, Float.class));
+        builder
+            .putAllUnsignedInt32ByInt32(RandomValueGenerator.randomMap(Integer.class, Integer.class, false, true))
+            .putAllSignedInt32ByInt32(RandomValueGenerator.randomMap(Integer.class, Integer.class))
+            .putAllInt64ByInt32(RandomValueGenerator.randomMap(Integer.class, Long.class))
+            .putAllUnsignedInt64ByInt32(RandomValueGenerator.randomMap(Integer.class, Long.class, false, true))
+            .putAllSignedInt64ByInt32(RandomValueGenerator.randomMap(Integer.class, Long.class))
+            .putAllBoolsByInt32(RandomValueGenerator.randomMap(Integer.class, Boolean.class))
+            .putAllEnumsByInt32(RandomValueGenerator.randomMap(Integer.class, com.gerardnantel.grpc.test.generated.TestEnum.class))
+            .putAllFixed64ByInt32(RandomValueGenerator.randomMap(Integer.class, Long.class))
+            .putAllSignedFixed64ByInt32(RandomValueGenerator.randomMap(Integer.class, Long.class))
+            .putAllDoublesByInt32(RandomValueGenerator.randomMap(Integer.class, Double.class))
+            .putAllStringsByInt32(RandomValueGenerator.randomMap(Integer.class, String.class))
+            .putAllBytesByInt32(RandomValueGenerator.randomMap(Integer.class, ByteString.class))
+            .putAllFixed32ByInt32(RandomValueGenerator.randomMap(Integer.class, Integer.class))
+            .putAllSignedFixed32ByInt32(RandomValueGenerator.randomMap(Integer.class, Integer.class))
+            .putAllFloatsByInt32(RandomValueGenerator.randomMap(Integer.class, Float.class));
 
         if (allowRecursion) {
             builder.putAllMessagesByInt32(RandomValueGenerator.randomMap(
-                    Integer.class, com.gerardnantel.grpc.test.generated.TestMessage.class));
+                    Integer.class,
+                    com.gerardnantel.grpc.test.generated.TestMessage.class
+            ));
         }
     }
 
@@ -177,8 +179,7 @@ public final class TestMessageFactory {
         setServerMessageField(testMessage, "int32ByFixed32", randomMap(Long.class, Integer.class));
         setServerMessageField(testMessage, "int32BySignedFixed32", randomMap(Long.class, Integer.class));
 
-        setServerMessageField(
-                testMessage, "unsignedInt32ByInt32", randomMap(Integer.class, Integer.class, false, true));
+        setServerMessageField(testMessage, "unsignedInt32ByInt32", randomMap(Integer.class, Integer.class, false, true));
         setServerMessageField(testMessage, "signedInt32ByInt32", randomMap(Integer.class, Integer.class));
         setServerMessageField(testMessage, "int64ByInt32", randomMap(Integer.class, Long.class));
         setServerMessageField(testMessage, "unsignedInt64ByInt32", randomMap(Integer.class, Long.class, false, true));

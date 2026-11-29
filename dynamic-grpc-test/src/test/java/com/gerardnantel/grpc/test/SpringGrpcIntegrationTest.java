@@ -16,28 +16,29 @@ import org.junit.runner.RunWith;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringRunner;
 
-/** Provides the shared Spring gRPC server and client used by mapping integration tests. */
+/**
+ * Provides the shared Spring gRPC server and client used by mapping integration tests.
+ */
 @RunWith(SpringRunner.class)
 @SpringBootTest(
         classes = {
-            GrpcServerAutoConfiguration.class,
-            GrpcServerFactoryAutoConfiguration.class,
-            ProtoMapperAutoConfiguration.class,
-            ServiceConfiguration.class,
-            MessageConfiguration.class,
-            FieldConfiguration.class,
-            TestConfiguration.class
+        GrpcServerAutoConfiguration.class,
+        GrpcServerFactoryAutoConfiguration.class,
+        ProtoMapperAutoConfiguration.class,
+        ServiceConfiguration.class,
+        MessageConfiguration.class,
+        FieldConfiguration.class,
+        TestConfiguration.class
         },
-        webEnvironment = SpringBootTest.WebEnvironment.NONE)
+        webEnvironment = SpringBootTest.WebEnvironment.NONE
+)
 abstract class SpringGrpcIntegrationTest {
     private ManagedChannel managedChannel;
     private TestGrpc.TestBlockingStub client;
 
     @Before
     public void runBeforeEachTest() {
-        managedChannel = ManagedChannelBuilder.forAddress("localhost", 9090)
-                .usePlaintext()
-                .build();
+        managedChannel = ManagedChannelBuilder.forAddress("localhost", 9090).usePlaintext().build();
         client = TestGrpc.newBlockingStub(managedChannel);
     }
 

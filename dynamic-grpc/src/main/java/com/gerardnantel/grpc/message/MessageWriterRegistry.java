@@ -4,7 +4,9 @@ import java.lang.reflect.Type;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Stores message writers by Java type. */
+/**
+ * Stores message writers by Java type.
+ */
 public class MessageWriterRegistry {
     private Map<Type, MessageWriter<?>> writersByMessageType = new ConcurrentHashMap<>();
 

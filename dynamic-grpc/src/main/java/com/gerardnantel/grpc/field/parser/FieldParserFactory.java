@@ -27,8 +27,7 @@ public class FieldParserFactory {
         return wrapWithOneOfIfNecessary(field, fieldParser, fieldSetter);
     }
 
-    private <FieldType> IFieldParser create(
-            FieldMetadata field, IFieldReader<FieldType> fieldReader, IFieldSetter<FieldType> fieldSetter) {
+    private <FieldType> IFieldParser create(FieldMetadata field, IFieldReader<FieldType> fieldReader, IFieldSetter<FieldType> fieldSetter) {
         if (isPackedRepeatedField(field)) {
             return new PackedListFieldParser<>(fieldReader, fieldSetter);
         }
@@ -37,8 +36,7 @@ public class FieldParserFactory {
 
     private boolean isPackedRepeatedField(FieldMetadata field) {
         return List.class.isAssignableFrom(field.getField().getType())
-                && ReflectionUtils.anyAssignableFrom(
-                        field.getEffectiveRawType(), Number.class, Boolean.class, Enum.class);
+                && ReflectionUtils.anyAssignableFrom(field.getEffectiveRawType(), Number.class, Boolean.class, Enum.class);
     }
 
     private <FieldType> IFieldParser wrapWithAnyIfNecessary(FieldMetadata field, FieldParser<FieldType> fieldParser) {
@@ -51,7 +49,10 @@ public class FieldParserFactory {
     }
 
     private <FieldType> IFieldParser wrapWithOneOfIfNecessary(
-            FieldMetadata field, IFieldParser fieldParser, IFieldSetter<FieldType> fieldSetter) {
+            FieldMetadata field,
+            IFieldParser fieldParser,
+            IFieldSetter<FieldType> fieldSetter
+    ) {
         if (field.isOneOf()) {
             return new OneOfFieldParser<>(field.getOneOfName(), fieldParser, fieldSetter);
         }

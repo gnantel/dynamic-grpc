@@ -14,7 +14,9 @@ import java.lang.reflect.AnnotatedType;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 
-/** Resolves annotated generic arguments to scalar wrapper types used during field metadata discovery. */
+/**
+ * Resolves annotated generic arguments to scalar wrapper types used during field metadata discovery.
+ */
 final class ScalarAnnotationParameterizedType implements ParameterizedType {
     private final Type rawType;
     private final AnnotatedParameterizedType annotatedType;
@@ -29,8 +31,7 @@ final class ScalarAnnotationParameterizedType implements ParameterizedType {
         AnnotatedType[] annotatedTypeArguments = annotatedType.getAnnotatedActualTypeArguments();
         Type[] actualTypeArguments = ((ParameterizedType) annotatedType.getType()).getActualTypeArguments();
         for (int i = 0; i < annotatedTypeArguments.length; ++i) {
-            actualTypeArguments[i] =
-                    getScalarAnnotationTypeOrOriginal(annotatedTypeArguments[i], actualTypeArguments[i]);
+            actualTypeArguments[i] = getScalarAnnotationTypeOrOriginal(annotatedTypeArguments[i], actualTypeArguments[i]);
         }
         return actualTypeArguments;
     }

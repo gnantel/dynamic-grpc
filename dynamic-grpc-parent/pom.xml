@@ -34,7 +34,7 @@
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
         <os-maven-plugin.version>1.6.2</os-maven-plugin.version>
-        <palantir-java-format.version>2.103.0</palantir-java-format.version>
+        <prince-of-space.version>2.3.1</prince-of-space.version>
         <protobuf-maven-plugin.version>0.6.1</protobuf-maven-plugin.version>
         <protoc.version>3.7.1</protoc.version>
         <spotless-maven-plugin.version>3.11.0</spotless-maven-plugin.version>
@@ -110,9 +110,16 @@
                     <configuration>
                         <ratchetFrom>HEAD^</ratchetFrom>
                         <java>
-                            <palantirJavaFormat>
-                                <version>${palantir-java-format.version}</version>
-                            </palantirJavaFormat>
+                            <princeOfSpace>
+                                <version>${prince-of-space.version}</version>
+                                <indentStyle>SPACES</indentStyle>
+                                <indentSize>4</indentSize>
+                                <lineLength>140</lineLength>
+                                <wrapStyle>BALANCED</wrapStyle>
+                                <closingParenOnNewLine>true</closingParenOnNewLine>
+                                <trailingCommas>false</trailingCommas>
+                                <javaLanguageLevel>8</javaLanguageLevel>
+                            </princeOfSpace>
                         </java>
                     </configuration>
                 </plugin>

@@ -18,6 +18,12 @@ Maps annotated Java classes to dynamic gRPC services and protobuf messages.
 
 Agents format each edited Java file and run `just lint` before finishing a turn.
 
+## Java formatting
+
+- Prince of Space 2.3.1 formats Java with 4 spaces, 140 columns, balanced wrapping, closing delimiters on new lines, no trailing commas, and Java 8 syntax.
+- IntelliJ users can install the Prince of Space plugin and select those same values under **Settings > Tools > Prince of Space**.
+- Use `just fmt` for the whole repository or `scripts/format-java.sh <files>` for selected files.
+
 ## Modules
 
 - `dynamic-grpc-annotations`: annotations and protobuf scalar wrapper types used by library consumers
