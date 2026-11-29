@@ -4,5 +4,4 @@
 <suppressions>
   <!-- Schema mirror: reflective mapping requires every protobuf fixture field on one declared Java type. -->
   <suppress files="TestMessage.java" checks="FileLength"/>
-  <suppress files="SpringBootIntegrationTest.java" checks="FileLength"/>
 </suppressions>
