@@ -14,7 +14,7 @@ import org.junit.Test;
 public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
 
     @Test
-    public void shouldParseAndSerializeOptionalField() {
+    public void parsesAndSerializesOptionalField() {
         int value = RandomValueGenerator.randomInt();
         TestMessage response = testUnary(newBuilder().setOptionalInt32Field(value));
         assertEquals(TestMessage.OptionalIntCase.OPTIONALINT32FIELD, response.getOptionalIntCase());
@@ -22,13 +22,13 @@ public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
     }
 
     @Test
-    public void shouldIgnoreMissingOptionalField() {
+    public void ignoresMissingOptionalField() {
         TestMessage response = testUnary();
         assertEquals(TestMessage.OptionalIntCase.OPTIONALINT_NOT_SET, response.getOptionalIntCase());
     }
 
     @Test
-    public void shouldParseAndSerializeInt32OneOf() {
+    public void parsesAndSerializesInt32OneOf() {
         int value = RandomValueGenerator.randomInt();
         TestMessage response = testUnary(newBuilder().setInt32OneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.INT32ONEOF, response.getAllFieldsUnionCase());
@@ -36,7 +36,7 @@ public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
     }
 
     @Test
-    public void shouldParseAndSerializeSignedInt32OneOf() {
+    public void parsesAndSerializesSignedInt32OneOf() {
         int value = RandomValueGenerator.randomSignedInt();
         TestMessage response = testUnary(newBuilder().setSignedInt32OneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.SIGNEDINT32ONEOF, response.getAllFieldsUnionCase());
@@ -44,7 +44,7 @@ public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
     }
 
     @Test
-    public void shouldParseAndSerializeUnsignedInt32OneOf() {
+    public void parsesAndSerializesUnsignedInt32OneOf() {
         int value = RandomValueGenerator.randomUnsignedInt();
         TestMessage response = testUnary(newBuilder().setUnsignedInt32OneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.UNSIGNEDINT32ONEOF, response.getAllFieldsUnionCase());
@@ -52,7 +52,7 @@ public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
     }
 
     @Test
-    public void shouldParseAndSerializeInt64OneOf() {
+    public void parsesAndSerializesInt64OneOf() {
         long value = RandomValueGenerator.randomLong();
         TestMessage response = testUnary(newBuilder().setInt64OneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.INT64ONEOF, response.getAllFieldsUnionCase());
@@ -60,7 +60,7 @@ public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
     }
 
     @Test
-    public void shouldParseAndSerializeSignedInt64OneOf() {
+    public void parsesAndSerializesSignedInt64OneOf() {
         long value = RandomValueGenerator.randomSignedLong();
         TestMessage response = testUnary(newBuilder().setSignedInt64OneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.SIGNEDINT64ONEOF, response.getAllFieldsUnionCase());
@@ -68,7 +68,7 @@ public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
     }
 
     @Test
-    public void shouldParseAndSerializeUnsignedInt64OneOf() {
+    public void parsesAndSerializesUnsignedInt64OneOf() {
         long value = RandomValueGenerator.randomUnsignedLong();
         TestMessage response = testUnary(newBuilder().setUnsignedInt64OneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.UNSIGNEDINT64ONEOF, response.getAllFieldsUnionCase());
@@ -76,7 +76,7 @@ public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
     }
 
     @Test
-    public void shouldParseAndSerializeBoolOneOf() {
+    public void parsesAndSerializesBoolOneOf() {
         boolean value = RandomValueGenerator.randomBoolean();
         TestMessage response = testUnary(newBuilder().setBoolOneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.BOOLONEOF, response.getAllFieldsUnionCase());
@@ -84,7 +84,7 @@ public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
     }
 
     @Test
-    public void shouldParseAndSerializeEnumOneOf() {
+    public void parsesAndSerializesEnumOneOf() {
         TestEnum value = RandomValueGenerator.randomEnum(TestEnum.class);
         TestMessage response = testUnary(newBuilder().setEnumOneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.ENUMONEOF, response.getAllFieldsUnionCase());
@@ -92,7 +92,7 @@ public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
     }
 
     @Test
-    public void shouldParseAndSerializeFixed64OneOf() {
+    public void parsesAndSerializesFixed64OneOf() {
         long value = RandomValueGenerator.randomLong();
         TestMessage response = testUnary(newBuilder().setFixed64OneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.FIXED64ONEOF, response.getAllFieldsUnionCase());
@@ -100,7 +100,7 @@ public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
     }
 
     @Test
-    public void shouldParseAndSerializeSignedFixed64OneOf() {
+    public void parsesAndSerializesSignedFixed64OneOf() {
         long value = RandomValueGenerator.randomSignedLong();
         TestMessage response = testUnary(newBuilder().setSignedFixed64OneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.SIGNEDFIXED64ONEOF, response.getAllFieldsUnionCase());
@@ -108,7 +108,7 @@ public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
     }
 
     @Test
-    public void shouldParseAndSerializeDoubleOneOf() {
+    public void parsesAndSerializesDoubleOneOf() {
         double value = RandomValueGenerator.randomDouble();
         TestMessage response = testUnary(newBuilder().setDoubleOneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.DOUBLEONEOF, response.getAllFieldsUnionCase());
@@ -116,7 +116,7 @@ public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
     }
 
     @Test
-    public void shouldParseAndSerializeStringOneOf() {
+    public void parsesAndSerializesStringOneOf() {
         String value = RandomValueGenerator.randomString();
         TestMessage response = testUnary(newBuilder().setStringOneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.STRINGONEOF, response.getAllFieldsUnionCase());
@@ -124,7 +124,7 @@ public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
     }
 
     @Test
-    public void shouldParseAndSerializeBytesOneOf() {
+    public void parsesAndSerializesBytesOneOf() {
         byte[] value = RandomValueGenerator.randomBytes();
         TestMessage response = testUnary(newBuilder().setBytesOneOf(ByteString.copyFrom(value)));
         assertEquals(TestMessage.AllFieldsUnionCase.BYTESONEOF, response.getAllFieldsUnionCase());
@@ -132,7 +132,7 @@ public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
     }
 
     @Test
-    public void shouldParseAndSerializeFixed32OneOf() {
+    public void parsesAndSerializesFixed32OneOf() {
         int value = RandomValueGenerator.randomInt();
         TestMessage response = testUnary(newBuilder().setFixed32OneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.FIXED32ONEOF, response.getAllFieldsUnionCase());
@@ -140,7 +140,7 @@ public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
     }
 
     @Test
-    public void shouldParseAndSerializeSignedFixed32OneOf() {
+    public void parsesAndSerializesSignedFixed32OneOf() {
         int value = RandomValueGenerator.randomSignedInt();
         TestMessage response = testUnary(newBuilder().setSignedFixed32OneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.SIGNEDFIXED32ONEOF, response.getAllFieldsUnionCase());
@@ -148,7 +148,7 @@ public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
     }
 
     @Test
-    public void shouldParseAndSerializeFloatOneOf() {
+    public void parsesAndSerializesFloatOneOf() {
         float value = RandomValueGenerator.randomFloat();
         TestMessage response = testUnary(newBuilder().setFloatOneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.FLOATONEOF, response.getAllFieldsUnionCase());
@@ -156,7 +156,7 @@ public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
     }
 
     @Test
-    public void shouldParseAndSerializeAnyOneOf() {
+    public void parsesAndSerializesAnyOneOf() {
         Foov2.Foo foo = Foov2.Foo.newBuilder()
                 .setIntField(RandomValueGenerator.randomInt())
                 .setStringField(RandomValueGenerator.randomString())
