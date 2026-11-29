@@ -1,27 +1,25 @@
 package com.gerardnantel.grpc.field.serializer;
 
 import com.gerardnantel.grpc.field.writer.IFieldWriter;
-import com.gerardnantel.grpc.utils.ReflectionUtils;
 import com.google.protobuf.CodedOutputStream;
 import java.io.IOException;
-import java.lang.reflect.Field;
 import java.util.Objects;
 
 /** Serializes a field value without writing its protobuf tag. */
 public class UntaggedFieldSerializer<FieldType> implements IFieldSerializer {
-    private final Field field;
+    private final FieldValueReader<FieldType> fieldReader;
     private final IFieldWriter<FieldType> writer;
     private final FieldType defaultValue;
 
-    UntaggedFieldSerializer(Field field, IFieldWriter<FieldType> writer) {
-        this.field = field;
+    UntaggedFieldSerializer(FieldValueReader<FieldType> fieldReader, IFieldWriter<FieldType> writer) {
+        this.fieldReader = fieldReader;
         this.writer = writer;
         this.defaultValue = writer.getDefaultValue();
     }
 
     @Override
     public <MessageType> void serialize(MessageType message, CodedOutputStream output) throws IOException {
-        FieldType value = ReflectionUtils.getField(message, field);
+        FieldType value = fieldReader.read(message);
         if (isNotDefaultValue(value)) {
             writer.write(value, output);
         }
@@ -29,7 +27,7 @@ public class UntaggedFieldSerializer<FieldType> implements IFieldSerializer {
 
     @Override
     public <MessageType> int getSerializedSize(MessageType message) {
-        FieldType value = ReflectionUtils.getField(message, field);
+        FieldType value = fieldReader.read(message);
         if (isDefaultValue(value)) {
             return 0;
         }

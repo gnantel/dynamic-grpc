@@ -48,20 +48,26 @@ public class FieldSerializerFactory {
     private <ElementType> PackedFixedListFieldSerializer<ElementType> createPackedFixedListFieldSerializer(
             FieldMetadata fieldMetadata) {
         IFieldWriter<ElementType> fieldWriter = fieldWriterFactory.create(fieldMetadata);
-        return new PackedFixedListFieldSerializer<>(
-                fieldMetadata.getField(), fieldMetadata.getFieldNumber(), fieldWriter);
+        FieldValueReader<List<ElementType>> fieldReader = createListFieldReader(fieldMetadata);
+        return new PackedFixedListFieldSerializer<>(fieldReader, fieldMetadata.getFieldNumber(), fieldWriter);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private <ElementType> FieldValueReader<List<ElementType>> createListFieldReader(FieldMetadata fieldMetadata) {
+        return new FieldValueReader<>(fieldMetadata.getField(), (Class) List.class);
     }
 
     private <ElementType> PackedVariableListFieldSerializer<ElementType> createPackedVariableListFieldSerializer(
             FieldMetadata fieldMetadata) {
         IFieldWriter<ElementType> fieldWriter = fieldWriterFactory.create(fieldMetadata);
-        return new PackedVariableListFieldSerializer<>(
-                fieldMetadata.getField(), fieldMetadata.getFieldNumber(), fieldWriter);
+        FieldValueReader<List<ElementType>> fieldReader = createListFieldReader(fieldMetadata);
+        return new PackedVariableListFieldSerializer<>(fieldReader, fieldMetadata.getFieldNumber(), fieldWriter);
     }
 
     private <ElementType> ListFieldSerializer<ElementType> createListFieldSerializer(FieldMetadata fieldMetadata) {
         IFieldWriter<ElementType> fieldWriter = fieldWriterFactory.create(fieldMetadata);
-        return new ListFieldSerializer<>(fieldMetadata.getField(), fieldMetadata.getTag(), fieldWriter);
+        FieldValueReader<List<ElementType>> fieldReader = createListFieldReader(fieldMetadata);
+        return new ListFieldSerializer<>(fieldReader, fieldMetadata.getTag(), fieldWriter);
     }
 
     private <KeyType, ValueType> MapFieldSerializer<KeyType, ValueType> createMapListFieldSerializer(
@@ -71,13 +77,20 @@ public class FieldSerializerFactory {
         IFieldWriter<KeyType> keyFieldWriter = fieldWriterFactory.create(keyFieldMetadata);
         FieldMetadata valueFieldMetadata = messageMetadata.getFields().get(1);
         IFieldWriter<ValueType> valueFieldWriter = fieldWriterFactory.create(valueFieldMetadata);
+        FieldValueReader<Map<KeyType, ValueType>> fieldReader = createMapFieldReader(fieldMetadata);
         return new MapFieldSerializer<>(
-                fieldMetadata.getField(),
+                fieldReader,
                 fieldMetadata.getFieldNumber(),
                 keyFieldMetadata.getTag(),
                 valueFieldMetadata.getTag(),
                 keyFieldWriter,
                 valueFieldWriter);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private <KeyType, ValueType> FieldValueReader<Map<KeyType, ValueType>> createMapFieldReader(
+            FieldMetadata fieldMetadata) {
+        return new FieldValueReader<>(fieldMetadata.getField(), (Class) Map.class);
     }
 
     private AnyFieldSerializer createAnyFieldSerializer(FieldMetadata fieldMetadata) {
@@ -88,9 +101,19 @@ public class FieldSerializerFactory {
 
     private <FieldType> ConfigurableFieldSerializer<FieldType> createFieldSerializer(FieldMetadata fieldMetadata) {
         IFieldWriter<FieldType> fieldWriter = fieldWriterFactory.create(fieldMetadata);
+        FieldValueReader<FieldType> fieldReader = createEffectiveRawTypeFieldReader(fieldMetadata);
         boolean writeDefaults = fieldMetadata.isOneOf();
         boolean writeTags = !fieldMetadata.isAny();
         return new ConfigurableFieldSerializer<>(
-                fieldMetadata.getField(), fieldMetadata.getTag(), fieldWriter, writeDefaults, writeTags);
+                fieldReader, fieldMetadata.getTag(), fieldWriter, writeDefaults, writeTags);
+    }
+
+    private <FieldType> FieldValueReader<FieldType> createEffectiveRawTypeFieldReader(FieldMetadata fieldMetadata) {
+        return new FieldValueReader<>(fieldMetadata.getField(), castFieldType(fieldMetadata.getEffectiveRawType()));
+    }
+
+    @SuppressWarnings("unchecked")
+    private <FieldType> Class<FieldType> castFieldType(Class<?> fieldType) {
+        return (Class<FieldType>) fieldType;
     }
 }

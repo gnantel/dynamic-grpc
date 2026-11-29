@@ -1,24 +1,23 @@
 package com.gerardnantel.grpc.field.serializer;
 
 import com.gerardnantel.grpc.field.writer.IFieldWriter;
-import com.gerardnantel.grpc.utils.ReflectionUtils;
 import com.google.protobuf.CodedOutputStream;
 import com.google.protobuf.WireFormat;
 import java.io.IOException;
-import java.lang.reflect.Field;
 import java.util.List;
 
 /** Serializes fixed-width repeated values using packed protobuf encoding. */
 public class PackedFixedListFieldSerializer<ElementType> implements IFieldSerializer {
-    private final Field field;
+    private final FieldValueReader<List<ElementType>> fieldReader;
     private final int fieldNumber;
     private final IFieldWriter<ElementType> elementWriter;
 
     private final int tagSize;
     private final int elementSize;
 
-    PackedFixedListFieldSerializer(Field field, int fieldNumber, IFieldWriter<ElementType> elementWriter) {
-        this.field = field;
+    PackedFixedListFieldSerializer(
+            FieldValueReader<List<ElementType>> fieldReader, int fieldNumber, IFieldWriter<ElementType> elementWriter) {
+        this.fieldReader = fieldReader;
         this.fieldNumber = fieldNumber;
         this.elementWriter = elementWriter;
 
@@ -28,7 +27,7 @@ public class PackedFixedListFieldSerializer<ElementType> implements IFieldSerial
 
     @Override
     public <MessageType> void serialize(MessageType message, CodedOutputStream output) throws IOException {
-        List<ElementType> list = ReflectionUtils.getField(message, field);
+        List<ElementType> list = fieldReader.read(message);
         if (list == null || list.isEmpty()) {
             return;
         }
@@ -42,7 +41,7 @@ public class PackedFixedListFieldSerializer<ElementType> implements IFieldSerial
 
     @Override
     public <MessageType> int getSerializedSize(MessageType message) {
-        List<ElementType> list = ReflectionUtils.getField(message, field);
+        List<ElementType> list = fieldReader.read(message);
         if (list == null || list.isEmpty()) {
             return 0;
         }

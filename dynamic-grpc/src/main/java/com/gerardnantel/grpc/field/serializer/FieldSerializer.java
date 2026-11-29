@@ -1,23 +1,21 @@
 package com.gerardnantel.grpc.field.serializer;
 
 import com.gerardnantel.grpc.field.writer.IFieldWriter;
-import com.gerardnantel.grpc.utils.ReflectionUtils;
 import com.google.protobuf.CodedOutputStream;
 import java.io.IOException;
-import java.lang.reflect.Field;
 import java.util.Objects;
 
 /** Serializes a reflected Java field with its protobuf tag. */
 public class FieldSerializer<FieldType> implements IFieldSerializer {
-    private final Field field;
+    private final FieldValueReader<FieldType> fieldReader;
     private final int tag;
     private final IFieldWriter<FieldType> writer;
 
     private final FieldType defaultValue;
     private final int tagSize;
 
-    FieldSerializer(Field field, int tag, IFieldWriter<FieldType> writer) {
-        this.field = field;
+    FieldSerializer(FieldValueReader<FieldType> fieldReader, int tag, IFieldWriter<FieldType> writer) {
+        this.fieldReader = fieldReader;
         this.tag = tag;
         this.writer = writer;
 
@@ -27,7 +25,7 @@ public class FieldSerializer<FieldType> implements IFieldSerializer {
 
     @Override
     public <MessageType> void serialize(MessageType message, CodedOutputStream output) throws IOException {
-        FieldType value = ReflectionUtils.getField(message, field);
+        FieldType value = fieldReader.read(message);
         if (isNotDefaultValue(value)) {
             output.writeUInt32NoTag(tag);
             writer.write(value, output);
@@ -36,7 +34,7 @@ public class FieldSerializer<FieldType> implements IFieldSerializer {
 
     @Override
     public <MessageType> int getSerializedSize(MessageType message) {
-        FieldType value = ReflectionUtils.getField(message, field);
+        FieldType value = fieldReader.read(message);
         if (isDefaultValue(value)) {
             return 0;
         }
