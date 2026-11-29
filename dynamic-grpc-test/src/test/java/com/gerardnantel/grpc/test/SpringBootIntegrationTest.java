@@ -46,9 +46,6 @@ import org.springframework.test.context.junit4.SpringRunner;
         },
         webEnvironment = SpringBootTest.WebEnvironment.NONE)
 public class SpringBootIntegrationTest {
-    //    @Autowired
-    //    private TestService testService;
-
     private ManagedChannel managedChannel;
     private TestGrpc.TestBlockingStub client;
 
@@ -65,16 +62,6 @@ public class SpringBootIntegrationTest {
     public void runAfterEachTest() {
         managedChannel.shutdown();
     }
-
-    //    @Test
-    //    @Ignore
-    //    public void test() {
-    //        TestMessage request = TestUtils.randomClientMessage();
-    //        TestMessage response = client.testUnary(request);
-    ////        TestMessage lastRequest = testService.lastRequest();
-    ////        TestMessage lastResponse = testService.lastResponse();
-    //        response.toString();
-    //    }
 
     @Test
     public void shouldParseAndSerializeInt32Field() {
