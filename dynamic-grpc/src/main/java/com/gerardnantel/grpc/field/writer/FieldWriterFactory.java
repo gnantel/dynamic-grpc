@@ -29,40 +29,40 @@ public class FieldWriterFactory {
     @SuppressWarnings("unchecked")
     public <FieldType> IFieldWriter<FieldType> create(FieldMetadata field) {
         switch (field.getProtoBufType()) {
-            case Int32:
+            case Int32 :
                 return (IFieldWriter<FieldType>) int32FieldWriter;
-            case SInt32:
+            case SInt32 :
                 return (IFieldWriter<FieldType>) sInt32FieldWriter;
-            case UInt32:
+            case UInt32 :
                 return (IFieldWriter<FieldType>) uInt32FieldWriter;
-            case Int64:
+            case Int64 :
                 return (IFieldWriter<FieldType>) int64FieldWriter;
-            case SInt64:
+            case SInt64 :
                 return (IFieldWriter<FieldType>) sInt64FieldWriter;
-            case UInt64:
+            case UInt64 :
                 return (IFieldWriter<FieldType>) uInt64FieldWriter;
-            case Bool:
+            case Bool :
                 return (IFieldWriter<FieldType>) boolFieldWriter;
-            case Enum:
+            case Enum :
                 return (IFieldWriter<FieldType>) createEnumFieldWriter((Class<Enum>) field.getEffectiveRawType());
-            case Float:
+            case Float :
                 return (IFieldWriter<FieldType>) floatFieldWriter;
-            case Double:
+            case Double :
                 return (IFieldWriter<FieldType>) doubleFieldWriter;
-            case String:
+            case String :
                 return (IFieldWriter<FieldType>) stringFieldWriter;
-            case Bytes:
+            case Bytes :
                 // TODO: ByteString and ByteBuffer field parsers?
                 return (IFieldWriter<FieldType>) bytesFieldWriter;
-            case Message:
+            case Message :
                 return createMessageFieldWriter(field.getEffectiveResolvedType());
-            case Fixed32:
-            case SFixed32:
+            case Fixed32 :
+            case SFixed32 :
                 return (IFieldWriter<FieldType>) fixed32FieldWriter;
-            case Fixed64:
-            case SFixed64:
+            case Fixed64 :
+            case SFixed64 :
                 return (IFieldWriter<FieldType>) fixed64FieldWriter;
-            default:
+            default :
                 throw new IllegalStateException("Unhandled field protobuf type " + field.getProtoBufType());
         }
     }

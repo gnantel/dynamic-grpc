@@ -12,7 +12,8 @@ import org.springframework.context.annotation.Import;
 /** Configures the dynamic service performance scenario. */
 @Configuration
 @ConditionalOnProperty(value = "test.server", havingValue = "dynamic")
-@Import({GrpcServerAutoConfiguration.class, GrpcServerFactoryAutoConfiguration.class})
+@Import({GrpcServerAutoConfiguration.class, GrpcServerFactoryAutoConfiguration.class
+})
 public class DynamicServiceTestConfiguration {
     @Bean
     public TestService testService() {

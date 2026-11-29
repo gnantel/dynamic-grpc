@@ -21,7 +21,8 @@ public class ConfigurableFieldSerializer<FieldType> implements IFieldSerializer 
             int tag,
             IFieldWriter<FieldType> writer,
             boolean writeDefaults,
-            boolean writeTags) {
+            boolean writeTags
+    ) {
         this.fieldReader = fieldReader;
         this.tag = tag;
         this.writer = writer;

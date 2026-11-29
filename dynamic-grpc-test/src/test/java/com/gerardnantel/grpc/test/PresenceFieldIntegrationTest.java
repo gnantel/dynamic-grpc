@@ -128,7 +128,11 @@ public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
         byte[] value = RandomValueGenerator.randomBytes();
         TestMessage response = testUnary(newBuilder().setBytesOneOf(ByteString.copyFrom(value)));
         assertEquals(TestMessage.AllFieldsUnionCase.BYTESONEOF, response.getAllFieldsUnionCase());
-        assertArrayEquals(value, response.getBytesOneOf().toByteArray());
+        assertArrayEquals(
+                value,
+                response.getBytesOneOf()
+                        .toByteArray()
+        );
     }
 
     @Test

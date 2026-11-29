@@ -12,8 +12,7 @@ public class ListFieldSerializer<ElementType> implements IFieldSerializer {
     private final IFieldWriter<ElementType> elementWriter;
     private final int tagSize;
 
-    ListFieldSerializer(
-            FieldValueReader<List<ElementType>> fieldReader, int tag, IFieldWriter<ElementType> elementWriter) {
+    ListFieldSerializer(FieldValueReader<List<ElementType>> fieldReader, int tag, IFieldWriter<ElementType> elementWriter) {
         this.fieldReader = fieldReader;
         this.tag = tag;
         this.elementWriter = elementWriter;

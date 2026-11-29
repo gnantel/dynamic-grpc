@@ -29,8 +29,7 @@ final class ScalarAnnotationParameterizedType implements ParameterizedType {
         AnnotatedType[] annotatedTypeArguments = annotatedType.getAnnotatedActualTypeArguments();
         Type[] actualTypeArguments = ((ParameterizedType) annotatedType.getType()).getActualTypeArguments();
         for (int i = 0; i < annotatedTypeArguments.length; ++i) {
-            actualTypeArguments[i] =
-                    getScalarAnnotationTypeOrOriginal(annotatedTypeArguments[i], actualTypeArguments[i]);
+            actualTypeArguments[i] = getScalarAnnotationTypeOrOriginal(annotatedTypeArguments[i], actualTypeArguments[i]);
         }
         return actualTypeArguments;
     }

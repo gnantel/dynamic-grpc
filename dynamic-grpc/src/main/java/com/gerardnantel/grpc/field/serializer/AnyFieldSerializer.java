@@ -62,10 +62,7 @@ public class AnyFieldSerializer implements IFieldSerializer {
     private int getAnyMessageSerializedSize(String typeUrl, int valueSizeWithLengthHeader) {
         int typeUrlSize = typeUrl.length();
         // NOTE: value size includes the tag size
-        return anyTagsSize
-                + CodedOutputStream.computeUInt32SizeNoTag(typeUrlSize)
-                + typeUrlSize
-                + valueSizeWithLengthHeader;
+        return anyTagsSize + CodedOutputStream.computeUInt32SizeNoTag(typeUrlSize) + typeUrlSize + valueSizeWithLengthHeader;
     }
 
     public void addFieldSerializer(String typeUrl, IFieldSerializer serializer) {

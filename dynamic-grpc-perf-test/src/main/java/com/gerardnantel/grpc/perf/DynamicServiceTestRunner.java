@@ -17,7 +17,8 @@ public class DynamicServiceTestRunner implements ApplicationRunner {
     DynamicServiceTestRunner(
             ApplicationContext applicationContext,
             TestService testService,
-            IMessageGenerator<TestMessage> messageGenerator) {
+            IMessageGenerator<TestMessage> messageGenerator
+    ) {
         this.applicationContext = applicationContext;
         this.testService = testService;
         this.messageGenerator = messageGenerator;
@@ -27,7 +28,8 @@ public class DynamicServiceTestRunner implements ApplicationRunner {
     public void run(ApplicationArguments args) throws Exception {
         System.out.println("Dynamic service performance test");
 
-        int numRequests = applicationContext.getEnvironment().getProperty("test.requests", Integer.class, 100_000);
+        int numRequests = applicationContext.getEnvironment()
+                .getProperty("test.requests", Integer.class, 100_000);
 
         System.out.println("Creating " + numRequests + " test messages");
         TestMessage[] messages = messageGenerator.generate(numRequests);
@@ -45,8 +47,7 @@ public class DynamicServiceTestRunner implements ApplicationRunner {
         System.out.println("Test complete");
         System.out.println();
         System.out.println("***************************************************");
-        System.out.println(
-                "Duration: " + TimeUnit.MICROSECONDS.convert(duration, TimeUnit.NANOSECONDS) + " microseconds");
+        System.out.println("Duration: " + TimeUnit.MICROSECONDS.convert(duration, TimeUnit.NANOSECONDS) + " microseconds");
         System.out.println("***************************************************");
         System.out.println();
 

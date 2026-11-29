@@ -13,8 +13,7 @@ public class FieldSerializerFactory {
     private final MessageMetadataRegistry messageMetadataRegistry;
     private final FieldWriterFactory fieldWriterFactory;
 
-    public FieldSerializerFactory(
-            MessageMetadataRegistry messageMetadataRegistry, FieldWriterFactory fieldWriterFactory) {
+    public FieldSerializerFactory(MessageMetadataRegistry messageMetadataRegistry, FieldWriterFactory fieldWriterFactory) {
         this.messageMetadataRegistry = messageMetadataRegistry;
         this.fieldWriterFactory = fieldWriterFactory;
     }
@@ -24,14 +23,21 @@ public class FieldSerializerFactory {
             return createAnyFieldSerializer(fieldMetadata);
         }
 
-        if (List.class.isAssignableFrom(fieldMetadata.getField().getType())) {
-            if (fieldMetadata.getProtoBufType().isPackable()) {
+        if (List.class.isAssignableFrom(
+                fieldMetadata.getField()
+                        .getType()
+        )) {
+            if (fieldMetadata.getProtoBufType()
+                    .isPackable()) {
                 return createPackedListFieldSerializer(fieldMetadata);
             }
             return createListFieldSerializer(fieldMetadata);
         }
 
-        if (Map.class.isAssignableFrom(fieldMetadata.getField().getType())) {
+        if (Map.class.isAssignableFrom(
+                fieldMetadata.getField()
+                        .getType()
+        )) {
             return createMapListFieldSerializer(fieldMetadata);
         }
 
@@ -39,26 +45,28 @@ public class FieldSerializerFactory {
     }
 
     private IFieldSerializer createPackedListFieldSerializer(FieldMetadata fieldMetadata) {
-        if (fieldMetadata.getProtoBufType().isFixedSize()) {
+        if (fieldMetadata.getProtoBufType()
+                .isFixedSize()) {
             return createPackedFixedListFieldSerializer(fieldMetadata);
         }
         return createPackedVariableListFieldSerializer(fieldMetadata);
     }
 
-    private <ElementType> PackedFixedListFieldSerializer<ElementType> createPackedFixedListFieldSerializer(
-            FieldMetadata fieldMetadata) {
+    private <ElementType> PackedFixedListFieldSerializer<ElementType> createPackedFixedListFieldSerializer(FieldMetadata fieldMetadata) {
         IFieldWriter<ElementType> fieldWriter = fieldWriterFactory.create(fieldMetadata);
         FieldValueReader<List<ElementType>> fieldReader = createListFieldReader(fieldMetadata);
         return new PackedFixedListFieldSerializer<>(fieldReader, fieldMetadata.getFieldNumber(), fieldWriter);
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
+    @SuppressWarnings({"unchecked", "rawtypes"
+    })
     private <ElementType> FieldValueReader<List<ElementType>> createListFieldReader(FieldMetadata fieldMetadata) {
         return new FieldValueReader<>(fieldMetadata.getField(), (Class) List.class);
     }
 
     private <ElementType> PackedVariableListFieldSerializer<ElementType> createPackedVariableListFieldSerializer(
-            FieldMetadata fieldMetadata) {
+            FieldMetadata fieldMetadata
+    ) {
         IFieldWriter<ElementType> fieldWriter = fieldWriterFactory.create(fieldMetadata);
         FieldValueReader<List<ElementType>> fieldReader = createListFieldReader(fieldMetadata);
         return new PackedVariableListFieldSerializer<>(fieldReader, fieldMetadata.getFieldNumber(), fieldWriter);
@@ -70,12 +78,13 @@ public class FieldSerializerFactory {
         return new ListFieldSerializer<>(fieldReader, fieldMetadata.getTag(), fieldWriter);
     }
 
-    private <KeyType, ValueType> MapFieldSerializer<KeyType, ValueType> createMapListFieldSerializer(
-            FieldMetadata fieldMetadata) {
+    private <KeyType, ValueType> MapFieldSerializer<KeyType, ValueType> createMapListFieldSerializer(FieldMetadata fieldMetadata) {
         MessageMetadata messageMetadata = messageMetadataRegistry.getForType(fieldMetadata.getEffectiveResolvedType());
-        FieldMetadata keyFieldMetadata = messageMetadata.getFields().get(0);
+        FieldMetadata keyFieldMetadata = messageMetadata.getFields()
+                .get(0);
         IFieldWriter<KeyType> keyFieldWriter = fieldWriterFactory.create(keyFieldMetadata);
-        FieldMetadata valueFieldMetadata = messageMetadata.getFields().get(1);
+        FieldMetadata valueFieldMetadata = messageMetadata.getFields()
+                .get(1);
         IFieldWriter<ValueType> valueFieldWriter = fieldWriterFactory.create(valueFieldMetadata);
         FieldValueReader<Map<KeyType, ValueType>> fieldReader = createMapFieldReader(fieldMetadata);
         return new MapFieldSerializer<>(
@@ -84,12 +93,13 @@ public class FieldSerializerFactory {
                 keyFieldMetadata.getTag(),
                 valueFieldMetadata.getTag(),
                 keyFieldWriter,
-                valueFieldWriter);
+                valueFieldWriter
+        );
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private <KeyType, ValueType> FieldValueReader<Map<KeyType, ValueType>> createMapFieldReader(
-            FieldMetadata fieldMetadata) {
+    @SuppressWarnings({"unchecked", "rawtypes"
+    })
+    private <KeyType, ValueType> FieldValueReader<Map<KeyType, ValueType>> createMapFieldReader(FieldMetadata fieldMetadata) {
         return new FieldValueReader<>(fieldMetadata.getField(), (Class) Map.class);
     }
 
@@ -104,8 +114,7 @@ public class FieldSerializerFactory {
         FieldValueReader<FieldType> fieldReader = createEffectiveRawTypeFieldReader(fieldMetadata);
         boolean writeDefaults = fieldMetadata.isOneOf();
         boolean writeTags = !fieldMetadata.isAny();
-        return new ConfigurableFieldSerializer<>(
-                fieldReader, fieldMetadata.getTag(), fieldWriter, writeDefaults, writeTags);
+        return new ConfigurableFieldSerializer<>(fieldReader, fieldMetadata.getTag(), fieldWriter, writeDefaults, writeTags);
     }
 
     private <FieldType> FieldValueReader<FieldType> createEffectiveRawTypeFieldReader(FieldMetadata fieldMetadata) {

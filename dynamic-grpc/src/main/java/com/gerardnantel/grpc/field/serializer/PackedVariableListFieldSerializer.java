@@ -15,7 +15,10 @@ public class PackedVariableListFieldSerializer<ElementType> implements IFieldSer
     private final int tagSize;
 
     PackedVariableListFieldSerializer(
-            FieldValueReader<List<ElementType>> fieldReader, int fieldNumber, IFieldWriter<ElementType> elementWriter) {
+            FieldValueReader<List<ElementType>> fieldReader,
+            int fieldNumber,
+            IFieldWriter<ElementType> elementWriter
+    ) {
         this.fieldReader = fieldReader;
         this.fieldNumber = fieldNumber;
         this.elementWriter = elementWriter;

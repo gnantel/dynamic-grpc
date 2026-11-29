@@ -45,12 +45,12 @@ public class FieldMetadataFactory {
         String typeUrl = determineTypeUrl(field, rawType);
         String oneOfName = getOneOfName(field, rawType);
 
-        return new FieldMetadata(
-                field, rawType, resolvedType.getType(), protoBufType, annotation.value(), typeUrl, oneOfName);
+        return new FieldMetadata(field, rawType, resolvedType.getType(), protoBufType, annotation.value(), typeUrl, oneOfName);
     }
 
     private TypeToken resolveType(Field field, Type parentMessageType) {
-        TypeToken resolvedType = TypeToken.of(parentMessageType).resolveType(field.getGenericType());
+        TypeToken resolvedType = TypeToken.of(parentMessageType)
+                .resolveType(field.getGenericType());
 
         Class<?> rawType = resolvedType.getRawType();
         if (List.class.isAssignableFrom(rawType)) {
@@ -72,8 +72,10 @@ public class FieldMetadataFactory {
         if (Map.class.isAssignableFrom(field.getType())) {
             rawType = MapEntry.class;
         }
-        ParameterizedType scalarAnnotationType =
-                new ScalarAnnotationParameterizedType(rawType, (AnnotatedParameterizedType) field.getAnnotatedType());
+        ParameterizedType scalarAnnotationType = new ScalarAnnotationParameterizedType(
+                rawType,
+                (AnnotatedParameterizedType) field.getAnnotatedType()
+        );
         return resolvedType.resolveType(scalarAnnotationType);
     }
 

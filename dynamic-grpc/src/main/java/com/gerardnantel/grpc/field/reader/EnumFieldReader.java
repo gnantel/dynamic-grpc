@@ -18,8 +18,8 @@ class EnumFieldReader<EnumType extends Enum<EnumType>> implements IFieldReader<E
     private IIntegerKeyedCollection<EnumType> getEnumValuesByOrdinal(Class<EnumType> enumType) {
         EnumType[] enumConstants = enumType.getEnumConstants();
 
-        IIntegerKeyedCollection<EnumType> enumValuesByOrdinal =
-                IntegerKeyedCollectionFactory.create(Arrays.asList(enumConstants), Enum::ordinal);
+        IIntegerKeyedCollection<EnumType> enumValuesByOrdinal = IntegerKeyedCollectionFactory
+                .create(Arrays.asList(enumConstants), Enum::ordinal);
 
         for (EnumType enumConstant : enumConstants) {
             enumValuesByOrdinal.add(enumConstant.ordinal(), enumConstant);

@@ -13,7 +13,6 @@ public class MessageMarshallerFactory {
     }
 
     public <MessageT> MessageMarshaller<MessageT> create(Type messageType) {
-        return new MessageMarshaller<>(
-                messageParserRegistry.getForType(messageType), messageWriterRegistry.getForType(messageType));
+        return new MessageMarshaller<>(messageParserRegistry.getForType(messageType), messageWriterRegistry.getForType(messageType));
     }
 }

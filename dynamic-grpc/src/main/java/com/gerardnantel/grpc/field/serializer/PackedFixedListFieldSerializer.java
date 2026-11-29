@@ -16,7 +16,10 @@ public class PackedFixedListFieldSerializer<ElementType> implements IFieldSerial
     private final int elementSize;
 
     PackedFixedListFieldSerializer(
-            FieldValueReader<List<ElementType>> fieldReader, int fieldNumber, IFieldWriter<ElementType> elementWriter) {
+            FieldValueReader<List<ElementType>> fieldReader,
+            int fieldNumber,
+            IFieldWriter<ElementType> elementWriter
+    ) {
         this.fieldReader = fieldReader;
         this.fieldNumber = fieldNumber;
         this.elementWriter = elementWriter;

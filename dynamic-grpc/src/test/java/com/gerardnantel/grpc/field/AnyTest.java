@@ -13,7 +13,8 @@ import org.springframework.test.util.ReflectionTestUtils;
 /** Verifies successful typed access and rejection of mismatched types for decoded protobuf Any values. */
 public class AnyTest {
     private static final String TYPE_URL = "type.googleapis.com/example.Message";
-    private static final byte[] RAW_BYTES = {1, 2, 3};
+    private static final byte[] RAW_BYTES = {1, 2, 3
+    };
 
     @Test
     public void returnsValueWhenRequestedTypeMatches() throws Exception {
@@ -44,5 +45,6 @@ public class AnyTest {
         return any;
     }
 
-    private static final class TestValue {}
+    private static final class TestValue {
+    }
 }

@@ -16,7 +16,8 @@ public class GeneratedServiceTestRunner implements ApplicationRunner {
     GeneratedServiceTestRunner(
             ApplicationContext applicationContext,
             GeneratedService generatedService,
-            IMessageGenerator<TestMessage> messageGenerator) {
+            IMessageGenerator<TestMessage> messageGenerator
+    ) {
         this.applicationContext = applicationContext;
         this.generatedService = generatedService;
         this.messageGenerator = messageGenerator;
@@ -26,7 +27,8 @@ public class GeneratedServiceTestRunner implements ApplicationRunner {
     public void run(ApplicationArguments args) throws Exception {
         System.out.println("Generated service performance test");
 
-        int numRequests = applicationContext.getEnvironment().getProperty("test.requests", Integer.class, 100_000);
+        int numRequests = applicationContext.getEnvironment()
+                .getProperty("test.requests", Integer.class, 100_000);
 
         System.out.println("Generating " + numRequests + " test messages");
         TestMessage[] messages = messageGenerator.generate(numRequests);
@@ -44,8 +46,7 @@ public class GeneratedServiceTestRunner implements ApplicationRunner {
         System.out.println("Test complete");
         System.out.println();
         System.out.println("***************************************************");
-        System.out.println(
-                "Duration: " + TimeUnit.MICROSECONDS.convert(duration, TimeUnit.NANOSECONDS) + " microseconds");
+        System.out.println("Duration: " + TimeUnit.MICROSECONDS.convert(duration, TimeUnit.NANOSECONDS) + " microseconds");
         System.out.println("***************************************************");
         System.out.println();
 

@@ -10,7 +10,8 @@ import org.springframework.context.annotation.Import;
 /** Configures the generated service performance scenario. */
 @Configuration
 @ConditionalOnProperty(value = "test.server", havingValue = "generated")
-@Import({GrpcServerAutoConfiguration.class, GrpcServerFactoryAutoConfiguration.class})
+@Import({GrpcServerAutoConfiguration.class, GrpcServerFactoryAutoConfiguration.class
+})
 public class GeneratedServiceTestConfiguration {
     //    @Bean
     //    public GeneratedServiceTestRunner generatedServiceTestRunner(ApplicationContext applicationContext,

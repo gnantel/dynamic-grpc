@@ -26,7 +26,8 @@ public class FieldMetadata {
             ProtoBufType protoBufType,
             int fieldNumber,
             String typeUrl,
-            String oneOfName) {
+            String oneOfName
+    ) {
         this.field = field;
         this.effectiveRawType = effectiveRawType;
         this.effectiveResolvedType = effectiveResolvedType;

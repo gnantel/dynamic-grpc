@@ -6,7 +6,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /** Declares a Java type as a dynamically bound gRPC service. */
-@Target({ElementType.TYPE})
+@Target({ElementType.TYPE
+})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface GrpcService {
     String name() default "";

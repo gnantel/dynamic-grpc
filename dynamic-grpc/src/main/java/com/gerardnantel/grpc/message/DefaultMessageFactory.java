@@ -5,7 +5,8 @@ public class DefaultMessageFactory implements IMessageFactory {
     @Override
     public <MessageType> MessageType createDefaultInstance(Class<MessageType> messageType) {
         try {
-            return messageType.getDeclaredConstructor().newInstance();
+            return messageType.getDeclaredConstructor()
+                    .newInstance();
         } catch (Exception e) {
             throw new IllegalStateException(e);
         }

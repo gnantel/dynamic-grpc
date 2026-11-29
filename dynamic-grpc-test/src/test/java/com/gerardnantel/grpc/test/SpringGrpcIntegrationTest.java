@@ -20,15 +20,16 @@ import org.springframework.test.context.junit4.SpringRunner;
 @RunWith(SpringRunner.class)
 @SpringBootTest(
         classes = {
-            GrpcServerAutoConfiguration.class,
-            GrpcServerFactoryAutoConfiguration.class,
-            ProtoMapperAutoConfiguration.class,
-            ServiceConfiguration.class,
-            MessageConfiguration.class,
-            FieldConfiguration.class,
-            TestConfiguration.class
+                GrpcServerAutoConfiguration.class,
+                GrpcServerFactoryAutoConfiguration.class,
+                ProtoMapperAutoConfiguration.class,
+                ServiceConfiguration.class,
+                MessageConfiguration.class,
+                FieldConfiguration.class,
+                TestConfiguration.class
         },
-        webEnvironment = SpringBootTest.WebEnvironment.NONE)
+        webEnvironment = SpringBootTest.WebEnvironment.NONE
+)
 abstract class SpringGrpcIntegrationTest {
     private ManagedChannel managedChannel;
     private TestGrpc.TestBlockingStub client;

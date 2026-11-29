@@ -7,6 +7,6 @@ edited_file=$(jq -r '.tool_input.file_path // empty')
 
 cd "$CLAUDE_PROJECT_DIR"
 case "$edited_file" in
-  *.java) scripts/format-java.sh "$edited_file" ;;
+  *.java) java-format/format-java.sh "$edited_file" ;;
   *) ;;
 esac

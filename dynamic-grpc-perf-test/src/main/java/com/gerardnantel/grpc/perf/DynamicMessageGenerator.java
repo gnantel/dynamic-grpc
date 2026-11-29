@@ -16,7 +16,8 @@ class DynamicMessageGenerator implements IMessageGenerator<TestMessage> {
     public TestMessage generate() throws Exception {
         MessageParser<TestMessage> messageParser = getMessageParser();
         byte[] bytes = MessageProvider.getMessageBytes();
-        return messageParser.parseFrom(bytes).getParsedInstance();
+        return messageParser.parseFrom(bytes)
+                .getParsedInstance();
     }
 
     @Override
@@ -25,7 +26,8 @@ class DynamicMessageGenerator implements IMessageGenerator<TestMessage> {
         byte[] bytes = MessageProvider.getMessageBytes();
         TestMessage[] messages = new TestMessage[numMessages];
         for (int i = 0; i < numMessages; ++i) {
-            messages[i] = messageParser.parseFrom(bytes).getParsedInstance();
+            messages[i] = messageParser.parseFrom(bytes)
+                    .getParsedInstance();
         }
         return messages;
     }

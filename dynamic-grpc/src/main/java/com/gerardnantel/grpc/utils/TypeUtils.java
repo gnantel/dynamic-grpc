@@ -18,7 +18,8 @@ public class TypeUtils {
     //    }
 
     public static Class<?> getRawType(Type type) {
-        return TypeToken.of(type).getRawType();
+        return TypeToken.of(type)
+                .getRawType();
     }
 
     //    public static Type resolveType(Field field, Type resolvedOwnerType) {

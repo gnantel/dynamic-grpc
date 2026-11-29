@@ -16,7 +16,8 @@ public class MessageParserRegistryPopulator {
             MessageMetadataRegistry messageMetadataRegistry,
             MessageParserFactory messageParserFactory,
             MessageParserRegistry messageParserRegistry,
-            FieldParserFactory fieldParserFactory) {
+            FieldParserFactory fieldParserFactory
+    ) {
         this.messageMetadataRegistry = messageMetadataRegistry;
         this.messageParserFactory = messageParserFactory;
         this.messageParserRegistry = messageParserRegistry;

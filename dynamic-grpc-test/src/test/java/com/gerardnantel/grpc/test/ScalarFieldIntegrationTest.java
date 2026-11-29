@@ -100,7 +100,11 @@ public class ScalarFieldIntegrationTest extends SpringGrpcIntegrationTest {
     public void parsesAndSerializesBytesField() {
         byte[] value = RandomValueGenerator.randomBytes();
         TestMessage response = testUnary(newBuilder().setBytesField(ByteString.copyFrom(value)));
-        assertArrayEquals(value, response.getBytesField().toByteArray());
+        assertArrayEquals(
+                value,
+                response.getBytesField()
+                        .toByteArray()
+        );
     }
 
     @Test

@@ -81,8 +81,16 @@ public class DefaultValueIntegrationTest extends SpringGrpcIntegrationTest {
     @Test
     public void defaultsByteArrayFieldsToEmpty() {
         TestMessage response = testUnary();
-        assertArrayEquals(new byte[] {}, response.getBytesField().toByteArray());
-        assertArrayEquals(new byte[] {}, response.getBytesOneOf().toByteArray());
+        assertArrayEquals(
+                new byte[]{},
+                response.getBytesField()
+                        .toByteArray()
+        );
+        assertArrayEquals(
+                new byte[]{},
+                response.getBytesOneOf()
+                        .toByteArray()
+        );
     }
 
     @Test

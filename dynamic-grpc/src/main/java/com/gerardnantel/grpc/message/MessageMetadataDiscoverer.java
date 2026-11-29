@@ -31,7 +31,8 @@ public class MessageMetadataDiscoverer {
     public MessageMetadataDiscoverer(
             MessageMetadataRegistry registry,
             FieldMetadataFactory fieldMetadataFactory,
-            ServiceMetadata serviceMetadata) {
+            ServiceMetadata serviceMetadata
+    ) {
         this.registry = registry;
         this.fieldMetadataFactory = fieldMetadataFactory;
 
@@ -58,11 +59,10 @@ public class MessageMetadataDiscoverer {
     private void discoverMessages(MessageMetadata messageMetadata) {
         registry.register(messageMetadata);
 
-        Map<Field, ProtoField> annotationsByField =
-                ReflectionUtils.getDeclaredFieldsWithAnnotation(messageMetadata.getRawType(), ProtoField.class);
+        Map<Field, ProtoField> annotationsByField = ReflectionUtils
+                .getDeclaredFieldsWithAnnotation(messageMetadata.getRawType(), ProtoField.class);
         for (Map.Entry<Field, ProtoField> entry : annotationsByField.entrySet()) {
-            FieldMetadata fieldMetadata =
-                    fieldMetadataFactory.create(entry.getKey(), entry.getValue(), messageMetadata);
+            FieldMetadata fieldMetadata = fieldMetadataFactory.create(entry.getKey(), entry.getValue(), messageMetadata);
             messageMetadata.addField(fieldMetadata);
         }
 

@@ -99,10 +99,20 @@ public class RepeatedFieldIntegrationTest extends SpringGrpcIntegrationTest {
     @Test
     public void parsesAndSerializesBytesList() {
         List<byte[]> list = RandomValueGenerator.randomList(byte[].class);
-        TestMessage response = testUnary(newBuilder()
-                .addAllBytesList(list.stream().map(ByteString::copyFrom).collect(Collectors.toList())));
+        TestMessage response = testUnary(
+                newBuilder().addAllBytesList(
+                        list.stream()
+                                .map(ByteString::copyFrom)
+                                .collect(Collectors.toList())
+                )
+        );
         for (int i = 0; i < list.size(); ++i) {
-            assertArrayEquals(list.get(i), response.getBytesListList().get(i).toByteArray());
+            assertArrayEquals(
+                    list.get(i),
+                    response.getBytesListList()
+                            .get(i)
+                            .toByteArray()
+            );
         }
     }
 

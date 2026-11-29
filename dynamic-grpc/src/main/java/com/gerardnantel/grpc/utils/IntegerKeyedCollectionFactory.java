@@ -6,7 +6,9 @@ import java.util.function.Function;
 /** Chooses an array-backed or map-backed integer-keyed collection. */
 public class IntegerKeyedCollectionFactory {
     public static <ElementType, KeyContainerType> IIntegerKeyedCollection<ElementType> create(
-            Collection<KeyContainerType> keyContainers, Function<KeyContainerType, Integer> keyExtractor) {
+            Collection<KeyContainerType> keyContainers,
+            Function<KeyContainerType, Integer> keyExtractor
+    ) {
         int maxKey = 0;
         int numElements = 0;
         for (KeyContainerType keyContainer : keyContainers) {

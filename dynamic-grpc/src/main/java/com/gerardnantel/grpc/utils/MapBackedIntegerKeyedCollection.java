@@ -26,6 +26,7 @@ public class MapBackedIntegerKeyedCollection<T> implements IIntegerKeyedCollecti
     @Override
     @Nonnull
     public Iterator<T> iterator() {
-        return map.values().iterator();
+        return map.values()
+                .iterator();
     }
 }

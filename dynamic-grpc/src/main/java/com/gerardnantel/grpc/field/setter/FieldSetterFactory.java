@@ -10,7 +10,8 @@ public class FieldSetterFactory {
     @SuppressWarnings("unchecked")
     public <FieldType> IFieldSetter<FieldType> create(FieldMetadata field) {
         // Here we want the real field type and not the effective field type
-        Class<?> rawFieldType = field.getField().getType();
+        Class<?> rawFieldType = field.getField()
+                .getType();
         if (List.class.isAssignableFrom(rawFieldType)) {
             return new ListFieldSetter<>(field.getField());
         }

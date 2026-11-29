@@ -20,13 +20,13 @@ public class AnyFieldParser implements IFieldParser {
         ByteString bytes = null;
         while (input.getBytesUntilLimit() > 0) {
             switch (input.readTag()) {
-                case 10:
+                case 10 :
                     typeUrl = input.readStringRequireUtf8();
                     break;
-                case 18:
+                case 18 :
                     bytes = input.readBytes();
                     break;
-                default:
+                default :
                     // TODO: How to handle unknown fields in an Any? Like any other case?
                     throw new IllegalStateException("Unknown field in Any message");
             }

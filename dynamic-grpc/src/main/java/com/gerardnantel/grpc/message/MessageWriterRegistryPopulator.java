@@ -16,7 +16,8 @@ public class MessageWriterRegistryPopulator {
             MessageMetadataRegistry messageMetadataRegistry,
             MessageWriterFactory messageWriterFactory,
             MessageWriterRegistry messageWriterRegistry,
-            FieldSerializerFactory fieldSerializerFactory) {
+            FieldSerializerFactory fieldSerializerFactory
+    ) {
         this.messageMetadataRegistry = messageMetadataRegistry;
         this.messageWriterFactory = messageWriterFactory;
         this.messageWriterRegistry = messageWriterRegistry;
