@@ -19,8 +19,14 @@ public class FieldMetadata {
     private final String oneOfName;
     private final int tag;
 
-    public FieldMetadata(Field field, Class<?> effectiveRawType, Type effectiveResolvedType, ProtoBufType protoBufType,
-                         int fieldNumber, String typeUrl, String oneOfName) {
+    public FieldMetadata(
+            Field field,
+            Class<?> effectiveRawType,
+            Type effectiveResolvedType,
+            ProtoBufType protoBufType,
+            int fieldNumber,
+            String typeUrl,
+            String oneOfName) {
         this.field = field;
         this.effectiveRawType = effectiveRawType;
         this.effectiveResolvedType = effectiveResolvedType;

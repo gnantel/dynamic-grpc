@@ -1,12 +1,5 @@
 package com.gerardnantel.grpc.message;
 
-import java.io.IOException;
-
-import com.google.protobuf.AbstractParser;
-import com.google.protobuf.CodedInputStream;
-import com.google.protobuf.ExtensionRegistryLite;
-import com.google.protobuf.InvalidProtocolBufferException;
-
 import com.gerardnantel.grpc.ProtoMessageLite;
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.field.parser.AnyFieldParser;
@@ -14,22 +7,29 @@ import com.gerardnantel.grpc.field.parser.IFieldParser;
 import com.gerardnantel.grpc.field.parser.OneOfFieldParser;
 import com.gerardnantel.grpc.field.parser.OneOfParsingContext;
 import com.gerardnantel.grpc.utils.IIntegerKeyedCollection;
+import com.google.protobuf.AbstractParser;
+import com.google.protobuf.CodedInputStream;
+import com.google.protobuf.ExtensionRegistryLite;
+import com.google.protobuf.InvalidProtocolBufferException;
+import java.io.IOException;
 
 public class MessageParser<MessageType> extends AbstractParser<ProtoMessageLite<MessageType>> {
     private final Class<MessageType> messageType;
     private final IIntegerKeyedCollection<IFieldParser> fieldParsers;
     private final IMessageFactory messageFactory;
 
-    MessageParser(Class<MessageType> messageType, IIntegerKeyedCollection<IFieldParser> fieldParsers,
-                  IMessageFactory messageFactory) {
+    MessageParser(
+            Class<MessageType> messageType,
+            IIntegerKeyedCollection<IFieldParser> fieldParsers,
+            IMessageFactory messageFactory) {
         this.messageType = messageType;
         this.fieldParsers = fieldParsers;
         this.messageFactory = messageFactory;
     }
 
     @Override
-    public ProtoMessageLite<MessageType> parsePartialFrom(CodedInputStream input,
-                                                          ExtensionRegistryLite extensionRegistry) throws InvalidProtocolBufferException {
+    public ProtoMessageLite<MessageType> parsePartialFrom(
+            CodedInputStream input, ExtensionRegistryLite extensionRegistry) throws InvalidProtocolBufferException {
         MessageType message = newDefaultInstance();
 
         OneOfParsingContext context = null;
@@ -50,8 +50,8 @@ public class MessageParser<MessageType> extends AbstractParser<ProtoMessageLite<
         return new ProtoMessageLite<>(message);
     }
 
-    private OneOfParsingContext parseField(MessageType message, int tag, CodedInputStream input,
-                                           OneOfParsingContext context) throws IOException {
+    private OneOfParsingContext parseField(
+            MessageType message, int tag, CodedInputStream input, OneOfParsingContext context) throws IOException {
         IFieldParser fieldParser = fieldParsers.get(tag >> 3);
 
         if (fieldParser instanceof OneOfFieldParser) {
@@ -83,7 +83,8 @@ public class MessageParser<MessageType> extends AbstractParser<ProtoMessageLite<
                 existingFieldParser = ((OneOfFieldParser) existingFieldParser).getDelegateParser();
             }
             if (!(existingFieldParser instanceof AnyFieldParser)) {
-                throw new IllegalStateException("More than one Java field is annotated with the same field number and not annotated with @Any");
+                throw new IllegalStateException(
+                        "More than one Java field is annotated with the same field number and not annotated with @Any");
             }
             ((AnyFieldParser) existingFieldParser).addFieldParser(fieldMetadata.getTypeUrl(), fieldParser);
         } else {

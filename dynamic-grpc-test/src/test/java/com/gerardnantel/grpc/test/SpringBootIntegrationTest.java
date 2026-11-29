@@ -5,25 +5,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-
-import com.google.protobuf.Any;
-import com.google.protobuf.ByteString;
-import io.grpc.ManagedChannel;
-import io.grpc.ManagedChannelBuilder;
-import net.devh.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration;
-import net.devh.boot.grpc.server.autoconfigure.GrpcServerFactoryAutoConfiguration;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit4.SpringRunner;
-
 import com.gerardnantel.grpc.ProtoMapperAutoConfiguration;
 import com.gerardnantel.grpc.field.FieldConfiguration;
 import com.gerardnantel.grpc.message.MessageConfiguration;
@@ -33,23 +14,39 @@ import com.gerardnantel.grpc.test.generated.TestGrpc;
 import com.gerardnantel.grpc.test.generated.TestMessage;
 import com.gerardnantel.v1.Foov1;
 import com.gerardnantel.v2.Foov2;
+import com.google.protobuf.Any;
+import com.google.protobuf.ByteString;
+import io.grpc.ManagedChannel;
+import io.grpc.ManagedChannelBuilder;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import net.devh.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration;
+import net.devh.boot.grpc.server.autoconfigure.GrpcServerFactoryAutoConfiguration;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.junit4.SpringRunner;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(
         classes = {
-                GrpcServerAutoConfiguration.class,
-                GrpcServerFactoryAutoConfiguration.class,
-                ProtoMapperAutoConfiguration.class,
-                ServiceConfiguration.class,
-                MessageConfiguration.class,
-                FieldConfiguration.class,
-                TestConfiguration.class
+            GrpcServerAutoConfiguration.class,
+            GrpcServerFactoryAutoConfiguration.class,
+            ProtoMapperAutoConfiguration.class,
+            ServiceConfiguration.class,
+            MessageConfiguration.class,
+            FieldConfiguration.class,
+            TestConfiguration.class
         },
-        webEnvironment = SpringBootTest.WebEnvironment.NONE
-)
+        webEnvironment = SpringBootTest.WebEnvironment.NONE)
 public class SpringBootIntegrationTest {
-//    @Autowired
-//    private TestService testService;
+    //    @Autowired
+    //    private TestService testService;
 
     private ManagedChannel managedChannel;
     private TestGrpc.TestBlockingStub client;
@@ -57,8 +54,8 @@ public class SpringBootIntegrationTest {
     @Before
     public void runBeforeEachTest() {
         managedChannel = ManagedChannelBuilder.forAddress("localhost", 9090)
-                                              .usePlaintext()
-                                              .build();
+                .usePlaintext()
+                .build();
 
         client = TestGrpc.newBlockingStub(managedChannel);
     }
@@ -68,15 +65,15 @@ public class SpringBootIntegrationTest {
         managedChannel.shutdown();
     }
 
-//    @Test
-//    @Ignore
-//    public void test() {
-//        TestMessage request = TestUtils.randomClientMessage();
-//        TestMessage response = client.testUnary(request);
-////        TestMessage lastRequest = testService.lastRequest();
-////        TestMessage lastResponse = testService.lastResponse();
-//        response.toString();
-//    }
+    //    @Test
+    //    @Ignore
+    //    public void test() {
+    //        TestMessage request = TestUtils.randomClientMessage();
+    //        TestMessage response = client.testUnary(request);
+    ////        TestMessage lastRequest = testService.lastRequest();
+    ////        TestMessage lastResponse = testService.lastResponse();
+    //        response.toString();
+    //    }
 
     @Test
     public void shouldParseAndSerializeInt32Field() {
@@ -119,7 +116,6 @@ public class SpringBootIntegrationTest {
         TestMessage response = testUnary(newBuilder().setUnsignedInt64Field(value));
         assertEquals(value, response.getUnsignedInt64Field());
     }
-
 
     @Test
     public void shouldParseAndSerializeBoolField() {
@@ -194,13 +190,13 @@ public class SpringBootIntegrationTest {
     @Test
     public void shouldParseAndSerializeAnyField() {
         Foov1.Foo foo = Foov1.Foo.newBuilder()
-                                 .setIntField(TestUtils.randomInt())
-                                 .setStringField(TestUtils.randomString())
-                                 .build();
+                .setIntField(TestUtils.randomInt())
+                .setStringField(TestUtils.randomString())
+                .build();
         Any any = Any.newBuilder()
-                     .setTypeUrl("type.googleapis.com/com.gerardnantel.v1.Foo")
-                     .setValue(foo.toByteString())
-                     .build();
+                .setTypeUrl("type.googleapis.com/com.gerardnantel.v1.Foo")
+                .setValue(foo.toByteString())
+                .build();
         TestMessage response = testUnary(newBuilder().setAnyField(any));
         assertEquals(any, response.getAnyField());
     }
@@ -208,7 +204,6 @@ public class SpringBootIntegrationTest {
     /**
      * LISTS
      */
-
     @Test
     public void shouldParseAndSerializeInt32List() {
         List<Integer> list = TestUtils.randomList(Integer.class);
@@ -296,7 +291,8 @@ public class SpringBootIntegrationTest {
     @Test
     public void shouldParseAndSerializeBytesList() {
         List<byte[]> list = TestUtils.randomList(byte[].class);
-        TestMessage response = testUnary(newBuilder().addAllBytesList(list.stream().map(ByteString::copyFrom).collect(Collectors.toList())));
+        TestMessage response = testUnary(newBuilder()
+                .addAllBytesList(list.stream().map(ByteString::copyFrom).collect(Collectors.toList())));
         for (int i = 0; i < list.size(); ++i) {
             assertArrayEquals(list.get(i), response.getBytesListList().get(i).toByteArray());
         }
@@ -326,7 +322,6 @@ public class SpringBootIntegrationTest {
     /**
      * MAPS
      */
-
     @Test
     public void shouldParseAndSerializeInt32KeyedMap() {
         Map<Integer, Integer> map = TestUtils.randomMap(Integer.class, Integer.class);
@@ -594,7 +589,6 @@ public class SpringBootIntegrationTest {
         assertEquals(value, response.getUnsignedInt64OneOf());
     }
 
-
     @Test
     public void shouldParseAndSerializeBoolOneOf() {
         boolean value = TestUtils.randomBoolean();
@@ -678,13 +672,13 @@ public class SpringBootIntegrationTest {
     @Test
     public void shouldParseAndSerializeAnyOneOf() {
         Foov2.Foo foo = Foov2.Foo.newBuilder()
-                                 .setIntField(TestUtils.randomInt())
-                                 .setStringField(TestUtils.randomString())
-                                 .build();
+                .setIntField(TestUtils.randomInt())
+                .setStringField(TestUtils.randomString())
+                .build();
         Any any = Any.newBuilder()
-                     .setTypeUrl("type.googleapis.com/com.gerardnantel.v2.Foo")
-                     .setValue(foo.toByteString())
-                     .build();
+                .setTypeUrl("type.googleapis.com/com.gerardnantel.v2.Foo")
+                .setValue(foo.toByteString())
+                .build();
         TestMessage response = testUnary(newBuilder().setAnyOneOf(any));
         assertEquals(TestMessage.AllFieldsUnionCase.ANYONEOF, response.getAllFieldsUnionCase());
         assertEquals(any, response.getAnyOneOf());
@@ -693,7 +687,6 @@ public class SpringBootIntegrationTest {
     /**
      * DEFAULTS
      */
-
     @Test
     public void shouldDefaultIntegerFieldsToZero() {
         TestMessage response = testUnary();

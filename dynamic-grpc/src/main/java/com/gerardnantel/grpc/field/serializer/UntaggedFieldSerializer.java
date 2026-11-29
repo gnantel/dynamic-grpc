@@ -1,13 +1,11 @@
 package com.gerardnantel.grpc.field.serializer;
 
+import com.gerardnantel.grpc.field.writer.IFieldWriter;
+import com.gerardnantel.grpc.utils.ReflectionUtils;
+import com.google.protobuf.CodedOutputStream;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.util.Objects;
-
-import com.google.protobuf.CodedOutputStream;
-
-import com.gerardnantel.grpc.field.writer.IFieldWriter;
-import com.gerardnantel.grpc.utils.ReflectionUtils;
 
 public class UntaggedFieldSerializer<FieldType> implements IFieldSerializer {
     private final Field field;

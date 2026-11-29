@@ -1,11 +1,9 @@
 package com.gerardnantel.grpc.field.reader;
 
-import java.lang.reflect.Type;
-
-import com.google.protobuf.ExtensionRegistryLite;
-
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.message.MessageParserRegistry;
+import com.google.protobuf.ExtensionRegistryLite;
+import java.lang.reflect.Type;
 
 public class FieldReaderFactory {
     private static final Int32FieldReader int32FieldReader = new Int32FieldReader();
@@ -25,8 +23,7 @@ public class FieldReaderFactory {
     private final MessageParserRegistry messageParserRegistry;
     private final ExtensionRegistryLite extensionRegistry;
 
-    public FieldReaderFactory(MessageParserRegistry messageParserRegistry,
-                              ExtensionRegistryLite extensionRegistry) {
+    public FieldReaderFactory(MessageParserRegistry messageParserRegistry, ExtensionRegistryLite extensionRegistry) {
         this.messageParserRegistry = messageParserRegistry;
         this.extensionRegistry = extensionRegistry;
     }
@@ -50,7 +47,7 @@ public class FieldReaderFactory {
                 return (IFieldReader<FieldType>) boolFieldReader;
             case Enum:
                 return new EnumFieldReader(field.getEffectiveRawType());
-//                return (IFieldReader<FieldType>) enumFieldReader;
+            //                return (IFieldReader<FieldType>) enumFieldReader;
             case Float:
                 return (IFieldReader<FieldType>) floatFieldReader;
             case Double:

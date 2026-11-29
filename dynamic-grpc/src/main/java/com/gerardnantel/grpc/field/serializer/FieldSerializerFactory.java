@@ -1,20 +1,19 @@
 package com.gerardnantel.grpc.field.serializer;
 
-import java.util.List;
-import java.util.Map;
-
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.field.writer.FieldWriterFactory;
 import com.gerardnantel.grpc.field.writer.IFieldWriter;
 import com.gerardnantel.grpc.message.MessageMetadata;
 import com.gerardnantel.grpc.message.MessageMetadataRegistry;
+import java.util.List;
+import java.util.Map;
 
 public class FieldSerializerFactory {
     private final MessageMetadataRegistry messageMetadataRegistry;
     private final FieldWriterFactory fieldWriterFactory;
 
-    public FieldSerializerFactory(MessageMetadataRegistry messageMetadataRegistry,
-                                  FieldWriterFactory fieldWriterFactory) {
+    public FieldSerializerFactory(
+            MessageMetadataRegistry messageMetadataRegistry, FieldWriterFactory fieldWriterFactory) {
         this.messageMetadataRegistry = messageMetadataRegistry;
         this.fieldWriterFactory = fieldWriterFactory;
     }
@@ -48,17 +47,18 @@ public class FieldSerializerFactory {
     private <ElementType> PackedFixedListFieldSerializer<ElementType> createPackedFixedListFieldSerializer(
             FieldMetadata fieldMetadata) {
         IFieldWriter<ElementType> fieldWriter = fieldWriterFactory.create(fieldMetadata);
-        return new PackedFixedListFieldSerializer<>(fieldMetadata.getField(), fieldMetadata.getFieldNumber(), fieldWriter);
+        return new PackedFixedListFieldSerializer<>(
+                fieldMetadata.getField(), fieldMetadata.getFieldNumber(), fieldWriter);
     }
 
     private <ElementType> PackedVariableListFieldSerializer<ElementType> createPackedVariableListFieldSerializer(
             FieldMetadata fieldMetadata) {
         IFieldWriter<ElementType> fieldWriter = fieldWriterFactory.create(fieldMetadata);
-        return new PackedVariableListFieldSerializer<>(fieldMetadata.getField(), fieldMetadata.getFieldNumber(), fieldWriter);
+        return new PackedVariableListFieldSerializer<>(
+                fieldMetadata.getField(), fieldMetadata.getFieldNumber(), fieldWriter);
     }
 
-    private <ElementType> ListFieldSerializer<ElementType> createListFieldSerializer(
-            FieldMetadata fieldMetadata) {
+    private <ElementType> ListFieldSerializer<ElementType> createListFieldSerializer(FieldMetadata fieldMetadata) {
         IFieldWriter<ElementType> fieldWriter = fieldWriterFactory.create(fieldMetadata);
         return new ListFieldSerializer<>(fieldMetadata.getField(), fieldMetadata.getTag(), fieldWriter);
     }
@@ -70,9 +70,13 @@ public class FieldSerializerFactory {
         IFieldWriter<KeyType> keyFieldWriter = fieldWriterFactory.create(keyFieldMetadata);
         FieldMetadata valueFieldMetadata = messageMetadata.getFields().get(1);
         IFieldWriter<ValueType> valueFieldWriter = fieldWriterFactory.create(valueFieldMetadata);
-        return new MapFieldSerializer<>(fieldMetadata.getField(), fieldMetadata.getFieldNumber(),
-                                        keyFieldMetadata.getTag(), valueFieldMetadata.getTag(),
-                                        keyFieldWriter, valueFieldWriter);
+        return new MapFieldSerializer<>(
+                fieldMetadata.getField(),
+                fieldMetadata.getFieldNumber(),
+                keyFieldMetadata.getTag(),
+                valueFieldMetadata.getTag(),
+                keyFieldWriter,
+                valueFieldWriter);
     }
 
     private AnyFieldSerializer createAnyFieldSerializer(FieldMetadata fieldMetadata) {
@@ -85,6 +89,7 @@ public class FieldSerializerFactory {
         IFieldWriter<FieldType> fieldWriter = fieldWriterFactory.create(fieldMetadata);
         boolean writeDefaults = fieldMetadata.isOneOf();
         boolean writeTags = !fieldMetadata.isAny();
-        return new ConfigurableFieldSerializer<>(fieldMetadata.getField(), fieldMetadata.getTag(), fieldWriter, writeDefaults, writeTags);
+        return new ConfigurableFieldSerializer<>(
+                fieldMetadata.getField(), fieldMetadata.getTag(), fieldWriter, writeDefaults, writeTags);
     }
 }

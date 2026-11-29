@@ -1,14 +1,12 @@
 package com.gerardnantel.grpc.field.serializer;
 
+import com.gerardnantel.grpc.field.writer.IFieldWriter;
+import com.gerardnantel.grpc.utils.ReflectionUtils;
+import com.google.protobuf.CodedOutputStream;
+import com.google.protobuf.WireFormat;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.util.List;
-
-import com.google.protobuf.CodedOutputStream;
-import com.google.protobuf.WireFormat;
-
-import com.gerardnantel.grpc.field.writer.IFieldWriter;
-import com.gerardnantel.grpc.utils.ReflectionUtils;
 
 public class PackedVariableListFieldSerializer<ElementType> implements IFieldSerializer {
     private final Field field;
@@ -17,8 +15,7 @@ public class PackedVariableListFieldSerializer<ElementType> implements IFieldSer
 
     private final int tagSize;
 
-    PackedVariableListFieldSerializer(Field field, int fieldNumber,
-                                      IFieldWriter<ElementType> elementWriter) {
+    PackedVariableListFieldSerializer(Field field, int fieldNumber, IFieldWriter<ElementType> elementWriter) {
         this.field = field;
         this.fieldNumber = fieldNumber;
         this.elementWriter = elementWriter;

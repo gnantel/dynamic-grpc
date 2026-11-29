@@ -1,13 +1,12 @@
 package com.gerardnantel.grpc.field.parser;
 
-import java.util.List;
-
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.field.reader.FieldReaderFactory;
 import com.gerardnantel.grpc.field.reader.IFieldReader;
 import com.gerardnantel.grpc.field.setter.FieldSetterFactory;
 import com.gerardnantel.grpc.field.setter.IFieldSetter;
 import com.gerardnantel.grpc.utils.ReflectionUtils;
+import java.util.List;
 
 /**
  * Factory for {@link FieldParser} instances.
@@ -28,17 +27,17 @@ public class FieldParserFactory {
         return wrapWithOneOfIfNecessary(field, fieldParser, fieldSetter);
     }
 
-    private <FieldType> IFieldParser create(FieldMetadata field, IFieldReader<FieldType> fieldReader,
-                                            IFieldSetter<FieldType> fieldSetter) {
-        if (List.class.isAssignableFrom(field.getField().getType()) &&
-                ReflectionUtils.anyAssignableFrom(field.getEffectiveRawType(), Number.class, Boolean.class, Enum.class)) {
+    private <FieldType> IFieldParser create(
+            FieldMetadata field, IFieldReader<FieldType> fieldReader, IFieldSetter<FieldType> fieldSetter) {
+        if (List.class.isAssignableFrom(field.getField().getType())
+                && ReflectionUtils.anyAssignableFrom(
+                        field.getEffectiveRawType(), Number.class, Boolean.class, Enum.class)) {
             return new PackedListFieldParser<>(fieldReader, fieldSetter);
         }
         return wrapWithAnyIfNecessary(field, new FieldParser<>(fieldReader, fieldSetter));
     }
 
-    private <FieldType> IFieldParser wrapWithAnyIfNecessary(FieldMetadata field,
-                                                            FieldParser<FieldType> fieldParser) {
+    private <FieldType> IFieldParser wrapWithAnyIfNecessary(FieldMetadata field, FieldParser<FieldType> fieldParser) {
         if (field.isAny()) {
             AnyFieldParser anyFieldParser = new AnyFieldParser();
             anyFieldParser.addFieldParser(field.getTypeUrl(), fieldParser);
@@ -47,8 +46,8 @@ public class FieldParserFactory {
         return fieldParser;
     }
 
-    private <FieldType> IFieldParser wrapWithOneOfIfNecessary(FieldMetadata field, IFieldParser fieldParser,
-                                                              IFieldSetter<FieldType> fieldSetter) {
+    private <FieldType> IFieldParser wrapWithOneOfIfNecessary(
+            FieldMetadata field, IFieldParser fieldParser, IFieldSetter<FieldType> fieldSetter) {
         if (field.isOneOf()) {
             return new OneOfFieldParser<>(field.getOneOfName(), fieldParser, fieldSetter);
         }

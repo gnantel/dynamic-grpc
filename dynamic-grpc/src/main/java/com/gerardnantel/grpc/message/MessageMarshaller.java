@@ -1,20 +1,17 @@
 package com.gerardnantel.grpc.message;
 
-import java.io.InputStream;
-
+import com.gerardnantel.grpc.ProtoInputStream;
+import com.gerardnantel.grpc.ProtoMessageLite;
 import com.google.protobuf.ExtensionRegistryLite;
 import io.grpc.MethodDescriptor;
-
-import com.gerardnantel.grpc.ProtoMessageLite;
-import com.gerardnantel.grpc.ProtoInputStream;
+import java.io.InputStream;
 
 public class MessageMarshaller<T> implements MethodDescriptor.Marshaller<T> {
     private final MessageParser<T> parser;
     private final MessageWriter<T> writer;
 
     // TODO: Provide a way to pass the extension registry
-    private static final ExtensionRegistryLite EMPTY_REGISTRY =
-            ExtensionRegistryLite.getEmptyRegistry();
+    private static final ExtensionRegistryLite EMPTY_REGISTRY = ExtensionRegistryLite.getEmptyRegistry();
 
     MessageMarshaller(MessageParser<T> parser, MessageWriter<T> writer) {
         this.parser = parser;

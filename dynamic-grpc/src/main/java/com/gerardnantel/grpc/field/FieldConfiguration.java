@@ -1,9 +1,5 @@
 package com.gerardnantel.grpc.field;
 
-import com.google.protobuf.ExtensionRegistryLite;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-
 import com.gerardnantel.grpc.field.parser.FieldParserFactory;
 import com.gerardnantel.grpc.field.reader.FieldReaderFactory;
 import com.gerardnantel.grpc.field.serializer.FieldSerializerFactory;
@@ -12,12 +8,15 @@ import com.gerardnantel.grpc.field.writer.FieldWriterFactory;
 import com.gerardnantel.grpc.message.MessageMetadataRegistry;
 import com.gerardnantel.grpc.message.MessageParserRegistry;
 import com.gerardnantel.grpc.message.MessageWriterRegistry;
+import com.google.protobuf.ExtensionRegistryLite;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class FieldConfiguration {
     @Bean
-    public FieldParserFactory fieldParserFactory(FieldReaderFactory fieldReaderFactory,
-                                                 FieldSetterFactory fieldSetterFactory) {
+    public FieldParserFactory fieldParserFactory(
+            FieldReaderFactory fieldReaderFactory, FieldSetterFactory fieldSetterFactory) {
         return new FieldParserFactory(fieldReaderFactory, fieldSetterFactory);
     }
 
@@ -33,8 +32,8 @@ public class FieldConfiguration {
     }
 
     @Bean
-    public FieldSerializerFactory fieldSerializerFactory(MessageMetadataRegistry messageMetadataRegistry,
-                                                         FieldWriterFactory fieldWriterFactory) {
+    public FieldSerializerFactory fieldSerializerFactory(
+            MessageMetadataRegistry messageMetadataRegistry, FieldWriterFactory fieldWriterFactory) {
         return new FieldSerializerFactory(messageMetadataRegistry, fieldWriterFactory);
     }
 

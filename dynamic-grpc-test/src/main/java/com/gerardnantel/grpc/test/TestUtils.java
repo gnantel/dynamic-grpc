@@ -1,12 +1,11 @@
 package com.gerardnantel.grpc.test;
 
+import com.google.protobuf.ByteString;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-
-import com.google.protobuf.ByteString;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -18,79 +17,82 @@ public class TestUtils {
     }
 
     private static com.gerardnantel.grpc.test.generated.TestMessage randomClientMessage(boolean allowRecursion) {
-        com.gerardnantel.grpc.test.generated.TestMessage.Builder builder = com.gerardnantel.grpc.test.generated.TestMessage.newBuilder();
+        com.gerardnantel.grpc.test.generated.TestMessage.Builder builder =
+                com.gerardnantel.grpc.test.generated.TestMessage.newBuilder();
         builder.setInt32Field(TestUtils.randomInt())
-               .setUnsignedInt32Field(TestUtils.randomUnsignedInt())
-               .setSignedInt32Field(TestUtils.randomSignedInt())
-               .setInt64Field(TestUtils.randomLong())
-               .setUnsignedInt64Field(TestUtils.randomUnsignedLong())
-               .setSignedInt64Field(TestUtils.randomSignedLong())
-               .setBoolField(TestUtils.randomBoolean())
-               .setEnumField(TestUtils.randomEnum(com.gerardnantel.grpc.test.generated.TestEnum.class))
-               .setFixed64Field(TestUtils.randomLong())
-               .setSignedFixed64Field(TestUtils.randomSignedLong())
-               .setDoubleField(TestUtils.randomDouble())
-               .setStringField(TestUtils.randomString())
-               .setBytesField(TestUtils.randomByteString())
-               .setFixed32Field(TestUtils.randomInt())
-               .setSignedFixed32Field(TestUtils.randomSignedInt())
-               .setFloatField(TestUtils.randomFloat());
+                .setUnsignedInt32Field(TestUtils.randomUnsignedInt())
+                .setSignedInt32Field(TestUtils.randomSignedInt())
+                .setInt64Field(TestUtils.randomLong())
+                .setUnsignedInt64Field(TestUtils.randomUnsignedLong())
+                .setSignedInt64Field(TestUtils.randomSignedLong())
+                .setBoolField(TestUtils.randomBoolean())
+                .setEnumField(TestUtils.randomEnum(com.gerardnantel.grpc.test.generated.TestEnum.class))
+                .setFixed64Field(TestUtils.randomLong())
+                .setSignedFixed64Field(TestUtils.randomSignedLong())
+                .setDoubleField(TestUtils.randomDouble())
+                .setStringField(TestUtils.randomString())
+                .setBytesField(TestUtils.randomByteString())
+                .setFixed32Field(TestUtils.randomInt())
+                .setSignedFixed32Field(TestUtils.randomSignedInt())
+                .setFloatField(TestUtils.randomFloat());
         if (allowRecursion) {
             builder.setMessageField(randomClientMessage(false));
         }
 
         builder.addAllInt32List(TestUtils.randomList(Integer.class))
-               .addAllUnsignedInt32List(TestUtils.randomList(Integer.class, true))
-               .addAllSignedInt32List(TestUtils.randomList(Integer.class))
-               .addAllInt64List(TestUtils.randomList(Long.class))
-               .addAllUnsignedInt64List(TestUtils.randomList(Long.class, true))
-               .addAllSignedInt64List(TestUtils.randomList(Long.class))
-               .addAllBoolList(TestUtils.randomList(Boolean.class))
-               .addAllEnumList(TestUtils.randomList(com.gerardnantel.grpc.test.generated.TestEnum.class))
-               .addAllFixed64List(TestUtils.randomList(Long.class))
-               .addAllSignedFixed64List(TestUtils.randomList(Long.class))
-               .addAllDoubleList(TestUtils.randomList(Double.class))
-               .addAllStringList(TestUtils.randomList(String.class))
-               .addAllBytesList(TestUtils.randomList(ByteString.class))
-               .addAllFixed32List(TestUtils.randomList(Integer.class))
-               .addAllSignedFixed32List(TestUtils.randomList(Integer.class))
-               .addAllFloatList(TestUtils.randomList(Float.class));
+                .addAllUnsignedInt32List(TestUtils.randomList(Integer.class, true))
+                .addAllSignedInt32List(TestUtils.randomList(Integer.class))
+                .addAllInt64List(TestUtils.randomList(Long.class))
+                .addAllUnsignedInt64List(TestUtils.randomList(Long.class, true))
+                .addAllSignedInt64List(TestUtils.randomList(Long.class))
+                .addAllBoolList(TestUtils.randomList(Boolean.class))
+                .addAllEnumList(TestUtils.randomList(com.gerardnantel.grpc.test.generated.TestEnum.class))
+                .addAllFixed64List(TestUtils.randomList(Long.class))
+                .addAllSignedFixed64List(TestUtils.randomList(Long.class))
+                .addAllDoubleList(TestUtils.randomList(Double.class))
+                .addAllStringList(TestUtils.randomList(String.class))
+                .addAllBytesList(TestUtils.randomList(ByteString.class))
+                .addAllFixed32List(TestUtils.randomList(Integer.class))
+                .addAllSignedFixed32List(TestUtils.randomList(Integer.class))
+                .addAllFloatList(TestUtils.randomList(Float.class));
 
         if (allowRecursion) {
             builder.addAllMessageList(TestUtils.randomList(com.gerardnantel.grpc.test.generated.TestMessage.class));
         }
 
         builder.putAllInt32ByInt32(TestUtils.randomMap(Integer.class, Integer.class))
-               .putAllInt32ByUnsignedInt32(TestUtils.randomMap(Integer.class, Integer.class, true))
-               .putAllInt32BySignedInt32(TestUtils.randomMap(Integer.class, Integer.class))
-               .putAllInt32ByInt64(TestUtils.randomMap(Long.class, Integer.class))
-               .putAllInt32ByUnsignedInt64(TestUtils.randomMap(Long.class, Integer.class, true))
-               .putAllInt32BySignedInt64(TestUtils.randomMap(Long.class, Integer.class))
-               .putAllInt32ByBool(TestUtils.randomMap(Boolean.class, Integer.class))
-               .putAllInt32ByFixed64(TestUtils.randomMap(Long.class, Integer.class))
-               .putAllInt32BySignedFixed64(TestUtils.randomMap(Long.class, Integer.class))
-               .putAllInt32ByString(TestUtils.randomMap(String.class, Integer.class))
-               .putAllInt32ByFixed32(TestUtils.randomMap(Integer.class, Integer.class))
-               .putAllInt32BySignedFixed32(TestUtils.randomMap(Integer.class, Integer.class));
+                .putAllInt32ByUnsignedInt32(TestUtils.randomMap(Integer.class, Integer.class, true))
+                .putAllInt32BySignedInt32(TestUtils.randomMap(Integer.class, Integer.class))
+                .putAllInt32ByInt64(TestUtils.randomMap(Long.class, Integer.class))
+                .putAllInt32ByUnsignedInt64(TestUtils.randomMap(Long.class, Integer.class, true))
+                .putAllInt32BySignedInt64(TestUtils.randomMap(Long.class, Integer.class))
+                .putAllInt32ByBool(TestUtils.randomMap(Boolean.class, Integer.class))
+                .putAllInt32ByFixed64(TestUtils.randomMap(Long.class, Integer.class))
+                .putAllInt32BySignedFixed64(TestUtils.randomMap(Long.class, Integer.class))
+                .putAllInt32ByString(TestUtils.randomMap(String.class, Integer.class))
+                .putAllInt32ByFixed32(TestUtils.randomMap(Integer.class, Integer.class))
+                .putAllInt32BySignedFixed32(TestUtils.randomMap(Integer.class, Integer.class));
 
         builder.putAllUnsignedInt32ByInt32(TestUtils.randomMap(Integer.class, Integer.class, false, true))
-               .putAllSignedInt32ByInt32(TestUtils.randomMap(Integer.class, Integer.class))
-               .putAllInt64ByInt32(TestUtils.randomMap(Integer.class, Long.class))
-               .putAllUnsignedInt64ByInt32(TestUtils.randomMap(Integer.class, Long.class, false, true))
-               .putAllSignedInt64ByInt32(TestUtils.randomMap(Integer.class, Long.class))
-               .putAllBoolsByInt32(TestUtils.randomMap(Integer.class, Boolean.class))
-               .putAllEnumsByInt32(TestUtils.randomMap(Integer.class, com.gerardnantel.grpc.test.generated.TestEnum.class))
-               .putAllFixed64ByInt32(TestUtils.randomMap(Integer.class, Long.class))
-               .putAllSignedFixed64ByInt32(TestUtils.randomMap(Integer.class, Long.class))
-               .putAllDoublesByInt32(TestUtils.randomMap(Integer.class, Double.class))
-               .putAllStringsByInt32(TestUtils.randomMap(Integer.class, String.class))
-               .putAllBytesByInt32(TestUtils.randomMap(Integer.class, ByteString.class))
-               .putAllFixed32ByInt32(TestUtils.randomMap(Integer.class, Integer.class))
-               .putAllSignedFixed32ByInt32(TestUtils.randomMap(Integer.class, Integer.class))
-               .putAllFloatsByInt32(TestUtils.randomMap(Integer.class, Float.class));
+                .putAllSignedInt32ByInt32(TestUtils.randomMap(Integer.class, Integer.class))
+                .putAllInt64ByInt32(TestUtils.randomMap(Integer.class, Long.class))
+                .putAllUnsignedInt64ByInt32(TestUtils.randomMap(Integer.class, Long.class, false, true))
+                .putAllSignedInt64ByInt32(TestUtils.randomMap(Integer.class, Long.class))
+                .putAllBoolsByInt32(TestUtils.randomMap(Integer.class, Boolean.class))
+                .putAllEnumsByInt32(
+                        TestUtils.randomMap(Integer.class, com.gerardnantel.grpc.test.generated.TestEnum.class))
+                .putAllFixed64ByInt32(TestUtils.randomMap(Integer.class, Long.class))
+                .putAllSignedFixed64ByInt32(TestUtils.randomMap(Integer.class, Long.class))
+                .putAllDoublesByInt32(TestUtils.randomMap(Integer.class, Double.class))
+                .putAllStringsByInt32(TestUtils.randomMap(Integer.class, String.class))
+                .putAllBytesByInt32(TestUtils.randomMap(Integer.class, ByteString.class))
+                .putAllFixed32ByInt32(TestUtils.randomMap(Integer.class, Integer.class))
+                .putAllSignedFixed32ByInt32(TestUtils.randomMap(Integer.class, Integer.class))
+                .putAllFloatsByInt32(TestUtils.randomMap(Integer.class, Float.class));
 
         if (allowRecursion) {
-            builder.putAllMessagesByInt32(TestUtils.randomMap(Integer.class, com.gerardnantel.grpc.test.generated.TestMessage.class));
+            builder.putAllMessagesByInt32(
+                    TestUtils.randomMap(Integer.class, com.gerardnantel.grpc.test.generated.TestMessage.class));
         }
 
         return builder.build();
@@ -260,8 +262,8 @@ public class TestUtils {
         return randomMap(keyType, valueType, keyUnsigned, false);
     }
 
-    public static <K, V> Map<K, V> randomMap(Class<K> keyType, Class<V> valueType, boolean keyUnsigned,
-                                             boolean valueUnsigned) {
+    public static <K, V> Map<K, V> randomMap(
+            Class<K> keyType, Class<V> valueType, boolean keyUnsigned, boolean valueUnsigned) {
         int size = rand.nextInt(20);
         Map<K, V> map = new HashMap<>();
         for (int i = 0; i < size; ++i) {

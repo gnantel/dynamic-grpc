@@ -1,9 +1,8 @@
 package com.gerardnantel.grpc.perf;
 
-import java.util.Random;
-
 import com.gerardnantel.grpc.test.TestUtils;
 import com.gerardnantel.grpc.test.generated.TestMessage;
+import java.util.Random;
 
 public class RandomMessageGenerator implements IMessageGenerator<TestMessage> {
     public RandomMessageGenerator(long seed) {

@@ -1,8 +1,7 @@
 package com.gerardnantel.grpc.field.reader;
 
-import java.io.IOException;
-
 import com.google.protobuf.CodedInputStream;
+import java.io.IOException;
 
 class BoolFieldReader implements IFieldReader<Boolean> {
     @Override

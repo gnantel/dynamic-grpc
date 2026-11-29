@@ -1,12 +1,10 @@
 package com.gerardnantel.grpc.field.parser;
 
-import java.io.IOException;
-
-import com.google.protobuf.CodedInputStream;
-import com.google.protobuf.WireFormat;
-
 import com.gerardnantel.grpc.field.reader.IFieldReader;
 import com.gerardnantel.grpc.field.setter.IFieldSetter;
+import com.google.protobuf.CodedInputStream;
+import com.google.protobuf.WireFormat;
+import java.io.IOException;
 
 public class PackedListFieldParser<FieldType> extends FieldParser<FieldType> {
     PackedListFieldParser(IFieldReader<FieldType> fieldReader, IFieldSetter<FieldType> fieldSetter) {

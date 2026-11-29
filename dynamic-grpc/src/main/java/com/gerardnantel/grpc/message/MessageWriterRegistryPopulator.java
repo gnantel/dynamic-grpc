@@ -1,10 +1,9 @@
 package com.gerardnantel.grpc.message;
 
-import java.lang.reflect.Type;
-
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.field.serializer.FieldSerializerFactory;
 import com.gerardnantel.grpc.field.serializer.IFieldSerializer;
+import java.lang.reflect.Type;
 
 public class MessageWriterRegistryPopulator {
     private final MessageMetadataRegistry messageMetadataRegistry;
@@ -12,10 +11,11 @@ public class MessageWriterRegistryPopulator {
     private final MessageWriterRegistry messageWriterRegistry;
     private final FieldSerializerFactory fieldSerializerFactory;
 
-    MessageWriterRegistryPopulator(MessageMetadataRegistry messageMetadataRegistry,
-                                   MessageWriterFactory messageWriterFactory,
-                                   MessageWriterRegistry messageWriterRegistry,
-                                   FieldSerializerFactory fieldSerializerFactory) {
+    MessageWriterRegistryPopulator(
+            MessageMetadataRegistry messageMetadataRegistry,
+            MessageWriterFactory messageWriterFactory,
+            MessageWriterRegistry messageWriterRegistry,
+            FieldSerializerFactory fieldSerializerFactory) {
         this.messageMetadataRegistry = messageMetadataRegistry;
         this.messageWriterFactory = messageWriterFactory;
         this.messageWriterRegistry = messageWriterRegistry;

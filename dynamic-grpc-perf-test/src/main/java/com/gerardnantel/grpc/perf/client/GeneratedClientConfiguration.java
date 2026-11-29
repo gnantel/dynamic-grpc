@@ -1,19 +1,17 @@
 package com.gerardnantel.grpc.perf.client;
 
-import java.util.UUID;
-
+import com.gerardnantel.grpc.perf.RandomMessageGenerator;
+import com.gerardnantel.grpc.test.generated.TestGrpc;
+import com.gerardnantel.grpc.test.generated.TestMessage;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
+import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
-
-import com.gerardnantel.grpc.perf.RandomMessageGenerator;
-import com.gerardnantel.grpc.test.generated.TestGrpc;
-import com.gerardnantel.grpc.test.generated.TestMessage;
 
 @Configuration
 @ConditionalOnProperty(value = "test.client", havingValue = "generated")
@@ -29,8 +27,8 @@ public class GeneratedClientConfiguration {
     @Bean(destroyMethod = "shutdown")
     public ManagedChannel clientChannel() {
         return ManagedChannelBuilder.forAddress("localhost", 9090)
-                                    .usePlaintext()
-                                    .build();
+                .usePlaintext()
+                .build();
     }
 
     @Bean

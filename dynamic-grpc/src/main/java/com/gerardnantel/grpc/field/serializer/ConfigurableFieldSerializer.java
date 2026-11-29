@@ -1,13 +1,11 @@
 package com.gerardnantel.grpc.field.serializer;
 
+import com.gerardnantel.grpc.field.writer.IFieldWriter;
+import com.gerardnantel.grpc.utils.ReflectionUtils;
+import com.google.protobuf.CodedOutputStream;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.util.Objects;
-
-import com.google.protobuf.CodedOutputStream;
-
-import com.gerardnantel.grpc.field.writer.IFieldWriter;
-import com.gerardnantel.grpc.utils.ReflectionUtils;
 
 public class ConfigurableFieldSerializer<FieldType> implements IFieldSerializer {
     private final Field field;
@@ -19,8 +17,8 @@ public class ConfigurableFieldSerializer<FieldType> implements IFieldSerializer 
     private final FieldType defaultValue;
     private int tagSize;
 
-    ConfigurableFieldSerializer(Field field, int tag, IFieldWriter<FieldType> writer, boolean writeDefaults,
-                                boolean writeTags) {
+    ConfigurableFieldSerializer(
+            Field field, int tag, IFieldWriter<FieldType> writer, boolean writeDefaults, boolean writeTags) {
         this.field = field;
         this.tag = tag;
         this.writer = writer;

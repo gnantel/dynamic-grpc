@@ -1,9 +1,8 @@
 package com.gerardnantel.grpc.field.writer;
 
-import java.lang.reflect.Type;
-
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.message.MessageWriterRegistry;
+import java.lang.reflect.Type;
 
 public class FieldWriterFactory {
     private static final Int32FieldWriter int32FieldWriter = new Int32FieldWriter();

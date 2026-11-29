@@ -1,10 +1,9 @@
 package com.gerardnantel.grpc.field.setter;
 
+import com.gerardnantel.grpc.field.MapEntry;
 import java.lang.reflect.Field;
 import java.util.HashMap;
 import java.util.Map;
-
-import com.gerardnantel.grpc.field.MapEntry;
 
 public class MapFieldSetter<KeyType, ValueType> implements IFieldSetter<MapEntry<KeyType, ValueType>> {
     private final Field field;

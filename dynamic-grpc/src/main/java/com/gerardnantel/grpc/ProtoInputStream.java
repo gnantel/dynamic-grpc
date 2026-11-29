@@ -1,17 +1,14 @@
 package com.gerardnantel.grpc;
 
+import com.gerardnantel.grpc.message.MessageWriter;
+import com.google.common.io.ByteStreams;
+import com.google.protobuf.CodedOutputStream;
+import io.grpc.Drainable;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-
 import javax.annotation.Nonnull;
-
-import com.google.common.io.ByteStreams;
-import com.google.protobuf.CodedOutputStream;
-import io.grpc.Drainable;
-
-import com.gerardnantel.grpc.message.MessageWriter;
 
 /**
  * Variation on the protobuf-lite ProtoInputStream implementation.  An input stream that supports
@@ -19,7 +16,7 @@ import com.gerardnantel.grpc.message.MessageWriter;
  *
  * @param <MessageType> the type of message the protobufs represent
  */
-public class ProtoInputStream<MessageType> extends InputStream implements Drainable/*, KnownLength*/ {
+public class ProtoInputStream<MessageType> extends InputStream implements Drainable /*, KnownLength*/ {
     // ProtoInputStream is first initialized with a *message*. *partial* is initially null.
     // Once there has been a read operation on this stream, *message* is serialized to *partial*
     private final MessageWriter<MessageType> writer;
@@ -55,7 +52,7 @@ public class ProtoInputStream<MessageType> extends InputStream implements Draina
             return result;
         } catch (IOException e) {
             // TODO:
-//            throw new RuntimeException(getSerializingExceptionMessage("byte array"), e);
+            //            throw new RuntimeException(getSerializingExceptionMessage("byte array"), e);
             throw new IllegalStateException(e);
         }
     }
@@ -97,7 +94,9 @@ public class ProtoInputStream<MessageType> extends InputStream implements Draina
             return (int) ByteStreams.copy(partial, target);
         }
 
-        int bufferSize = serializedSize > CodedOutputStream.DEFAULT_BUFFER_SIZE ? CodedOutputStream.DEFAULT_BUFFER_SIZE : serializedSize;
+        int bufferSize = serializedSize > CodedOutputStream.DEFAULT_BUFFER_SIZE
+                ? CodedOutputStream.DEFAULT_BUFFER_SIZE
+                : serializedSize;
         final CodedOutputStream codedOutput = CodedOutputStream.newInstance(target, bufferSize);
         writer.write(message, codedOutput);
         codedOutput.flush();

@@ -1,14 +1,5 @@
 package com.gerardnantel.grpc.message;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Type;
-import java.util.Iterator;
-import java.util.LinkedHashSet;
-import java.util.Map;
-import java.util.Set;
-
-import org.apache.commons.lang3.StringUtils;
-
 import com.gerardnantel.grpc.ProtoField;
 import com.gerardnantel.grpc.ProtoMessage;
 import com.gerardnantel.grpc.field.FieldMetadata;
@@ -18,6 +9,13 @@ import com.gerardnantel.grpc.service.MethodMetadata;
 import com.gerardnantel.grpc.service.ServiceMetadata;
 import com.gerardnantel.grpc.utils.ReflectionUtils;
 import com.gerardnantel.grpc.utils.TypeUtils;
+import java.lang.reflect.Field;
+import java.lang.reflect.Type;
+import java.util.Iterator;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
+import org.apache.commons.lang3.StringUtils;
 
 public class MessageMetadataDiscoverer {
     @SuppressWarnings("SpellCheckingInspection")
@@ -29,8 +27,10 @@ public class MessageMetadataDiscoverer {
     private final Set<MessageMetadata> messagesToProcess = new LinkedHashSet<>();
     private final Set<Type> newMessageTypes = new LinkedHashSet<>();
 
-    public MessageMetadataDiscoverer(MessageMetadataRegistry registry, FieldMetadataFactory fieldMetadataFactory,
-                                     ServiceMetadata serviceMetadata) {
+    public MessageMetadataDiscoverer(
+            MessageMetadataRegistry registry,
+            FieldMetadataFactory fieldMetadataFactory,
+            ServiceMetadata serviceMetadata) {
         this.registry = registry;
         this.fieldMetadataFactory = fieldMetadataFactory;
 
@@ -57,8 +57,11 @@ public class MessageMetadataDiscoverer {
     private void discoverMessages(MessageMetadata messageMetadata) {
         registry.register(messageMetadata);
 
-        for (Map.Entry<Field, ProtoField> entry : ReflectionUtils.getDeclaredFieldsWithAnnotation(messageMetadata.getRawType(), ProtoField.class).entrySet()) {
-            FieldMetadata fieldMetadata = fieldMetadataFactory.create(entry.getKey(), entry.getValue(), messageMetadata);
+        Map<Field, ProtoField> annotationsByField =
+                ReflectionUtils.getDeclaredFieldsWithAnnotation(messageMetadata.getRawType(), ProtoField.class);
+        for (Map.Entry<Field, ProtoField> entry : annotationsByField.entrySet()) {
+            FieldMetadata fieldMetadata =
+                    fieldMetadataFactory.create(entry.getKey(), entry.getValue(), messageMetadata);
             messageMetadata.addField(fieldMetadata);
         }
 
