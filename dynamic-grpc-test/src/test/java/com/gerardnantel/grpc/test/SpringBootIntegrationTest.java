@@ -78,112 +78,112 @@ public class SpringBootIntegrationTest {
 
     @Test
     public void shouldParseAndSerializeInt32Field() {
-        int value = TestUtils.randomInt();
+        int value = RandomValueGenerator.randomInt();
         TestMessage response = testUnary(newBuilder().setInt32Field(value));
         assertEquals(value, response.getInt32Field());
     }
 
     @Test
     public void shouldParseAndSerializeSignedInt32Field() {
-        int value = TestUtils.randomSignedInt();
+        int value = RandomValueGenerator.randomSignedInt();
         TestMessage response = testUnary(newBuilder().setSignedInt32Field(value));
         assertEquals(value, response.getSignedInt32Field());
     }
 
     @Test
     public void shouldParseAndSerializeUnsignedInt32Field() {
-        int value = TestUtils.randomUnsignedInt();
+        int value = RandomValueGenerator.randomUnsignedInt();
         TestMessage response = testUnary(newBuilder().setUnsignedInt32Field(value));
         assertEquals(value, response.getUnsignedInt32Field());
     }
 
     @Test
     public void shouldParseAndSerializeInt64Field() {
-        long value = TestUtils.randomLong();
+        long value = RandomValueGenerator.randomLong();
         TestMessage response = testUnary(newBuilder().setInt64Field(value));
         assertEquals(value, response.getInt64Field());
     }
 
     @Test
     public void shouldParseAndSerializeSignedInt64Field() {
-        long value = TestUtils.randomSignedLong();
+        long value = RandomValueGenerator.randomSignedLong();
         TestMessage response = testUnary(newBuilder().setSignedInt64Field(value));
         assertEquals(value, response.getSignedInt64Field());
     }
 
     @Test
     public void shouldParseAndSerializeUnsignedInt64Field() {
-        long value = TestUtils.randomUnsignedLong();
+        long value = RandomValueGenerator.randomUnsignedLong();
         TestMessage response = testUnary(newBuilder().setUnsignedInt64Field(value));
         assertEquals(value, response.getUnsignedInt64Field());
     }
 
     @Test
     public void shouldParseAndSerializeBoolField() {
-        boolean value = TestUtils.randomBoolean();
+        boolean value = RandomValueGenerator.randomBoolean();
         TestMessage response = testUnary(newBuilder().setBoolField(value));
         assertEquals(value, response.getBoolField());
     }
 
     @Test
     public void shouldParseAndSerializeEnumField() {
-        TestEnum value = TestUtils.randomEnum(TestEnum.class);
+        TestEnum value = RandomValueGenerator.randomEnum(TestEnum.class);
         TestMessage response = testUnary(newBuilder().setEnumField(value));
         assertEquals(value, response.getEnumField());
     }
 
     @Test
     public void shouldParseAndSerializeFixed64Field() {
-        long value = TestUtils.randomLong();
+        long value = RandomValueGenerator.randomLong();
         TestMessage response = testUnary(newBuilder().setFixed64Field(value));
         assertEquals(value, response.getFixed64Field());
     }
 
     @Test
     public void shouldParseAndSerializeSignedFixed64Field() {
-        long value = TestUtils.randomSignedLong();
+        long value = RandomValueGenerator.randomSignedLong();
         TestMessage response = testUnary(newBuilder().setSignedFixed64Field(value));
         assertEquals(value, response.getSignedFixed64Field());
     }
 
     @Test
     public void shouldParseAndSerializeDoubleField() {
-        double value = TestUtils.randomDouble();
+        double value = RandomValueGenerator.randomDouble();
         TestMessage response = testUnary(newBuilder().setDoubleField(value));
         assertEquals(value, response.getDoubleField(), 0.0);
     }
 
     @Test
     public void shouldParseAndSerializeStringField() {
-        String value = TestUtils.randomString();
+        String value = RandomValueGenerator.randomString();
         TestMessage response = testUnary(newBuilder().setStringField(value));
         assertEquals(value, response.getStringField());
     }
 
     @Test
     public void shouldParseAndSerializeBytesField() {
-        byte[] value = TestUtils.randomBytes();
+        byte[] value = RandomValueGenerator.randomBytes();
         TestMessage response = testUnary(newBuilder().setBytesField(ByteString.copyFrom(value)));
         assertArrayEquals(value, response.getBytesField().toByteArray());
     }
 
     @Test
     public void shouldParseAndSerializeFixed32Field() {
-        int value = TestUtils.randomInt();
+        int value = RandomValueGenerator.randomInt();
         TestMessage response = testUnary(newBuilder().setFixed32Field(value));
         assertEquals(value, response.getFixed32Field());
     }
 
     @Test
     public void shouldParseAndSerializeSignedFixed32Field() {
-        int value = TestUtils.randomSignedInt();
+        int value = RandomValueGenerator.randomSignedInt();
         TestMessage response = testUnary(newBuilder().setSignedFixed32Field(value));
         assertEquals(value, response.getSignedFixed32Field());
     }
 
     @Test
     public void shouldParseAndSerializeFloatField() {
-        float value = TestUtils.randomFloat();
+        float value = RandomValueGenerator.randomFloat();
         TestMessage response = testUnary(newBuilder().setFloatField(value));
         assertEquals(value, response.getFloatField(), 0.0f);
     }
@@ -191,8 +191,8 @@ public class SpringBootIntegrationTest {
     @Test
     public void shouldParseAndSerializeAnyField() {
         Foov1.Foo foo = Foov1.Foo.newBuilder()
-                .setIntField(TestUtils.randomInt())
-                .setStringField(TestUtils.randomString())
+                .setIntField(RandomValueGenerator.randomInt())
+                .setStringField(RandomValueGenerator.randomString())
                 .build();
         Any any = Any.newBuilder()
                 .setTypeUrl("type.googleapis.com/com.gerardnantel.v1.Foo")
@@ -207,91 +207,91 @@ public class SpringBootIntegrationTest {
      */
     @Test
     public void shouldParseAndSerializeInt32List() {
-        List<Integer> list = TestUtils.randomList(Integer.class);
+        List<Integer> list = RandomValueGenerator.randomList(Integer.class);
         TestMessage response = testUnary(newBuilder().addAllInt32List(list));
         assertEquals(list, response.getInt32ListList());
     }
 
     @Test
     public void shouldParseAndSerializeSignedInt32List() {
-        List<Integer> list = TestUtils.randomList(Integer.class);
+        List<Integer> list = RandomValueGenerator.randomList(Integer.class);
         TestMessage response = testUnary(newBuilder().addAllSignedInt32List(list));
         assertEquals(list, response.getSignedInt32ListList());
     }
 
     @Test
     public void shouldParseAndSerializeSignedUnsignedInt32List() {
-        List<Integer> list = TestUtils.randomList(Integer.class, true);
+        List<Integer> list = RandomValueGenerator.randomList(Integer.class, true);
         TestMessage response = testUnary(newBuilder().addAllUnsignedInt32List(list));
         assertEquals(list, response.getUnsignedInt32ListList());
     }
 
     @Test
     public void shouldParseAndSerializeInt64List() {
-        List<Long> list = TestUtils.randomList(Long.class);
+        List<Long> list = RandomValueGenerator.randomList(Long.class);
         TestMessage response = testUnary(newBuilder().addAllInt64List(list));
         assertEquals(list, response.getInt64ListList());
     }
 
     @Test
     public void shouldParseAndSerializeSignedInt64List() {
-        List<Long> list = TestUtils.randomList(Long.class);
+        List<Long> list = RandomValueGenerator.randomList(Long.class);
         TestMessage response = testUnary(newBuilder().addAllSignedInt64List(list));
         assertEquals(list, response.getSignedInt64ListList());
     }
 
     @Test
     public void shouldParseAndSerializeSignedUnsignedInt64List() {
-        List<Long> list = TestUtils.randomList(Long.class, true);
+        List<Long> list = RandomValueGenerator.randomList(Long.class, true);
         TestMessage response = testUnary(newBuilder().addAllUnsignedInt64List(list));
         assertEquals(list, response.getUnsignedInt64ListList());
     }
 
     @Test
     public void shouldParseAndSerializeBooleanList() {
-        List<Boolean> list = TestUtils.randomList(Boolean.class);
+        List<Boolean> list = RandomValueGenerator.randomList(Boolean.class);
         TestMessage response = testUnary(newBuilder().addAllBoolList(list));
         assertEquals(list, response.getBoolListList());
     }
 
     @Test
     public void shouldParseAndSerializeEnumList() {
-        List<TestEnum> list = TestUtils.randomList(TestEnum.class);
+        List<TestEnum> list = RandomValueGenerator.randomList(TestEnum.class);
         TestMessage response = testUnary(newBuilder().addAllEnumList(list));
         assertEquals(list, response.getEnumListList());
     }
 
     @Test
     public void shouldParseAndSerializeFixed64List() {
-        List<Long> list = TestUtils.randomList(Long.class);
+        List<Long> list = RandomValueGenerator.randomList(Long.class);
         TestMessage response = testUnary(newBuilder().addAllFixed64List(list));
         assertEquals(list, response.getFixed64ListList());
     }
 
     @Test
     public void shouldParseAndSerializeSignedFixed64List() {
-        List<Long> list = TestUtils.randomList(Long.class);
+        List<Long> list = RandomValueGenerator.randomList(Long.class);
         TestMessage response = testUnary(newBuilder().addAllSignedFixed64List(list));
         assertEquals(list, response.getSignedFixed64ListList());
     }
 
     @Test
     public void shouldParseAndSerializeDoubleList() {
-        List<Double> list = TestUtils.randomList(Double.class);
+        List<Double> list = RandomValueGenerator.randomList(Double.class);
         TestMessage response = testUnary(newBuilder().addAllDoubleList(list));
         assertEquals(list, response.getDoubleListList());
     }
 
     @Test
     public void shouldParseAndSerializeStringList() {
-        List<String> list = TestUtils.randomList(String.class);
+        List<String> list = RandomValueGenerator.randomList(String.class);
         TestMessage response = testUnary(newBuilder().addAllStringList(list));
         assertEquals(list, response.getStringListList());
     }
 
     @Test
     public void shouldParseAndSerializeBytesList() {
-        List<byte[]> list = TestUtils.randomList(byte[].class);
+        List<byte[]> list = RandomValueGenerator.randomList(byte[].class);
         TestMessage response = testUnary(newBuilder()
                 .addAllBytesList(list.stream().map(ByteString::copyFrom).collect(Collectors.toList())));
         for (int i = 0; i < list.size(); ++i) {
@@ -301,21 +301,21 @@ public class SpringBootIntegrationTest {
 
     @Test
     public void shouldParseAndSerializeFixed32List() {
-        List<Integer> list = TestUtils.randomList(Integer.class);
+        List<Integer> list = RandomValueGenerator.randomList(Integer.class);
         TestMessage response = testUnary(newBuilder().addAllFixed32List(list));
         assertEquals(list, response.getFixed32ListList());
     }
 
     @Test
     public void shouldParseAndSerializeSignedFixed32List() {
-        List<Integer> list = TestUtils.randomList(Integer.class);
+        List<Integer> list = RandomValueGenerator.randomList(Integer.class);
         TestMessage response = testUnary(newBuilder().addAllSignedFixed32List(list));
         assertEquals(list, response.getSignedFixed32ListList());
     }
 
     @Test
     public void shouldParseAndSerializeFloatList() {
-        List<Float> list = TestUtils.randomList(Float.class);
+        List<Float> list = RandomValueGenerator.randomList(Float.class);
         TestMessage response = testUnary(newBuilder().addAllFloatList(list));
         assertEquals(list, response.getFloatListList());
     }
@@ -325,168 +325,168 @@ public class SpringBootIntegrationTest {
      */
     @Test
     public void shouldParseAndSerializeInt32KeyedMap() {
-        Map<Integer, Integer> map = TestUtils.randomMap(Integer.class, Integer.class);
+        Map<Integer, Integer> map = RandomValueGenerator.randomMap(Integer.class, Integer.class);
         TestMessage response = testUnary(newBuilder().putAllInt32ByInt32(map));
         assertEquals(map, response.getInt32ByInt32Map());
     }
 
     @Test
     public void shouldParseAndSerializeSignedInt32KeyedMap() {
-        Map<Integer, Integer> map = TestUtils.randomMap(Integer.class, Integer.class);
+        Map<Integer, Integer> map = RandomValueGenerator.randomMap(Integer.class, Integer.class);
         TestMessage response = testUnary(newBuilder().putAllInt32BySignedInt32(map));
         assertEquals(map, response.getInt32BySignedInt32Map());
     }
 
     @Test
     public void shouldParseAndSerializeUnsignedInt32KeyedMap() {
-        Map<Integer, Integer> map = TestUtils.randomMap(Integer.class, Integer.class);
+        Map<Integer, Integer> map = RandomValueGenerator.randomMap(Integer.class, Integer.class);
         TestMessage response = testUnary(newBuilder().putAllInt32ByUnsignedInt32(map));
         assertEquals(map, response.getInt32ByUnsignedInt32Map());
     }
 
     @Test
     public void shouldParseAndSerializeInt64KeyedMap() {
-        Map<Long, Integer> map = TestUtils.randomMap(Long.class, Integer.class);
+        Map<Long, Integer> map = RandomValueGenerator.randomMap(Long.class, Integer.class);
         TestMessage response = testUnary(newBuilder().putAllInt32ByInt64(map));
         assertEquals(map, response.getInt32ByInt64Map());
     }
 
     @Test
     public void shouldParseAndSerializeSignedInt64KeyedMap() {
-        Map<Long, Integer> map = TestUtils.randomMap(Long.class, Integer.class);
+        Map<Long, Integer> map = RandomValueGenerator.randomMap(Long.class, Integer.class);
         TestMessage response = testUnary(newBuilder().putAllInt32BySignedInt64(map));
         assertEquals(map, response.getInt32BySignedInt64Map());
     }
 
     @Test
     public void shouldParseAndSerializeUnsignedInt64KeyedMap() {
-        Map<Long, Integer> map = TestUtils.randomMap(Long.class, Integer.class);
+        Map<Long, Integer> map = RandomValueGenerator.randomMap(Long.class, Integer.class);
         TestMessage response = testUnary(newBuilder().putAllInt32ByUnsignedInt64(map));
         assertEquals(map, response.getInt32ByUnsignedInt64Map());
     }
 
     @Test
     public void shouldParseAndSerializeBoolKeyedMap() {
-        Map<Boolean, Integer> map = TestUtils.randomMap(Boolean.class, Integer.class);
+        Map<Boolean, Integer> map = RandomValueGenerator.randomMap(Boolean.class, Integer.class);
         TestMessage response = testUnary(newBuilder().putAllInt32ByBool(map));
         assertEquals(map, response.getInt32ByBoolMap());
     }
 
     @Test
     public void shouldParseAndSerializeFixed64KeyedMap() {
-        Map<Long, Integer> map = TestUtils.randomMap(Long.class, Integer.class);
+        Map<Long, Integer> map = RandomValueGenerator.randomMap(Long.class, Integer.class);
         TestMessage response = testUnary(newBuilder().putAllInt32ByFixed64(map));
         assertEquals(map, response.getInt32ByFixed64Map());
     }
 
     @Test
     public void shouldParseAndSerializeSignedFixed64KeyedMap() {
-        Map<Long, Integer> map = TestUtils.randomMap(Long.class, Integer.class);
+        Map<Long, Integer> map = RandomValueGenerator.randomMap(Long.class, Integer.class);
         TestMessage response = testUnary(newBuilder().putAllInt32BySignedFixed64(map));
         assertEquals(map, response.getInt32BySignedFixed64Map());
     }
 
     @Test
     public void shouldParseAndSerializeStringKeyedMap() {
-        Map<String, Integer> map = TestUtils.randomMap(String.class, Integer.class);
+        Map<String, Integer> map = RandomValueGenerator.randomMap(String.class, Integer.class);
         TestMessage response = testUnary(newBuilder().putAllInt32ByString(map));
         assertEquals(map, response.getInt32ByStringMap());
     }
 
     @Test
     public void shouldParseAndSerializeFixed32KeyedMap() {
-        Map<Integer, Integer> map = TestUtils.randomMap(Integer.class, Integer.class);
+        Map<Integer, Integer> map = RandomValueGenerator.randomMap(Integer.class, Integer.class);
         TestMessage response = testUnary(newBuilder().putAllInt32ByFixed32(map));
         assertEquals(map, response.getInt32ByFixed32Map());
     }
 
     @Test
     public void shouldParseAndSerializeSignedFixed32KeyedMap() {
-        Map<Integer, Integer> map = TestUtils.randomMap(Integer.class, Integer.class);
+        Map<Integer, Integer> map = RandomValueGenerator.randomMap(Integer.class, Integer.class);
         TestMessage response = testUnary(newBuilder().putAllInt32BySignedFixed32(map));
         assertEquals(map, response.getInt32BySignedFixed32Map());
     }
 
     @Test
     public void shouldParseAndSerializeUnsignedInt32ValuedMap() {
-        Map<Integer, Integer> map = TestUtils.randomMap(Integer.class, Integer.class);
+        Map<Integer, Integer> map = RandomValueGenerator.randomMap(Integer.class, Integer.class);
         TestMessage response = testUnary(newBuilder().putAllUnsignedInt32ByInt32(map));
         assertEquals(map, response.getUnsignedInt32ByInt32Map());
     }
 
     @Test
     public void shouldParseAndSerializeSignedInt32ValuedMap() {
-        Map<Integer, Integer> map = TestUtils.randomMap(Integer.class, Integer.class);
+        Map<Integer, Integer> map = RandomValueGenerator.randomMap(Integer.class, Integer.class);
         TestMessage response = testUnary(newBuilder().putAllSignedInt32ByInt32(map));
         assertEquals(map, response.getSignedInt32ByInt32Map());
     }
 
     @Test
     public void shouldParseAndSerializeInt64ValuedMap() {
-        Map<Integer, Long> map = TestUtils.randomMap(Integer.class, Long.class);
+        Map<Integer, Long> map = RandomValueGenerator.randomMap(Integer.class, Long.class);
         TestMessage response = testUnary(newBuilder().putAllInt64ByInt32(map));
         assertEquals(map, response.getInt64ByInt32Map());
     }
 
     @Test
     public void shouldParseAndSerializeUnsignedInt64ValuedMap() {
-        Map<Integer, Long> map = TestUtils.randomMap(Integer.class, Long.class);
+        Map<Integer, Long> map = RandomValueGenerator.randomMap(Integer.class, Long.class);
         TestMessage response = testUnary(newBuilder().putAllUnsignedInt64ByInt32(map));
         assertEquals(map, response.getUnsignedInt64ByInt32Map());
     }
 
     @Test
     public void shouldParseAndSerializeSignedInt64ValuedMap() {
-        Map<Integer, Long> map = TestUtils.randomMap(Integer.class, Long.class);
+        Map<Integer, Long> map = RandomValueGenerator.randomMap(Integer.class, Long.class);
         TestMessage response = testUnary(newBuilder().putAllSignedInt64ByInt32(map));
         assertEquals(map, response.getSignedInt64ByInt32Map());
     }
 
     @Test
     public void shouldParseAndSerializeBooleanValuedMap() {
-        Map<Integer, Boolean> map = TestUtils.randomMap(Integer.class, Boolean.class);
+        Map<Integer, Boolean> map = RandomValueGenerator.randomMap(Integer.class, Boolean.class);
         TestMessage response = testUnary(newBuilder().putAllBoolsByInt32(map));
         assertEquals(map, response.getBoolsByInt32Map());
     }
 
     @Test
     public void shouldParseAndSerializeEnumValuedMap() {
-        Map<Integer, TestEnum> map = TestUtils.randomMap(Integer.class, TestEnum.class);
+        Map<Integer, TestEnum> map = RandomValueGenerator.randomMap(Integer.class, TestEnum.class);
         TestMessage response = testUnary(newBuilder().putAllEnumsByInt32(map));
         assertEquals(map, response.getEnumsByInt32Map());
     }
 
     @Test
     public void shouldParseAndSerializeFixed64ValuedMap() {
-        Map<Integer, Long> map = TestUtils.randomMap(Integer.class, Long.class);
+        Map<Integer, Long> map = RandomValueGenerator.randomMap(Integer.class, Long.class);
         TestMessage response = testUnary(newBuilder().putAllFixed64ByInt32(map));
         assertEquals(map, response.getFixed64ByInt32Map());
     }
 
     @Test
     public void shouldParseAndSerializeSignedFixed64ValuedMap() {
-        Map<Integer, Long> map = TestUtils.randomMap(Integer.class, Long.class);
+        Map<Integer, Long> map = RandomValueGenerator.randomMap(Integer.class, Long.class);
         TestMessage response = testUnary(newBuilder().putAllSignedFixed64ByInt32(map));
         assertEquals(map, response.getSignedFixed64ByInt32Map());
     }
 
     @Test
     public void shouldParseAndSerializeDoubleValuedMap() {
-        Map<Integer, Double> map = TestUtils.randomMap(Integer.class, Double.class);
+        Map<Integer, Double> map = RandomValueGenerator.randomMap(Integer.class, Double.class);
         TestMessage response = testUnary(newBuilder().putAllDoublesByInt32(map));
         assertEquals(map, response.getDoublesByInt32Map());
     }
 
     @Test
     public void shouldParseAndSerializeStringValuedMap() {
-        Map<Integer, String> map = TestUtils.randomMap(Integer.class, String.class);
+        Map<Integer, String> map = RandomValueGenerator.randomMap(Integer.class, String.class);
         TestMessage response = testUnary(newBuilder().putAllStringsByInt32(map));
         assertEquals(map, response.getStringsByInt32Map());
     }
 
     @Test
     public void shouldParseAndSerializeByteArrayValuedMap() {
-        Map<Integer, byte[]> map = TestUtils.randomMap(Integer.class, byte[].class);
+        Map<Integer, byte[]> map = RandomValueGenerator.randomMap(Integer.class, byte[].class);
 
         Map<Integer, ByteString> byteStringMap = new HashMap<>();
         for (Map.Entry<Integer, byte[]> entry : map.entrySet()) {
@@ -502,35 +502,35 @@ public class SpringBootIntegrationTest {
 
     @Test
     public void shouldParseAndSerializeFixed32ValuedMap() {
-        Map<Integer, Integer> map = TestUtils.randomMap(Integer.class, Integer.class);
+        Map<Integer, Integer> map = RandomValueGenerator.randomMap(Integer.class, Integer.class);
         TestMessage response = testUnary(newBuilder().putAllFixed32ByInt32(map));
         assertEquals(map, response.getFixed32ByInt32Map());
     }
 
     @Test
     public void shouldParseAndSerializeSignedFixed32ValuedMap() {
-        Map<Integer, Integer> map = TestUtils.randomMap(Integer.class, Integer.class);
+        Map<Integer, Integer> map = RandomValueGenerator.randomMap(Integer.class, Integer.class);
         TestMessage response = testUnary(newBuilder().putAllSignedFixed32ByInt32(map));
         assertEquals(map, response.getSignedFixed32ByInt32Map());
     }
 
     @Test
     public void shouldParseAndSerializeFloatValuedMap() {
-        Map<Integer, Float> map = TestUtils.randomMap(Integer.class, Float.class);
+        Map<Integer, Float> map = RandomValueGenerator.randomMap(Integer.class, Float.class);
         TestMessage response = testUnary(newBuilder().putAllFloatsByInt32(map));
         assertEquals(map, response.getFloatsByInt32Map());
     }
 
     @Test
     public void shouldParseAndSerializeMessageValuedMap() {
-        Map<Integer, TestMessage> map = TestUtils.randomMap(Integer.class, TestMessage.class);
+        Map<Integer, TestMessage> map = RandomValueGenerator.randomMap(Integer.class, TestMessage.class);
         TestMessage response = testUnary(newBuilder().putAllMessagesByInt32(map));
         assertEquals(map, response.getMessagesByInt32Map());
     }
 
     @Test
     public void shouldParseAndSerializeOptionalField() {
-        int value = TestUtils.randomInt();
+        int value = RandomValueGenerator.randomInt();
         TestMessage response = testUnary(newBuilder().setOptionalInt32Field(value));
         assertEquals(TestMessage.OptionalIntCase.OPTIONALINT32FIELD, response.getOptionalIntCase());
         assertEquals(value, response.getOptionalInt32Field());
@@ -544,7 +544,7 @@ public class SpringBootIntegrationTest {
 
     @Test
     public void shouldParseAndSerializeInt32OneOf() {
-        int value = TestUtils.randomInt();
+        int value = RandomValueGenerator.randomInt();
         TestMessage response = testUnary(newBuilder().setInt32OneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.INT32ONEOF, response.getAllFieldsUnionCase());
         assertEquals(value, response.getInt32OneOf());
@@ -552,7 +552,7 @@ public class SpringBootIntegrationTest {
 
     @Test
     public void shouldParseAndSerializeSignedInt32OneOf() {
-        int value = TestUtils.randomSignedInt();
+        int value = RandomValueGenerator.randomSignedInt();
         TestMessage response = testUnary(newBuilder().setSignedInt32OneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.SIGNEDINT32ONEOF, response.getAllFieldsUnionCase());
         assertEquals(value, response.getSignedInt32OneOf());
@@ -560,7 +560,7 @@ public class SpringBootIntegrationTest {
 
     @Test
     public void shouldParseAndSerializeUnsignedInt32OneOf() {
-        int value = TestUtils.randomUnsignedInt();
+        int value = RandomValueGenerator.randomUnsignedInt();
         TestMessage response = testUnary(newBuilder().setUnsignedInt32OneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.UNSIGNEDINT32ONEOF, response.getAllFieldsUnionCase());
         assertEquals(value, response.getUnsignedInt32OneOf());
@@ -568,7 +568,7 @@ public class SpringBootIntegrationTest {
 
     @Test
     public void shouldParseAndSerializeInt64OneOf() {
-        long value = TestUtils.randomLong();
+        long value = RandomValueGenerator.randomLong();
         TestMessage response = testUnary(newBuilder().setInt64OneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.INT64ONEOF, response.getAllFieldsUnionCase());
         assertEquals(value, response.getInt64OneOf());
@@ -576,7 +576,7 @@ public class SpringBootIntegrationTest {
 
     @Test
     public void shouldParseAndSerializeSignedInt64OneOf() {
-        long value = TestUtils.randomSignedLong();
+        long value = RandomValueGenerator.randomSignedLong();
         TestMessage response = testUnary(newBuilder().setSignedInt64OneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.SIGNEDINT64ONEOF, response.getAllFieldsUnionCase());
         assertEquals(value, response.getSignedInt64OneOf());
@@ -584,7 +584,7 @@ public class SpringBootIntegrationTest {
 
     @Test
     public void shouldParseAndSerializeUnsignedInt64OneOf() {
-        long value = TestUtils.randomUnsignedLong();
+        long value = RandomValueGenerator.randomUnsignedLong();
         TestMessage response = testUnary(newBuilder().setUnsignedInt64OneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.UNSIGNEDINT64ONEOF, response.getAllFieldsUnionCase());
         assertEquals(value, response.getUnsignedInt64OneOf());
@@ -592,7 +592,7 @@ public class SpringBootIntegrationTest {
 
     @Test
     public void shouldParseAndSerializeBoolOneOf() {
-        boolean value = TestUtils.randomBoolean();
+        boolean value = RandomValueGenerator.randomBoolean();
         TestMessage response = testUnary(newBuilder().setBoolOneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.BOOLONEOF, response.getAllFieldsUnionCase());
         assertEquals(value, response.getBoolOneOf());
@@ -600,7 +600,7 @@ public class SpringBootIntegrationTest {
 
     @Test
     public void shouldParseAndSerializeEnumOneOf() {
-        TestEnum value = TestUtils.randomEnum(TestEnum.class);
+        TestEnum value = RandomValueGenerator.randomEnum(TestEnum.class);
         TestMessage response = testUnary(newBuilder().setEnumOneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.ENUMONEOF, response.getAllFieldsUnionCase());
         assertEquals(value, response.getEnumOneOf());
@@ -608,7 +608,7 @@ public class SpringBootIntegrationTest {
 
     @Test
     public void shouldParseAndSerializeFixed64OneOf() {
-        long value = TestUtils.randomLong();
+        long value = RandomValueGenerator.randomLong();
         TestMessage response = testUnary(newBuilder().setFixed64OneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.FIXED64ONEOF, response.getAllFieldsUnionCase());
         assertEquals(value, response.getFixed64OneOf());
@@ -616,7 +616,7 @@ public class SpringBootIntegrationTest {
 
     @Test
     public void shouldParseAndSerializeSignedFixed64OneOf() {
-        long value = TestUtils.randomSignedLong();
+        long value = RandomValueGenerator.randomSignedLong();
         TestMessage response = testUnary(newBuilder().setSignedFixed64OneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.SIGNEDFIXED64ONEOF, response.getAllFieldsUnionCase());
         assertEquals(value, response.getSignedFixed64OneOf());
@@ -624,7 +624,7 @@ public class SpringBootIntegrationTest {
 
     @Test
     public void shouldParseAndSerializeDoubleOneOf() {
-        double value = TestUtils.randomDouble();
+        double value = RandomValueGenerator.randomDouble();
         TestMessage response = testUnary(newBuilder().setDoubleOneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.DOUBLEONEOF, response.getAllFieldsUnionCase());
         assertEquals(value, response.getDoubleOneOf(), 0.0);
@@ -632,7 +632,7 @@ public class SpringBootIntegrationTest {
 
     @Test
     public void shouldParseAndSerializeStringOneOf() {
-        String value = TestUtils.randomString();
+        String value = RandomValueGenerator.randomString();
         TestMessage response = testUnary(newBuilder().setStringOneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.STRINGONEOF, response.getAllFieldsUnionCase());
         assertEquals(value, response.getStringOneOf());
@@ -640,7 +640,7 @@ public class SpringBootIntegrationTest {
 
     @Test
     public void shouldParseAndSerializeBytesOneOf() {
-        byte[] value = TestUtils.randomBytes();
+        byte[] value = RandomValueGenerator.randomBytes();
         TestMessage response = testUnary(newBuilder().setBytesOneOf(ByteString.copyFrom(value)));
         assertEquals(TestMessage.AllFieldsUnionCase.BYTESONEOF, response.getAllFieldsUnionCase());
         assertArrayEquals(value, response.getBytesOneOf().toByteArray());
@@ -648,7 +648,7 @@ public class SpringBootIntegrationTest {
 
     @Test
     public void shouldParseAndSerializeFixed32OneOf() {
-        int value = TestUtils.randomInt();
+        int value = RandomValueGenerator.randomInt();
         TestMessage response = testUnary(newBuilder().setFixed32OneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.FIXED32ONEOF, response.getAllFieldsUnionCase());
         assertEquals(value, response.getFixed32OneOf());
@@ -656,7 +656,7 @@ public class SpringBootIntegrationTest {
 
     @Test
     public void shouldParseAndSerializeSignedFixed32OneOf() {
-        int value = TestUtils.randomSignedInt();
+        int value = RandomValueGenerator.randomSignedInt();
         TestMessage response = testUnary(newBuilder().setSignedFixed32OneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.SIGNEDFIXED32ONEOF, response.getAllFieldsUnionCase());
         assertEquals(value, response.getSignedFixed32OneOf());
@@ -664,7 +664,7 @@ public class SpringBootIntegrationTest {
 
     @Test
     public void shouldParseAndSerializeFloatOneOf() {
-        float value = TestUtils.randomFloat();
+        float value = RandomValueGenerator.randomFloat();
         TestMessage response = testUnary(newBuilder().setFloatOneOf(value));
         assertEquals(TestMessage.AllFieldsUnionCase.FLOATONEOF, response.getAllFieldsUnionCase());
         assertEquals(value, response.getFloatOneOf(), 0.0f);
@@ -673,8 +673,8 @@ public class SpringBootIntegrationTest {
     @Test
     public void shouldParseAndSerializeAnyOneOf() {
         Foov2.Foo foo = Foov2.Foo.newBuilder()
-                .setIntField(TestUtils.randomInt())
-                .setStringField(TestUtils.randomString())
+                .setIntField(RandomValueGenerator.randomInt())
+                .setStringField(RandomValueGenerator.randomString())
                 .build();
         Any any = Any.newBuilder()
                 .setTypeUrl("type.googleapis.com/com.gerardnantel.v2.Foo")
