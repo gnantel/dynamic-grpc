@@ -3,7 +3,9 @@ package com.gerardnantel.grpc.utils;
 import java.util.Collection;
 import java.util.function.Function;
 
-/** Chooses an array-backed or map-backed integer-keyed collection. */
+/**
+ * Chooses an array-backed or map-backed integer-keyed collection.
+ */
 public class IntegerKeyedCollectionFactory {
     public static <ElementType, KeyContainerType> IIntegerKeyedCollection<ElementType> create(
             Collection<KeyContainerType> keyContainers,

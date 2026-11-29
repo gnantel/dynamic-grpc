@@ -5,7 +5,9 @@ import com.gerardnantel.grpc.message.MessageParserRegistry;
 import com.google.protobuf.ExtensionRegistryLite;
 import java.lang.reflect.Type;
 
-/** Selects a protobuf field reader from field metadata. */
+/**
+ * Selects a protobuf field reader from field metadata.
+ */
 public class FieldReaderFactory {
     private static final Int32FieldReader int32FieldReader = new Int32FieldReader();
     private static final SInt32FieldReader sInt32FieldReader = new SInt32FieldReader();
@@ -32,44 +34,44 @@ public class FieldReaderFactory {
     @SuppressWarnings("unchecked")
     public <FieldType> IFieldReader<FieldType> create(FieldMetadata field) {
         switch (field.getProtoBufType()) {
-            case Int32 :
+            case Int32:
                 return (IFieldReader<FieldType>) int32FieldReader;
-            case SInt32 :
+            case SInt32:
                 return (IFieldReader<FieldType>) sInt32FieldReader;
-            case UInt32 :
+            case UInt32:
                 return (IFieldReader<FieldType>) uInt32FieldReader;
-            case Int64 :
+            case Int64:
                 return (IFieldReader<FieldType>) int64FieldReader;
-            case SInt64 :
+            case SInt64:
                 return (IFieldReader<FieldType>) sInt64FieldReader;
-            case UInt64 :
+            case UInt64:
                 return (IFieldReader<FieldType>) uInt64FieldReader;
-            case Bool :
+            case Bool:
                 return (IFieldReader<FieldType>) boolFieldReader;
-            case Enum :
+            case Enum:
                 return new EnumFieldReader(field.getEffectiveRawType());
             //                return (IFieldReader<FieldType>) enumFieldReader;
-            case Float :
+            case Float:
                 return (IFieldReader<FieldType>) floatFieldReader;
-            case Double :
+            case Double:
                 return (IFieldReader<FieldType>) doubleFieldReader;
-            case String :
+            case String:
                 return (IFieldReader<FieldType>) stringFieldReader;
-            case Bytes :
+            case Bytes:
                 // TODO: ByteString and ByteBuffer field parsers?
                 return (IFieldReader<FieldType>) bytesFieldReader;
-            case Message :
+            case Message:
                 if (field.isAny()) {
                     return createAnyMessageFieldReader(field.getEffectiveResolvedType());
                 }
                 return createMessageFieldReader(field.getEffectiveResolvedType());
-            case Fixed32 :
-            case SFixed32 :
+            case Fixed32:
+            case SFixed32:
                 return (IFieldReader<FieldType>) fixed32FieldReader;
-            case Fixed64 :
-            case SFixed64 :
+            case Fixed64:
+            case SFixed64:
                 return (IFieldReader<FieldType>) fixed64FieldReader;
-            default :
+            default:
                 throw new IllegalStateException("Unhandled field protobuf type " + field.getProtoBufType());
         }
     }

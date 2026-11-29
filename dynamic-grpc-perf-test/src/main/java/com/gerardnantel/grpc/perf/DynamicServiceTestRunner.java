@@ -8,7 +8,9 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ApplicationContext;
 
-/** Measures request handling through the dynamically mapped gRPC service. */
+/**
+ * Measures request handling through the dynamically mapped gRPC service.
+ */
 public class DynamicServiceTestRunner implements ApplicationRunner {
     private final ApplicationContext applicationContext;
     private final TestService testService;
@@ -28,8 +30,7 @@ public class DynamicServiceTestRunner implements ApplicationRunner {
     public void run(ApplicationArguments args) throws Exception {
         System.out.println("Dynamic service performance test");
 
-        int numRequests = applicationContext.getEnvironment()
-                .getProperty("test.requests", Integer.class, 100_000);
+        int numRequests = applicationContext.getEnvironment().getProperty("test.requests", Integer.class, 100_000);
 
         System.out.println("Creating " + numRequests + " test messages");
         TestMessage[] messages = messageGenerator.generate(numRequests);

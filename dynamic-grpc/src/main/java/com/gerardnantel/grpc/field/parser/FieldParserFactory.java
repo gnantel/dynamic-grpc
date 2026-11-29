@@ -35,10 +35,8 @@ public class FieldParserFactory {
     }
 
     private boolean isPackedRepeatedField(FieldMetadata field) {
-        return List.class.isAssignableFrom(
-                field.getField()
-                        .getType()
-        ) && ReflectionUtils.anyAssignableFrom(field.getEffectiveRawType(), Number.class, Boolean.class, Enum.class);
+        return List.class.isAssignableFrom(field.getField().getType())
+                && ReflectionUtils.anyAssignableFrom(field.getEffectiveRawType(), Number.class, Boolean.class, Enum.class);
     }
 
     private <FieldType> IFieldParser wrapWithAnyIfNecessary(FieldMetadata field, FieldParser<FieldType> fieldParser) {

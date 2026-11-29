@@ -8,7 +8,9 @@ import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Provides reflection operations shared by message and service metadata mapping. */
+/**
+ * Provides reflection operations shared by message and service metadata mapping.
+ */
 public class ReflectionUtils {
     public static <U extends Annotation> Map<Field, U> getDeclaredFieldsWithAnnotation(Class<?> type, Class<U> annotationType) {
         Map<Field, U> fieldAnnotations = getDeclaredElementsWithAnnotation(type.getDeclaredFields(), annotationType);

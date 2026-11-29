@@ -7,10 +7,11 @@ import com.google.protobuf.Parser;
 import java.io.OutputStream;
 
 /**
- * Dummy {@link MessageLite} implementation that is temporarily required until we minimize our dependency
- * on the protobuf library's {@link com.google.protobuf.AbstractParser}.
+ * Dummy {@link MessageLite} implementation that is temporarily required until we minimize our dependency on the protobuf library's
+ * {@link com.google.protobuf.AbstractParser}.
  *
- * @param <T> mapped Java message type
+ * @param <T>
+ *            mapped Java message type
  */
 public class ProtoMessageLite<T> implements MessageLite {
     private final T message;

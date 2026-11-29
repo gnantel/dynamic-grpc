@@ -7,7 +7,9 @@ import io.grpc.stub.StreamObserver;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
-/** Builds gRPC call handlers that invoke annotated Java service methods. */
+/**
+ * Builds gRPC call handlers that invoke annotated Java service methods.
+ */
 class ServerCallHandlerBuilder<RequestType, ResponseType> {
     private Object service;
     private MethodType callType;
@@ -30,13 +32,13 @@ class ServerCallHandlerBuilder<RequestType, ResponseType> {
 
     ServerCallHandler<RequestType, ResponseType> build() {
         switch (callType) {
-            case UNARY :
+            case UNARY:
                 return asyncUnaryCall();
-            case SERVER_STREAMING :
+            case SERVER_STREAMING:
                 return asyncServerStreamingCall();
-            case CLIENT_STREAMING :
+            case CLIENT_STREAMING:
                 return asyncClientStreamingCall();
-            case BIDI_STREAMING :
+            case BIDI_STREAMING:
                 return asyncBidiStreamingCall();
         }
 

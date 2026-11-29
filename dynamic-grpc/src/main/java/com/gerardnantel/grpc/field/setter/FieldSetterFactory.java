@@ -5,13 +5,14 @@ import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
 
-/** Selects how parsed protobuf values are assigned to Java fields. */
+/**
+ * Selects how parsed protobuf values are assigned to Java fields.
+ */
 public class FieldSetterFactory {
     @SuppressWarnings("unchecked")
     public <FieldType> IFieldSetter<FieldType> create(FieldMetadata field) {
         // Here we want the real field type and not the effective field type
-        Class<?> rawFieldType = field.getField()
-                .getType();
+        Class<?> rawFieldType = field.getField().getType();
         if (List.class.isAssignableFrom(rawFieldType)) {
             return new ListFieldSetter<>(field.getField());
         }

@@ -6,15 +6,14 @@ import com.google.protobuf.CodedInputStream;
 import java.io.IOException;
 
 /**
- * Reads a serialized field value from a {@link CodedInputStream} and updates a corresponding Java object instance
- * field.
+ * Reads a serialized field value from a {@link CodedInputStream} and updates a corresponding Java object instance field.
  *
- * Uses a {@link IFieldReader} to read the proto field values and a {@link IFieldSetter} to set the Java object field
- * values.  The separate field reader and field setter concepts allow for the various necessary combinations of ways
- * to read fields vs. ways to write them.  For example, a repeated message field will have a MessageFieldReader and
- * a ListFieldSetter (or perhaps another collection field setter).
+ * Uses a {@link IFieldReader} to read the proto field values and a {@link IFieldSetter} to set the Java object field values. The separate
+ * field reader and field setter concepts allow for the various necessary combinations of ways to read fields vs. ways to write them. For
+ * example, a repeated message field will have a MessageFieldReader and a ListFieldSetter (or perhaps another collection field setter).
  *
- * @param <FieldType> the Java type of the field
+ * @param <FieldType>
+ *            the Java type of the field
  * @see IFieldReader
  * @see IFieldSetter
  */

@@ -4,9 +4,8 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Type;
 
 /**
- * Represents the metadata associated with a {@link Field}. Includes information available in the proto schema
- * such as the field number and the proto type of the field which indicates how it is serialized. Also includes
- * the raw and resolved Java types.
+ * Represents the metadata associated with a {@link Field}. Includes information available in the proto schema such as the field number and
+ * the proto type of the field which indicates how it is serialized. Also includes the raw and resolved Java types.
  */
 // TODO: Replace uses of getField().getType() by isRepeated() and isMap() perhaps?
 public class FieldMetadata {

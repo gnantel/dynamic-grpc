@@ -10,7 +10,9 @@ import com.google.protobuf.Any;
 import com.google.protobuf.ByteString;
 import org.junit.Test;
 
-/** Verifies scalar field mapping through the Spring gRPC server. */
+/**
+ * Verifies scalar field mapping through the Spring gRPC server.
+ */
 public class ScalarFieldIntegrationTest extends SpringGrpcIntegrationTest {
     @Test
     public void parsesAndSerializesInt32Field() {
@@ -100,11 +102,7 @@ public class ScalarFieldIntegrationTest extends SpringGrpcIntegrationTest {
     public void parsesAndSerializesBytesField() {
         byte[] value = RandomValueGenerator.randomBytes();
         TestMessage response = testUnary(newBuilder().setBytesField(ByteString.copyFrom(value)));
-        assertArrayEquals(
-                value,
-                response.getBytesField()
-                        .toByteArray()
-        );
+        assertArrayEquals(value, response.getBytesField().toByteArray());
     }
 
     @Test
@@ -131,13 +129,10 @@ public class ScalarFieldIntegrationTest extends SpringGrpcIntegrationTest {
     @Test
     public void parsesAndSerializesAnyField() {
         Foov1.Foo foo = Foov1.Foo.newBuilder()
-                .setIntField(RandomValueGenerator.randomInt())
-                .setStringField(RandomValueGenerator.randomString())
-                .build();
-        Any any = Any.newBuilder()
-                .setTypeUrl("type.googleapis.com/com.gerardnantel.v1.Foo")
-                .setValue(foo.toByteString())
-                .build();
+                                 .setIntField(RandomValueGenerator.randomInt())
+                                 .setStringField(RandomValueGenerator.randomString())
+                                 .build();
+        Any any = Any.newBuilder().setTypeUrl("type.googleapis.com/com.gerardnantel.v1.Foo").setValue(foo.toByteString()).build();
         TestMessage response = testUnary(newBuilder().setAnyField(any));
         assertEquals(any, response.getAnyField());
     }

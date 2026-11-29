@@ -4,7 +4,9 @@ import com.gerardnantel.grpc.message.MessageParser;
 import com.gerardnantel.grpc.message.MessageParserRegistry;
 import com.gerardnantel.grpc.test.TestMessage;
 
-/** Generates dynamically mapped messages for performance measurements. */
+/**
+ * Generates dynamically mapped messages for performance measurements.
+ */
 class DynamicMessageGenerator implements IMessageGenerator<TestMessage> {
     private final MessageParserRegistry messageParserRegistry;
 
@@ -16,8 +18,7 @@ class DynamicMessageGenerator implements IMessageGenerator<TestMessage> {
     public TestMessage generate() throws Exception {
         MessageParser<TestMessage> messageParser = getMessageParser();
         byte[] bytes = MessageProvider.getMessageBytes();
-        return messageParser.parseFrom(bytes)
-                .getParsedInstance();
+        return messageParser.parseFrom(bytes).getParsedInstance();
     }
 
     @Override
@@ -26,8 +27,7 @@ class DynamicMessageGenerator implements IMessageGenerator<TestMessage> {
         byte[] bytes = MessageProvider.getMessageBytes();
         TestMessage[] messages = new TestMessage[numMessages];
         for (int i = 0; i < numMessages; ++i) {
-            messages[i] = messageParser.parseFrom(bytes)
-                    .getParsedInstance();
+            messages[i] = messageParser.parseFrom(bytes).getParsedInstance();
         }
         return messages;
     }

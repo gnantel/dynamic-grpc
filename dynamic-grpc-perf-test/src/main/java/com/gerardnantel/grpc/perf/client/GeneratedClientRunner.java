@@ -10,7 +10,9 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.env.Environment;
 
-/** Measures request latency through a generated gRPC client. */
+/**
+ * Measures request latency through a generated gRPC client.
+ */
 class GeneratedClientRunner<T> implements ApplicationRunner {
     private final ApplicationContext applicationContext;
     private final IMessageGenerator<T> messageGenerator;
@@ -45,8 +47,7 @@ class GeneratedClientRunner<T> implements ApplicationRunner {
             callDurations[i] = System.nanoTime() - start;
         }
 
-        LongSummaryStatistics stats = Arrays.stream(callDurations)
-                .summaryStatistics();
+        LongSummaryStatistics stats = Arrays.stream(callDurations).summaryStatistics();
 
         Arrays.sort(callDurations);
 
@@ -55,9 +56,7 @@ class GeneratedClientRunner<T> implements ApplicationRunner {
         long percent95 = callDurations[numRequests - (int) (0.05 * numRequests) - 1];
         long percent99 = callDurations[numRequests - (int) (0.01 * numRequests) - 1];
 
-        double percent95Average = Arrays.stream(callDurations, 0, percent95Index + 1)
-                .average()
-                .orElse(0.0);
+        double percent95Average = Arrays.stream(callDurations, 0, percent95Index + 1).average().orElse(0.0);
 
         System.out.println("Test complete");
         System.out.println();

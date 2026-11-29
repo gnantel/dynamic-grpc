@@ -3,7 +3,9 @@ package com.gerardnantel.grpc.utils;
 import com.google.common.reflect.TypeToken;
 import java.lang.reflect.Type;
 
-/** Provides generic-type operations used while discovering mapped messages. */
+/**
+ * Provides generic-type operations used while discovering mapped messages.
+ */
 @SuppressWarnings("UnstableApiUsage")
 public class TypeUtils {
     private TypeUtils() {
@@ -18,8 +20,7 @@ public class TypeUtils {
     //    }
 
     public static Class<?> getRawType(Type type) {
-        return TypeToken.of(type)
-                .getRawType();
+        return TypeToken.of(type).getRawType();
     }
 
     //    public static Type resolveType(Field field, Type resolvedOwnerType) {

@@ -11,7 +11,9 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Type;
 import java.util.Map;
 
-/** Discovers service metadata and creates dynamically bound gRPC services. */
+/**
+ * Discovers service metadata and creates dynamically bound gRPC services.
+ */
 public class RpcServiceFactory {
     private final MessageMetadataRegistry messageMetadataRegistry;
     private final FieldMetadataFactory fieldMetadataFactory;
@@ -43,8 +45,10 @@ public class RpcServiceFactory {
     }
 
     private void discoverMethods(ServiceMetadata serviceMetadata) {
-        Map<Method, GrpcMethod> annotationsByMethod = ReflectionUtils
-                .getDeclaredMethodsWithAnnotation(serviceMetadata.getType(), GrpcMethod.class);
+        Map<Method, GrpcMethod> annotationsByMethod = ReflectionUtils.getDeclaredMethodsWithAnnotation(
+                serviceMetadata.getType(),
+                GrpcMethod.class
+        );
 
         for (Map.Entry<Method, GrpcMethod> entry : annotationsByMethod.entrySet()) {
             serviceMetadata.addMethod(new MethodMetadata(serviceMetadata, entry.getKey(), entry.getValue()));

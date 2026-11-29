@@ -12,7 +12,9 @@ import com.google.protobuf.ExtensionRegistryLite;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Provides Spring beans for protobuf field parsing and serialization. */
+/**
+ * Provides Spring beans for protobuf field parsing and serialization.
+ */
 @Configuration
 public class FieldConfiguration {
     @Bean

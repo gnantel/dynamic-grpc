@@ -5,7 +5,9 @@ import com.gerardnantel.grpc.field.parser.FieldParserFactory;
 import com.gerardnantel.grpc.field.parser.IFieldParser;
 import java.lang.reflect.Type;
 
-/** Creates and initializes parsers for newly discovered message types. */
+/**
+ * Creates and initializes parsers for newly discovered message types.
+ */
 public class MessageParserRegistryPopulator {
     private final MessageMetadataRegistry messageMetadataRegistry;
     private final MessageParserFactory messageParserFactory;

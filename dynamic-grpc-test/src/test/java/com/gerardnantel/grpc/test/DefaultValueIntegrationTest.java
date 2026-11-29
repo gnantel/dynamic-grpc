@@ -11,7 +11,9 @@ import com.google.protobuf.Any;
 import java.util.Collections;
 import org.junit.Test;
 
-/** Verifies protobuf default values through the Spring gRPC server. */
+/**
+ * Verifies protobuf default values through the Spring gRPC server.
+ */
 public class DefaultValueIntegrationTest extends SpringGrpcIntegrationTest {
     @Test
     public void defaultsIntegerFieldsToZero() {
@@ -81,16 +83,8 @@ public class DefaultValueIntegrationTest extends SpringGrpcIntegrationTest {
     @Test
     public void defaultsByteArrayFieldsToEmpty() {
         TestMessage response = testUnary();
-        assertArrayEquals(
-                new byte[]{},
-                response.getBytesField()
-                        .toByteArray()
-        );
-        assertArrayEquals(
-                new byte[]{},
-                response.getBytesOneOf()
-                        .toByteArray()
-        );
+        assertArrayEquals(new byte[]{}, response.getBytesField().toByteArray());
+        assertArrayEquals(new byte[]{}, response.getBytesOneOf().toByteArray());
     }
 
     @Test

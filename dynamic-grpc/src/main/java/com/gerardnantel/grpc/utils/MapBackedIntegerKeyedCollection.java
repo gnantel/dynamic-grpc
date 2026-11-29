@@ -5,7 +5,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import javax.annotation.Nonnull;
 
-/** Stores sparse integer-keyed values in a map-backed collection. */
+/**
+ * Stores sparse integer-keyed values in a map-backed collection.
+ */
 public class MapBackedIntegerKeyedCollection<T> implements IIntegerKeyedCollection<T> {
     private final Map<Integer, T> map;
 
@@ -26,7 +28,6 @@ public class MapBackedIntegerKeyedCollection<T> implements IIntegerKeyedCollecti
     @Override
     @Nonnull
     public Iterator<T> iterator() {
-        return map.values()
-                .iterator();
+        return map.values().iterator();
     }
 }

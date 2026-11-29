@@ -2,7 +2,9 @@ package com.gerardnantel.grpc.message;
 
 import com.gerardnantel.grpc.field.Any;
 
-/** Creates message instances with parser-registry access for protobuf Any fields. */
+/**
+ * Creates message instances with parser-registry access for protobuf Any fields.
+ */
 public class AnyAwareMessageFactory implements IMessageFactory {
     private final MessageParserRegistry messageParserRegistry;
     private final IMessageFactory delegateMessageFactory;

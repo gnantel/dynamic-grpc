@@ -4,7 +4,9 @@ import java.lang.reflect.Type;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Stores discovered message metadata by Java type. */
+/**
+ * Stores discovered message metadata by Java type.
+ */
 public class MessageMetadataRegistry {
     private final Map<Type, MessageMetadata> messageMetadataByType = new HashMap<>();
 

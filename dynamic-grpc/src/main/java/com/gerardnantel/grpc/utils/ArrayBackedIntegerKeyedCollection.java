@@ -3,7 +3,9 @@ package com.gerardnantel.grpc.utils;
 import java.util.Iterator;
 import org.springframework.lang.NonNull;
 
-/** Stores integer-keyed values in a compact array-backed collection. */
+/**
+ * Stores integer-keyed values in a compact array-backed collection.
+ */
 public class ArrayBackedIntegerKeyedCollection<T> implements IIntegerKeyedCollection<T> {
     private final Object[] elements;
 

@@ -4,7 +4,9 @@ import java.lang.reflect.Type;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Stores message parsers by Java type and protobuf type URL. */
+/**
+ * Stores message parsers by Java type and protobuf type URL.
+ */
 public class MessageParserRegistry {
     private Map<Type, MessageParser<?>> parsersByMessageType = new ConcurrentHashMap<>();
     private Map<String, MessageParser<?>> parsersByMessageTypeUrl = new ConcurrentHashMap<>();

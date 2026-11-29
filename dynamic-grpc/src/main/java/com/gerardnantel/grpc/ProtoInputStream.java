@@ -11,10 +11,11 @@ import java.io.OutputStream;
 import javax.annotation.Nonnull;
 
 /**
- * Variation on the protobuf-lite ProtoInputStream implementation.  An input stream that supports
- * reading protobufs and draining protobufs to another OutputStream.
+ * Variation on the protobuf-lite ProtoInputStream implementation. An input stream that supports reading protobufs and draining protobufs to
+ * another OutputStream.
  *
- * @param <MessageType> the type of message the protobufs represent
+ * @param <MessageType>
+ *            the type of message the protobufs represent
  */
 public class ProtoInputStream<MessageType> extends InputStream implements Drainable /*, KnownLength*/ {
     // ProtoInputStream is first initialized with a *message*. *partial* is initially null.

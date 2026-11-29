@@ -6,7 +6,9 @@ import com.google.protobuf.WireFormat;
 import java.io.IOException;
 import java.util.Map;
 
-/** Serializes Java maps as repeated protobuf map entries. */
+/**
+ * Serializes Java maps as repeated protobuf map entries.
+ */
 public class MapFieldSerializer<KeyType, ValueType> implements IFieldSerializer {
     private final FieldValueReader<Map<KeyType, ValueType>> fieldReader;
     private final int fieldNumber;

@@ -7,7 +7,9 @@ import com.gerardnantel.grpc.utils.IIntegerKeyedCollection;
 import com.google.protobuf.CodedOutputStream;
 import java.io.IOException;
 
-/** Serializes mapped Java messages to protobuf output. */
+/**
+ * Serializes mapped Java messages to protobuf output.
+ */
 public class MessageWriter<MessageType> {
     private final IIntegerKeyedCollection<IFieldSerializer> fieldSerializers;
 

@@ -17,7 +17,9 @@ import java.util.Map;
 import java.util.Set;
 import org.apache.commons.lang3.StringUtils;
 
-/** Discovers metadata for message types reachable from a gRPC service. */
+/**
+ * Discovers metadata for message types reachable from a gRPC service.
+ */
 public class MessageMetadataDiscoverer {
     @SuppressWarnings("SpellCheckingInspection")
     private static final String TYPE_URL_PREFIX = "type.googleapis.com/";
@@ -59,8 +61,10 @@ public class MessageMetadataDiscoverer {
     private void discoverMessages(MessageMetadata messageMetadata) {
         registry.register(messageMetadata);
 
-        Map<Field, ProtoField> annotationsByField = ReflectionUtils
-                .getDeclaredFieldsWithAnnotation(messageMetadata.getRawType(), ProtoField.class);
+        Map<Field, ProtoField> annotationsByField = ReflectionUtils.getDeclaredFieldsWithAnnotation(
+                messageMetadata.getRawType(),
+                ProtoField.class
+        );
         for (Map.Entry<Field, ProtoField> entry : annotationsByField.entrySet()) {
             FieldMetadata fieldMetadata = fieldMetadataFactory.create(entry.getKey(), entry.getValue(), messageMetadata);
             messageMetadata.addField(fieldMetadata);

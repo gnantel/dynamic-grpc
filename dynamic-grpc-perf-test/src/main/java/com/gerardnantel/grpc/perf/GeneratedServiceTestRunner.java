@@ -7,7 +7,9 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ApplicationContext;
 
-/** Measures request handling through the generated gRPC service. */
+/**
+ * Measures request handling through the generated gRPC service.
+ */
 public class GeneratedServiceTestRunner implements ApplicationRunner {
     private final ApplicationContext applicationContext;
     private final GeneratedService generatedService;
@@ -27,8 +29,7 @@ public class GeneratedServiceTestRunner implements ApplicationRunner {
     public void run(ApplicationArguments args) throws Exception {
         System.out.println("Generated service performance test");
 
-        int numRequests = applicationContext.getEnvironment()
-                .getProperty("test.requests", Integer.class, 100_000);
+        int numRequests = applicationContext.getEnvironment().getProperty("test.requests", Integer.class, 100_000);
 
         System.out.println("Generating " + numRequests + " test messages");
         TestMessage[] messages = messageGenerator.generate(numRequests);

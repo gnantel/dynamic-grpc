@@ -4,7 +4,9 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Appends parsed repeated values to Java list fields. */
+/**
+ * Appends parsed repeated values to Java list fields.
+ */
 public class ListFieldSetter<ElementType> implements IFieldSetter<ElementType> {
     private final Field field;
 

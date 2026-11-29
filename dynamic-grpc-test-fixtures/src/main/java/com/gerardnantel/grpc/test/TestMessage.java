@@ -15,7 +15,9 @@ import com.gerardnantel.grpc.UInt64;
 import java.util.List;
 import java.util.Map;
 
-/** Exercises every supported annotated message field through reflective mapping. */
+/**
+ * Exercises every supported annotated message field through reflective mapping.
+ */
 @ProtoMessage
 @SuppressWarnings("UnusedVariable")
 public class TestMessage {

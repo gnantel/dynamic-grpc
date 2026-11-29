@@ -10,7 +10,9 @@ import com.google.protobuf.Any;
 import com.google.protobuf.ByteString;
 import org.junit.Test;
 
-/** Verifies optional and oneof field mapping through the Spring gRPC server. */
+/**
+ * Verifies optional and oneof field mapping through the Spring gRPC server.
+ */
 public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
 
     @Test
@@ -128,11 +130,7 @@ public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
         byte[] value = RandomValueGenerator.randomBytes();
         TestMessage response = testUnary(newBuilder().setBytesOneOf(ByteString.copyFrom(value)));
         assertEquals(TestMessage.AllFieldsUnionCase.BYTESONEOF, response.getAllFieldsUnionCase());
-        assertArrayEquals(
-                value,
-                response.getBytesOneOf()
-                        .toByteArray()
-        );
+        assertArrayEquals(value, response.getBytesOneOf().toByteArray());
     }
 
     @Test
@@ -162,13 +160,10 @@ public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
     @Test
     public void parsesAndSerializesAnyOneOf() {
         Foov2.Foo foo = Foov2.Foo.newBuilder()
-                .setIntField(RandomValueGenerator.randomInt())
-                .setStringField(RandomValueGenerator.randomString())
-                .build();
-        Any any = Any.newBuilder()
-                .setTypeUrl("type.googleapis.com/com.gerardnantel.v2.Foo")
-                .setValue(foo.toByteString())
-                .build();
+                                 .setIntField(RandomValueGenerator.randomInt())
+                                 .setStringField(RandomValueGenerator.randomString())
+                                 .build();
+        Any any = Any.newBuilder().setTypeUrl("type.googleapis.com/com.gerardnantel.v2.Foo").setValue(foo.toByteString()).build();
         TestMessage response = testUnary(newBuilder().setAnyOneOf(any));
         assertEquals(TestMessage.AllFieldsUnionCase.ANYONEOF, response.getAllFieldsUnionCase());
         assertEquals(any, response.getAnyOneOf());

@@ -28,7 +28,9 @@ import org.apache.commons.lang3.StringUtils;
 
 // TODO: Support arrays, sets, or collections in general
 
-/** Derives protobuf field metadata from reflected Java fields and mapping annotations. */
+/**
+ * Derives protobuf field metadata from reflected Java fields and mapping annotations.
+ */
 @SuppressWarnings("UnstableApiUsage")
 public class FieldMetadataFactory {
     @SuppressWarnings("SpellCheckingInspection")
@@ -49,8 +51,7 @@ public class FieldMetadataFactory {
     }
 
     private TypeToken resolveType(Field field, Type parentMessageType) {
-        TypeToken resolvedType = TypeToken.of(parentMessageType)
-                .resolveType(field.getGenericType());
+        TypeToken resolvedType = TypeToken.of(parentMessageType).resolveType(field.getGenericType());
 
         Class<?> rawType = resolvedType.getRawType();
         if (List.class.isAssignableFrom(rawType)) {

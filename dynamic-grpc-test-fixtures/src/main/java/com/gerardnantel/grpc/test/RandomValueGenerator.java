@@ -8,7 +8,9 @@ import java.util.Map;
 import java.util.Random;
 import org.apache.commons.lang3.RandomStringUtils;
 
-/** Generates random scalar, collection, and map values for fixtures. */
+/**
+ * Generates random scalar, collection, and map values for fixtures.
+ */
 public final class RandomValueGenerator {
     private static Random random = new Random();
 

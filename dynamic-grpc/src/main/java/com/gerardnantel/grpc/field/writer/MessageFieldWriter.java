@@ -4,7 +4,9 @@ import com.gerardnantel.grpc.message.MessageWriter;
 import com.google.protobuf.CodedOutputStream;
 import java.io.IOException;
 
-/** Writes nested Java messages using length-delimited protobuf encoding. */
+/**
+ * Writes nested Java messages using length-delimited protobuf encoding.
+ */
 public class MessageFieldWriter<MessageType> implements IFieldWriter<MessageType> {
     private final MessageWriter<MessageType> messageWriter;
 
