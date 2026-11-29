@@ -42,10 +42,7 @@ class ServerCallHandlerBuilder<RequestType, ResponseType> {
                 return asyncBidiStreamingCall();
         }
 
-        throw new IllegalStateException(
-                "Unhandled or unknown RPC method type "
-                        + callType
-        );
+        throw new IllegalStateException("Unhandled or unknown RPC method type " + callType);
     }
 
     private ServerCallHandler<RequestType, ResponseType> asyncUnaryCall() {

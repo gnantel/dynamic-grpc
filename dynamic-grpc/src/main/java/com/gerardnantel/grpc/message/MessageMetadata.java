@@ -45,9 +45,7 @@ public final class MessageMetadata {
     }
 
     public List<FieldMetadata> getFields() {
-        return fields.stream()
-                .sorted(Comparator.comparingInt(FieldMetadata::getFieldNumber))
-                .collect(Collectors.toList());
+        return fields.stream().sorted(Comparator.comparingInt(FieldMetadata::getFieldNumber)).collect(Collectors.toList());
     }
 
     @Override
@@ -55,8 +53,7 @@ public final class MessageMetadata {
         if (this == o) {
             return true;
         }
-        if (o == null
-                || getClass() != o.getClass()) {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         MessageMetadata that = (MessageMetadata) o;

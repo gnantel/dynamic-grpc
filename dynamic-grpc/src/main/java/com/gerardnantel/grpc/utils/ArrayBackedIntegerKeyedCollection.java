@@ -57,8 +57,7 @@ public class ArrayBackedIntegerKeyedCollection<T> implements IIntegerKeyedCollec
 
         private void advanceToNextNonNullElement() {
             ++position;
-            while ((position < elements.length)
-                    && (elements[position] == null)) {
+            while ((position < elements.length) && (elements[position] == null)) {
                 ++position;
             }
         }

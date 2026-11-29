@@ -130,12 +130,7 @@ public class FieldMetadataFactory {
 
     private static void validateFieldType(ProtoBufType type, Class<?> fieldType, Class<?>... validTypes) {
         if (!ReflectionUtils.anyAssignableFrom(fieldType, validTypes)) {
-            throw new IllegalArgumentException(
-                    "Field of type "
-                            + fieldType
-                            + " cannot be annotated with "
-                            + type
-            );
+            throw new IllegalArgumentException("Field of type " + fieldType + " cannot be annotated with " + type);
         }
     }
 
@@ -230,8 +225,7 @@ public class FieldMetadataFactory {
 
     private String determineTypeUrl(Class<?> rawType) {
         ProtoMessage messageAnnotation = rawType.getAnnotation(ProtoMessage.class);
-        if ((messageAnnotation != null)
-                && StringUtils.isNotEmpty(messageAnnotation.url())) {
+        if ((messageAnnotation != null) && StringUtils.isNotEmpty(messageAnnotation.url())) {
             return ensureHasTypeUrlPrefix(messageAnnotation.url());
         }
         return inferTypeUrl(rawType);
@@ -241,13 +235,11 @@ public class FieldMetadataFactory {
         if (typeUrl.startsWith(TYPE_URL_PREFIX)) {
             return typeUrl;
         }
-        return TYPE_URL_PREFIX
-                + typeUrl;
+        return TYPE_URL_PREFIX + typeUrl;
     }
 
     private String inferTypeUrl(Class<?> rawType) {
-        return TYPE_URL_PREFIX
-                + rawType.getName();
+        return TYPE_URL_PREFIX + rawType.getName();
     }
 
     private String getOneOfName(Field field, Class<?> rawType) {

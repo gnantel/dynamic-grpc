@@ -33,21 +33,17 @@ class GrpcServiceDiscoverer implements BeanFactoryPostProcessor {
     @Override
     public void postProcessBeanFactory(@NonNull ConfigurableListableBeanFactory configurableListableBeanFactory) throws BeansException {
         for (String beanName : configurableListableBeanFactory.getBeanNamesForAnnotation(GrpcService.class)) {
-            configurableListableBeanFactory.registerSingleton(
-                    beanName
-                            + "BindableService",
-                    new FactoryBean<RpcService>() {
-                        @Override
-                        public RpcService getObject() {
-                            return serviceFactory.create(configurableListableBeanFactory.getBean(beanName));
-                        }
+            configurableListableBeanFactory.registerSingleton(beanName + "BindableService", new FactoryBean<RpcService>() {
+                @Override
+                public RpcService getObject() {
+                    return serviceFactory.create(configurableListableBeanFactory.getBean(beanName));
+                }
 
-                        @Override
-                        public Class<?> getObjectType() {
-                            return RpcService.class;
-                        }
-                    }
-            );
+                @Override
+                public Class<?> getObjectType() {
+                    return RpcService.class;
+                }
+            });
         }
     }
 }

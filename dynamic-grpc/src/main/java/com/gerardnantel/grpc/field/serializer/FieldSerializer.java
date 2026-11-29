@@ -39,8 +39,7 @@ public class FieldSerializer<FieldType> implements IFieldSerializer {
     }
 
     private boolean isDefaultValue(FieldType value) {
-        return value == null
-                || Objects.equals(value, defaultValue);
+        return value == null || Objects.equals(value, defaultValue);
     }
 
     @Override
@@ -50,7 +49,6 @@ public class FieldSerializer<FieldType> implements IFieldSerializer {
             return 0;
         }
 
-        return tagSize
-                + writer.getSerializedSize(value);
+        return tagSize + writer.getSerializedSize(value);
     }
 }

@@ -31,8 +31,7 @@ public class PackedVariableListFieldSerializer<ElementType> implements IFieldSer
     @Override
     public <MessageType> void serialize(MessageType message, CodedOutputStream output) throws IOException {
         List<ElementType> list = fieldReader.read(message);
-        if (list == null
-                || list.isEmpty()) {
+        if (list == null || list.isEmpty()) {
             return;
         }
 
@@ -54,8 +53,7 @@ public class PackedVariableListFieldSerializer<ElementType> implements IFieldSer
     @Override
     public <MessageType> int getSerializedSize(MessageType message) {
         List<ElementType> list = fieldReader.read(message);
-        if (list == null
-                || list.isEmpty()) {
+        if (list == null || list.isEmpty()) {
             return 0;
         }
 
@@ -63,8 +61,6 @@ public class PackedVariableListFieldSerializer<ElementType> implements IFieldSer
         for (ElementType element : list) {
             dataSize += elementWriter.getSerializedSize(element);
         }
-        return tagSize
-                + CodedOutputStream.computeUInt32SizeNoTag(dataSize)
-                + dataSize;
+        return tagSize + CodedOutputStream.computeUInt32SizeNoTag(dataSize) + dataSize;
     }
 }

@@ -14,10 +14,7 @@ public class MessageWriterRegistry {
     public <MessageType> MessageWriter<MessageType> getForType(Type messageType) {
         MessageWriter<MessageType> writer = (MessageWriter<MessageType>) writersByMessageType.get(messageType);
         if (writer == null) {
-            throw new IllegalArgumentException(
-                    "No field has been registered for message type "
-                            + messageType
-            );
+            throw new IllegalArgumentException("No field has been registered for message type " + messageType);
         }
         return writer;
     }

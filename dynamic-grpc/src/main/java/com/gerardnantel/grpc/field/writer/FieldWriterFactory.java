@@ -65,10 +65,7 @@ public class FieldWriterFactory {
             case SFixed64:
                 return (IFieldWriter<FieldType>) fixed64FieldWriter;
             default:
-                throw new IllegalStateException(
-                        "Unhandled field protobuf type "
-                                + field.getProtoBufType()
-                );
+                throw new IllegalStateException("Unhandled field protobuf type " + field.getProtoBufType());
         }
     }
 
