@@ -1,16 +1,14 @@
 package com.gerardnantel.grpc.field.serializer;
 
 import com.gerardnantel.grpc.field.writer.IFieldWriter;
-import com.gerardnantel.grpc.utils.ReflectionUtils;
 import com.google.protobuf.CodedOutputStream;
 import com.google.protobuf.WireFormat;
 import java.io.IOException;
-import java.lang.reflect.Field;
 import java.util.Map;
 
 /** Serializes Java maps as repeated protobuf map entries. */
 public class MapFieldSerializer<KeyType, ValueType> implements IFieldSerializer {
-    private final Field field;
+    private final FieldValueReader<Map<KeyType, ValueType>> fieldReader;
     private final int fieldNumber;
     private final int keyFieldTag;
     private final int valueFieldTag;
@@ -21,13 +19,13 @@ public class MapFieldSerializer<KeyType, ValueType> implements IFieldSerializer 
     private final int baseMapEntrySize;
 
     MapFieldSerializer(
-            Field field,
+            FieldValueReader<Map<KeyType, ValueType>> fieldReader,
             int fieldNumber,
             int keyFieldTag,
             int valueFieldTag,
             IFieldWriter<KeyType> keyFieldWriter,
             IFieldWriter<ValueType> valueFieldWriter) {
-        this.field = field;
+        this.fieldReader = fieldReader;
         this.fieldNumber = fieldNumber;
         this.keyFieldTag = keyFieldTag;
         this.valueFieldTag = valueFieldTag;
@@ -40,7 +38,7 @@ public class MapFieldSerializer<KeyType, ValueType> implements IFieldSerializer 
 
     @Override
     public <MessageType> void serialize(MessageType message, CodedOutputStream output) throws IOException {
-        Map<KeyType, ValueType> map = ReflectionUtils.getField(message, field);
+        Map<KeyType, ValueType> map = fieldReader.read(message);
         if (map == null) {
             return;
         }
@@ -63,7 +61,7 @@ public class MapFieldSerializer<KeyType, ValueType> implements IFieldSerializer 
 
     @Override
     public <MessageType> int getSerializedSize(MessageType message) {
-        Map<KeyType, ValueType> map = ReflectionUtils.getField(message, field);
+        Map<KeyType, ValueType> map = fieldReader.read(message);
         if (map == null || map.isEmpty()) {
             return 0;
         }

@@ -1,15 +1,13 @@
 package com.gerardnantel.grpc.field.serializer;
 
 import com.gerardnantel.grpc.field.writer.IFieldWriter;
-import com.gerardnantel.grpc.utils.ReflectionUtils;
 import com.google.protobuf.CodedOutputStream;
 import java.io.IOException;
-import java.lang.reflect.Field;
 import java.util.Objects;
 
 /** Serializes a field according to configurable tag and default-value behavior. */
 public class ConfigurableFieldSerializer<FieldType> implements IFieldSerializer {
-    private final Field field;
+    private final FieldValueReader<FieldType> fieldReader;
     private final int tag;
     private final IFieldWriter<FieldType> writer;
     private final boolean writeDefaults;
@@ -19,8 +17,12 @@ public class ConfigurableFieldSerializer<FieldType> implements IFieldSerializer 
     private int tagSize;
 
     ConfigurableFieldSerializer(
-            Field field, int tag, IFieldWriter<FieldType> writer, boolean writeDefaults, boolean writeTags) {
-        this.field = field;
+            FieldValueReader<FieldType> fieldReader,
+            int tag,
+            IFieldWriter<FieldType> writer,
+            boolean writeDefaults,
+            boolean writeTags) {
+        this.fieldReader = fieldReader;
         this.tag = tag;
         this.writer = writer;
         this.writeDefaults = writeDefaults;
@@ -32,7 +34,7 @@ public class ConfigurableFieldSerializer<FieldType> implements IFieldSerializer 
 
     @Override
     public <MessageType> void serialize(MessageType message, CodedOutputStream output) throws IOException {
-        FieldType value = ReflectionUtils.getField(message, field);
+        FieldType value = fieldReader.read(message);
         if (shouldWriteValue(value)) {
             if (writeTags) {
                 output.writeUInt32NoTag(tag);
@@ -43,7 +45,7 @@ public class ConfigurableFieldSerializer<FieldType> implements IFieldSerializer 
 
     @Override
     public <MessageType> int getSerializedSize(MessageType message) {
-        FieldType value = ReflectionUtils.getField(message, field);
+        FieldType value = fieldReader.read(message);
         if (shouldWriteValue(value)) {
             int serializedSize = writer.getSerializedSize(value);
             if (writeTags) {

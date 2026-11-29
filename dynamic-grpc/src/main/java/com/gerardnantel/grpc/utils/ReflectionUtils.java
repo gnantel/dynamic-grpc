@@ -59,13 +59,4 @@ public class ReflectionUtils {
         Annotation annotation = annotatedElement.getAnnotation(annotationClass);
         return annotation != null;
     }
-
-    @SuppressWarnings({"unchecked", "TypeParameterUnusedInFormals"})
-    public static <MessageType, FieldType> FieldType getField(MessageType message, Field field) {
-        try {
-            return (FieldType) field.get(message);
-        } catch (IllegalAccessException e) {
-            throw new IllegalStateException(e);
-        }
-    }
 }
