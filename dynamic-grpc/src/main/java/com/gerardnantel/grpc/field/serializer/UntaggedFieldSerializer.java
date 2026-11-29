@@ -25,6 +25,14 @@ public class UntaggedFieldSerializer<FieldType> implements IFieldSerializer {
         }
     }
 
+    private boolean isNotDefaultValue(FieldType value) {
+        return !isDefaultValue(value);
+    }
+
+    private boolean isDefaultValue(FieldType value) {
+        return value == null || Objects.equals(value, defaultValue);
+    }
+
     @Override
     public <MessageType> int getSerializedSize(MessageType message) {
         FieldType value = fieldReader.read(message);
@@ -33,13 +41,5 @@ public class UntaggedFieldSerializer<FieldType> implements IFieldSerializer {
         }
 
         return writer.getSerializedSize(value);
-    }
-
-    private boolean isDefaultValue(FieldType value) {
-        return value == null || Objects.equals(value, defaultValue);
-    }
-
-    private boolean isNotDefaultValue(FieldType value) {
-        return !isDefaultValue(value);
     }
 }
