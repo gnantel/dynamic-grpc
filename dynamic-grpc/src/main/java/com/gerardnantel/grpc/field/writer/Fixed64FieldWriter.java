@@ -3,6 +3,7 @@ package com.gerardnantel.grpc.field.writer;
 import com.google.protobuf.CodedOutputStream;
 import java.io.IOException;
 
+/** Writes Java values using protobuf fixed64 encoding. */
 public class Fixed64FieldWriter implements IFieldWriter<Long> {
     @Override
     public Long getDefaultValue() {

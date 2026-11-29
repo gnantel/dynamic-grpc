@@ -32,6 +32,7 @@ import org.junit.runner.RunWith;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringRunner;
 
+/** Verifies dynamic message mapping through a running Spring gRPC server. */
 @RunWith(SpringRunner.class)
 @SpringBootTest(
         classes = {

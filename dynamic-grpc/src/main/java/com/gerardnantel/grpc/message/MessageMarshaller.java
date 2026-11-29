@@ -6,6 +6,7 @@ import com.google.protobuf.ExtensionRegistryLite;
 import io.grpc.MethodDescriptor;
 import java.io.InputStream;
 
+/** Marshals mapped Java messages for gRPC transport. */
 public class MessageMarshaller<T> implements MethodDescriptor.Marshaller<T> {
     private final MessageParser<T> parser;
     private final MessageWriter<T> writer;

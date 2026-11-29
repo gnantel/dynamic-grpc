@@ -3,6 +3,7 @@ package com.gerardnantel.grpc.field.writer;
 import com.google.protobuf.CodedOutputStream;
 import java.io.IOException;
 
+/** Writes Java values using protobuf double encoding. */
 public class DoubleFieldWriter implements IFieldWriter<Double> {
     @Override
     public Double getDefaultValue() {

@@ -5,6 +5,7 @@ import com.gerardnantel.grpc.field.serializer.FieldSerializerFactory;
 import com.gerardnantel.grpc.field.serializer.IFieldSerializer;
 import java.lang.reflect.Type;
 
+/** Creates and initializes writers for newly discovered message types. */
 public class MessageWriterRegistryPopulator {
     private final MessageMetadataRegistry messageMetadataRegistry;
     private final MessageWriterFactory messageWriterFactory;

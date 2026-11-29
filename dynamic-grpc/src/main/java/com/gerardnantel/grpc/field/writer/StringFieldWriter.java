@@ -4,6 +4,7 @@ import com.google.protobuf.CodedOutputStream;
 import java.io.IOException;
 import org.apache.commons.lang3.StringUtils;
 
+/** Writes Java values using protobuf string encoding. */
 public class StringFieldWriter implements IFieldWriter<String> {
     @Override
     public String getDefaultValue() {

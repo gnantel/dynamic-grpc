@@ -8,6 +8,7 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ApplicationContext;
 
+/** Measures request handling through the dynamically mapped gRPC service. */
 public class DynamicServiceTestRunner implements ApplicationRunner {
     private final ApplicationContext applicationContext;
     private final TestService testService;

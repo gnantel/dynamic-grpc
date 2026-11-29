@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.util.Objects;
 
+/** Serializes a field according to configurable tag and default-value behavior. */
 public class ConfigurableFieldSerializer<FieldType> implements IFieldSerializer {
     private final Field field;
     private final int tag;

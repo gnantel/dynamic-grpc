@@ -4,6 +4,7 @@ import com.gerardnantel.grpc.message.MessageParser;
 import com.gerardnantel.grpc.message.MessageParserRegistry;
 import com.gerardnantel.grpc.test.TestMessage;
 
+/** Generates dynamically mapped messages for performance measurements. */
 class DynamicMessageGenerator implements IMessageGenerator<TestMessage> {
     private final MessageParserRegistry messageParserRegistry;
 

@@ -8,6 +8,7 @@ import com.gerardnantel.grpc.message.MessageMetadataRegistry;
 import java.util.List;
 import java.util.Map;
 
+/** Selects a protobuf field serializer from field metadata. */
 public class FieldSerializerFactory {
     private final MessageMetadataRegistry messageMetadataRegistry;
     private final FieldWriterFactory fieldWriterFactory;

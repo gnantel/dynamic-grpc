@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
+/** Parses protobuf Any fields using type-URL-specific message parsers. */
 public class AnyFieldParser implements IFieldParser {
     private final Map<String, IFieldParser> parsersByTypeUrl = new HashMap<>();
 

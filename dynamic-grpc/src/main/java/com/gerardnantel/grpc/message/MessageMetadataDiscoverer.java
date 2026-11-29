@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Set;
 import org.apache.commons.lang3.StringUtils;
 
+/** Discovers metadata for message types reachable from a gRPC service. */
 public class MessageMetadataDiscoverer {
     @SuppressWarnings("SpellCheckingInspection")
     private static final String TYPE_URL_PREFIX = "type.googleapis.com/";

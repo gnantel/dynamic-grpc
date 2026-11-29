@@ -6,6 +6,7 @@ import com.google.protobuf.CodedInputStream;
 import com.google.protobuf.WireFormat;
 import java.io.IOException;
 
+/** Parses packed repeated protobuf values into a Java collection field. */
 public class PackedListFieldParser<FieldType> extends FieldParser<FieldType> {
     PackedListFieldParser(IFieldReader<FieldType> fieldReader, IFieldSetter<FieldType> fieldSetter) {
         super(fieldReader, fieldSetter);

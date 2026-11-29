@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.util.List;
 
+/** Serializes variable-width repeated values using packed protobuf encoding. */
 public class PackedVariableListFieldSerializer<ElementType> implements IFieldSerializer {
     private final Field field;
     private final int fieldNumber;

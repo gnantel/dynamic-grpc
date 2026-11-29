@@ -8,6 +8,7 @@ import com.gerardnantel.grpc.message.MessageWriterRegistryPopulator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/** Provides Spring beans for dynamic gRPC service binding. */
 @Configuration
 public class ServiceConfiguration {
     @Bean

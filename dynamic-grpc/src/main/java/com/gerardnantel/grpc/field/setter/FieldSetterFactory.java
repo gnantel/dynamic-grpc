@@ -5,6 +5,7 @@ import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
 
+/** Selects how parsed protobuf values are assigned to Java fields. */
 public class FieldSetterFactory {
     @SuppressWarnings("unchecked")
     public <FieldType> IFieldSetter<FieldType> create(FieldMetadata field) {

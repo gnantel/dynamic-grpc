@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.apache.commons.lang3.StringUtils;
 
+/** Describes an annotated Java gRPC service and its methods. */
 public class ServiceMetadata {
     private final Class<?> type;
     private final String name;

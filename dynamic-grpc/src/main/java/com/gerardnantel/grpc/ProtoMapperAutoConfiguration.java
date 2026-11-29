@@ -10,6 +10,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 
+/** Auto-configures dynamic protobuf mapping and gRPC service discovery. */
 @Configuration
 @AutoConfigureBefore(GrpcServerAutoConfiguration.class)
 @Import({ServiceConfiguration.class, MessageConfiguration.class, FieldConfiguration.class})

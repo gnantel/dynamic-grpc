@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 
+/** Configures the generated gRPC client performance scenario. */
 @Configuration
 @ConditionalOnProperty(value = "test.client", havingValue = "generated")
 public class GeneratedClientConfiguration {

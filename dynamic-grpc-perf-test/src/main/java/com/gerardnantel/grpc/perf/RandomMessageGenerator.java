@@ -4,6 +4,7 @@ import com.gerardnantel.grpc.test.TestUtils;
 import com.gerardnantel.grpc.test.generated.TestMessage;
 import java.util.Random;
 
+/** Creates randomized generated protobuf messages for client benchmarks. */
 public class RandomMessageGenerator implements IMessageGenerator<TestMessage> {
     public RandomMessageGenerator(long seed) {
         TestUtils.setRandom(new Random(seed));

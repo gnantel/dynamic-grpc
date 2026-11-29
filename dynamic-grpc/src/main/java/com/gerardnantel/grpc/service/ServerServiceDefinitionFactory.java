@@ -10,6 +10,7 @@ import java.lang.reflect.Type;
 import java.util.HashMap;
 import java.util.Map;
 
+/** Creates gRPC server definitions from discovered service metadata. */
 public class ServerServiceDefinitionFactory {
     private final MessageMarshallerFactory messageMarshallerFactory;
 
