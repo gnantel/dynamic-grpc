@@ -2,6 +2,7 @@ package com.gerardnantel.grpc.perf;
 
 import com.gerardnantel.grpc.test.generated.TestMessage;
 
+/** Parses generated protobuf messages for performance measurements. */
 class GeneratedMessageGenerator implements IMessageGenerator<TestMessage> {
     @Override
     public TestMessage generate() throws Exception {

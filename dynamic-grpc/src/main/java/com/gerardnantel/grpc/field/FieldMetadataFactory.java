@@ -28,11 +28,7 @@ import org.apache.commons.lang3.StringUtils;
 
 // TODO: Support arrays, sets, or collections in general
 
-/**
- * Factory for {@link FieldMetadata} instances.
- *
- * Some complex rules are used to handle field metadata and will be detailed in external documentation.
- */
+/** Derives protobuf field metadata from reflected Java fields and mapping annotations. */
 @SuppressWarnings("UnstableApiUsage")
 public class FieldMetadataFactory {
     @SuppressWarnings("SpellCheckingInspection")

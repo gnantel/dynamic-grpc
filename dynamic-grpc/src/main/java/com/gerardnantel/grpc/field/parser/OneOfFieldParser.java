@@ -4,6 +4,7 @@ import com.gerardnantel.grpc.field.setter.IFieldSetter;
 import com.google.protobuf.CodedInputStream;
 import java.io.IOException;
 
+/** Parses a field while enforcing protobuf oneof selection semantics. */
 public class OneOfFieldParser<FieldType> implements IFieldParser {
     private final String oneOfName;
     private final IFieldParser delegateParser;

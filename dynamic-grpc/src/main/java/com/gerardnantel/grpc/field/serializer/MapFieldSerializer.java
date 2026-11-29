@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.util.Map;
 
+/** Serializes Java maps as repeated protobuf map entries. */
 public class MapFieldSerializer<KeyType, ValueType> implements IFieldSerializer {
     private final Field field;
     private final int fieldNumber;

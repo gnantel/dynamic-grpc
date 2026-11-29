@@ -9,6 +9,7 @@ import java.util.Random;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.springframework.test.util.ReflectionTestUtils;
 
+/** Creates randomized generated and dynamically mapped messages for tests and benchmarks. */
 public class TestUtils {
     private static Random rand = new Random();
 

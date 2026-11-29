@@ -5,6 +5,7 @@ import com.gerardnantel.grpc.field.parser.IFieldParser;
 import com.gerardnantel.grpc.utils.IIntegerKeyedCollection;
 import com.gerardnantel.grpc.utils.IntegerKeyedCollectionFactory;
 
+/** Creates parsers for mapped Java message types. */
 public class MessageParserFactory {
     private final IMessageFactory messageFactory;
 

@@ -2,6 +2,7 @@ package com.gerardnantel.grpc.message;
 
 import java.lang.reflect.Type;
 
+/** Creates gRPC marshallers for mapped Java message types. */
 public class MessageMarshallerFactory {
     private final MessageParserRegistry messageParserRegistry;
     private final MessageWriterRegistry messageWriterRegistry;

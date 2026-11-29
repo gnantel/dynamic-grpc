@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
+/** Serializes mapped values into protobuf Any fields. */
 public class AnyFieldSerializer implements IFieldSerializer {
     private static final int anyTagsSize = CodedOutputStream.computeTagSize(1) + CodedOutputStream.computeTagSize(2);
     private static final int typeUrlTag = 10;

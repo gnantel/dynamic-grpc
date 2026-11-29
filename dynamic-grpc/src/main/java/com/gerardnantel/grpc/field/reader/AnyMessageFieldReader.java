@@ -6,6 +6,7 @@ import com.google.protobuf.CodedInputStream;
 import com.google.protobuf.ExtensionRegistryLite;
 import java.io.IOException;
 
+/** Reads the embedded message payload from a protobuf Any field. */
 public class AnyMessageFieldReader<MessageType> implements IFieldReader<MessageType> {
     private final MessageParser<MessageType> parser;
     private final ExtensionRegistryLite extensionRegistry;

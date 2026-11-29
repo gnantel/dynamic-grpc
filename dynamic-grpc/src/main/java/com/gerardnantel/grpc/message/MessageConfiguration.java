@@ -5,6 +5,7 @@ import com.gerardnantel.grpc.field.serializer.FieldSerializerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/** Provides Spring beans for message parsing, writing, metadata, and marshalling. */
 @Configuration
 public class MessageConfiguration {
     @Bean

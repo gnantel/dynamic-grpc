@@ -10,6 +10,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.env.Environment;
 
+/** Measures request latency through a generated gRPC client. */
 class GeneratedClientRunner<T> implements ApplicationRunner {
     private final ApplicationContext applicationContext;
     private final IMessageGenerator<T> messageGenerator;

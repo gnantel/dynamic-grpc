@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.util.List;
 
+/** Serializes repeated protobuf fields from Java lists. */
 public class ListFieldSerializer<ElementType> implements IFieldSerializer {
     private final Field field;
     private final int tag;

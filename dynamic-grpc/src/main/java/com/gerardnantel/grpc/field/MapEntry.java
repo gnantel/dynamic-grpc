@@ -2,6 +2,7 @@ package com.gerardnantel.grpc.field;
 
 import com.gerardnantel.grpc.ProtoField;
 
+/** Carries a decoded protobuf map key and value. */
 public class MapEntry<KeyType, ValueType> {
     @ProtoField(1)
     private final KeyType key;

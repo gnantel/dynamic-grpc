@@ -11,6 +11,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Type;
 import java.util.Map;
 
+/** Discovers service metadata and creates dynamically bound gRPC services. */
 public class RpcServiceFactory {
     private final MessageMetadataRegistry messageMetadataRegistry;
     private final FieldMetadataFactory fieldMetadataFactory;

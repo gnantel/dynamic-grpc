@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.util.Objects;
 
+/** Serializes a reflected Java field with its protobuf tag. */
 public class FieldSerializer<FieldType> implements IFieldSerializer {
     private final Field field;
     private final int tag;
