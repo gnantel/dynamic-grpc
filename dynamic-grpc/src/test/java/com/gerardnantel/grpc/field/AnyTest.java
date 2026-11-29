@@ -10,7 +10,7 @@ import com.gerardnantel.grpc.message.MessageParserRegistry;
 import org.junit.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
-/** Verifies type-safe and compatibility access to decoded protobuf Any values. */
+/** Verifies successful typed access and rejection of mismatched types for decoded protobuf Any values. */
 public class AnyTest {
     private static final String TYPE_URL = "type.googleapis.com/example.Message";
     private static final byte[] RAW_BYTES = {1, 2, 3};
