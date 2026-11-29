@@ -45,7 +45,9 @@ public final class MessageMetadata {
     }
 
     public List<FieldMetadata> getFields() {
-        return fields.stream().sorted(Comparator.comparingInt(FieldMetadata::getFieldNumber)).collect(Collectors.toList());
+        return fields.stream()
+                .sorted(Comparator.comparingInt(FieldMetadata::getFieldNumber))
+                .collect(Collectors.toList());
     }
 
     @Override

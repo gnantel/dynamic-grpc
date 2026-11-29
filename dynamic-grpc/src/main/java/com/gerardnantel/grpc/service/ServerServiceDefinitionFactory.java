@@ -1,11 +1,13 @@
 package com.gerardnantel.grpc.service;
 
+import com.gerardnantel.grpc.MethodType;
 import com.gerardnantel.grpc.message.MessageMarshaller;
 import com.gerardnantel.grpc.message.MessageMarshallerFactory;
 import io.grpc.MethodDescriptor;
 import io.grpc.ServerCallHandler;
 import io.grpc.ServerServiceDefinition;
 import io.grpc.ServiceDescriptor;
+import java.lang.reflect.Method;
 import java.lang.reflect.Type;
 import java.util.HashMap;
 import java.util.Map;
@@ -43,12 +45,12 @@ public class ServerServiceDefinitionFactory {
     private <RequestType, ResponseType> MethodDescriptor<RequestType, ResponseType> createMethodDescriptor(MethodMetadata methodMetadata) {
         MethodDescriptor.MethodType methodType = MethodDescriptor.MethodType.valueOf(methodMetadata.getCallType().toString());
         return MethodDescriptor.<RequestType, ResponseType>newBuilder()
-                               .setType(methodType)
-                               .setFullMethodName(methodMetadata.getName())
-                               .setSampledToLocalTracing(true)
-                               .setRequestMarshaller(createMarshaller(methodMetadata.getRequestType()))
-                               .setResponseMarshaller(createMarshaller(methodMetadata.getResponseType()))
-                               .build();
+                .setType(methodType)
+                .setFullMethodName(methodMetadata.getName())
+                .setSampledToLocalTracing(true)
+                .setRequestMarshaller(createMarshaller(methodMetadata.getRequestType()))
+                .setResponseMarshaller(createMarshaller(methodMetadata.getResponseType()))
+                .build();
     }
 
     private <MessageType> MessageMarshaller<MessageType> createMarshaller(Type messageType) {
@@ -86,9 +88,19 @@ public class ServerServiceDefinitionFactory {
             MethodMetadata methodMetadata,
             MethodDescriptor<RequestType, ResponseType> methodDescriptor
     ) {
-        ServerCallHandler<RequestType, ResponseType> serverCall = new ServerCallHandlerBuilder<RequestType, ResponseType>().service(
-                service
-        ).callType(methodMetadata.getCallType()).method(methodMetadata.getMethod()).build();
-        builder.addMethod(methodDescriptor, serverCall);
+        builder.addMethod(methodDescriptor, createServerCallHandler(service, methodMetadata));
+    }
+
+    private static <RequestType, ResponseType> ServerCallHandler<RequestType, ResponseType> createServerCallHandler(
+            Object service,
+            MethodMetadata methodMetadata
+    ) {
+        MethodType callType = methodMetadata.getCallType();
+        Method method = methodMetadata.getMethod();
+        ServerCallHandlerBuilder<RequestType, ResponseType> handlerBuilder = new ServerCallHandlerBuilder<>();
+        handlerBuilder.service(service);
+        handlerBuilder.callType(callType);
+        handlerBuilder.method(method);
+        return handlerBuilder.build();
     }
 }
