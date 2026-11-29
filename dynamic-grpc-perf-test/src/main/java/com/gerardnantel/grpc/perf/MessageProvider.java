@@ -1,6 +1,7 @@
 package com.gerardnantel.grpc.perf;
 
 import com.google.common.io.ByteStreams;
+
 import java.io.InputStream;
 
 /** Loads and caches the serialized benchmark message from its classpath resource. */

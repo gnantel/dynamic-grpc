@@ -39,7 +39,8 @@ public class MessageConfiguration {
             MessageMetadataRegistry messageMetadataRegistry,
             MessageParserFactory messageParserFactory,
             MessageParserRegistry messageParserRegistry,
-            FieldParserFactory fieldParserFactory) {
+            FieldParserFactory fieldParserFactory
+    ) {
         return new MessageParserRegistryPopulator(
                 messageMetadataRegistry, messageParserFactory, messageParserRegistry, fieldParserFactory);
     }
@@ -59,7 +60,8 @@ public class MessageConfiguration {
             MessageMetadataRegistry messageMetadataRegistry,
             MessageWriterFactory messageWriterFactory,
             MessageWriterRegistry messageWriterRegistry,
-            FieldSerializerFactory fieldSerializerFactory) {
+            FieldSerializerFactory fieldSerializerFactory
+    ) {
         return new MessageWriterRegistryPopulator(
                 messageMetadataRegistry, messageWriterFactory, messageWriterRegistry, fieldSerializerFactory);
     }

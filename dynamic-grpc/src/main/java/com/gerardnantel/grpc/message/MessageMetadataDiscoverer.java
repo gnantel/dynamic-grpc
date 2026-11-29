@@ -9,12 +9,14 @@ import com.gerardnantel.grpc.service.MethodMetadata;
 import com.gerardnantel.grpc.service.ServiceMetadata;
 import com.gerardnantel.grpc.utils.ReflectionUtils;
 import com.gerardnantel.grpc.utils.TypeUtils;
+
 import java.lang.reflect.Field;
 import java.lang.reflect.Type;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+
 import org.apache.commons.lang3.StringUtils;
 
 /** Discovers metadata for message types reachable from a gRPC service. */
@@ -31,7 +33,8 @@ public class MessageMetadataDiscoverer {
     public MessageMetadataDiscoverer(
             MessageMetadataRegistry registry,
             FieldMetadataFactory fieldMetadataFactory,
-            ServiceMetadata serviceMetadata) {
+            ServiceMetadata serviceMetadata
+    ) {
         this.registry = registry;
         this.fieldMetadataFactory = fieldMetadataFactory;
 

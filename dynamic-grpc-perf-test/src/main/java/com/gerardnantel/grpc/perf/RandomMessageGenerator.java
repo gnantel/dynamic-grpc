@@ -3,6 +3,7 @@ package com.gerardnantel.grpc.perf;
 import com.gerardnantel.grpc.test.RandomValueGenerator;
 import com.gerardnantel.grpc.test.TestMessageFactory;
 import com.gerardnantel.grpc.test.generated.TestMessage;
+
 import java.util.Random;
 
 /** Creates randomized generated protobuf messages for client benchmarks. */

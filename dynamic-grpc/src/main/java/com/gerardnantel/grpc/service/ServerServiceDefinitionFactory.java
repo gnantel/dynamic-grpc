@@ -6,6 +6,7 @@ import io.grpc.MethodDescriptor;
 import io.grpc.ServerCallHandler;
 import io.grpc.ServerServiceDefinition;
 import io.grpc.ServiceDescriptor;
+
 import java.lang.reflect.Type;
 import java.util.HashMap;
 import java.util.Map;
@@ -27,7 +28,8 @@ public class ServerServiceDefinitionFactory {
     }
 
     private <Request, Response> Map<MethodMetadata, MethodDescriptor<Request, Response>> createMethodDescriptors(
-            ServiceMetadata serviceMetadata) {
+            ServiceMetadata serviceMetadata
+    ) {
         Map<MethodMetadata, MethodDescriptor<Request, Response>> methodDescriptorsByMetadata =
                 new HashMap<>(serviceMetadata.getMethods().size());
         for (MethodMetadata methodMetadata : serviceMetadata.getMethods()) {
@@ -37,16 +39,17 @@ public class ServerServiceDefinitionFactory {
     }
 
     private <RequestType, ResponseType> MethodDescriptor<RequestType, ResponseType> createMethodDescriptor(
-            MethodMetadata methodMetadata) {
+            MethodMetadata methodMetadata
+    ) {
         MethodDescriptor.MethodType methodType =
                 MethodDescriptor.MethodType.valueOf(methodMetadata.getCallType().toString());
         return MethodDescriptor.<RequestType, ResponseType>newBuilder()
-                .setType(methodType)
-                .setFullMethodName(methodMetadata.getName())
-                .setSampledToLocalTracing(true)
-                .setRequestMarshaller(createMarshaller(methodMetadata.getRequestType()))
-                .setResponseMarshaller(createMarshaller(methodMetadata.getResponseType()))
-                .build();
+                               .setType(methodType)
+                               .setFullMethodName(methodMetadata.getName())
+                               .setSampledToLocalTracing(true)
+                               .setRequestMarshaller(createMarshaller(methodMetadata.getRequestType()))
+                               .setResponseMarshaller(createMarshaller(methodMetadata.getResponseType()))
+                               .build();
     }
 
     private <MessageType> MessageMarshaller<MessageType> createMarshaller(Type messageType) {
@@ -65,7 +68,8 @@ public class ServerServiceDefinitionFactory {
     private static <RequestType, ResponseType> ServerServiceDefinition createServerServiceDefinition(
             Object service,
             ServiceDescriptor serviceDescriptor,
-            Map<MethodMetadata, MethodDescriptor<RequestType, ResponseType>> methodDescriptorsByMetadata) {
+            Map<MethodMetadata, MethodDescriptor<RequestType, ResponseType>> methodDescriptorsByMetadata
+    ) {
         ServerServiceDefinition.Builder serviceDefinitionBuilder = ServerServiceDefinition.builder(serviceDescriptor);
 
         for (Map.Entry<MethodMetadata, MethodDescriptor<RequestType, ResponseType>> entry :
@@ -80,9 +84,10 @@ public class ServerServiceDefinitionFactory {
             ServerServiceDefinition.Builder builder,
             Object service,
             MethodMetadata methodMetadata,
-            MethodDescriptor<RequestType, ResponseType> methodDescriptor) {
+            MethodDescriptor<RequestType, ResponseType> methodDescriptor
+    ) {
         ServerCallHandler<RequestType, ResponseType> serverCall = new ServerCallHandlerBuilder<
-                        RequestType, ResponseType>()
+                RequestType, ResponseType>()
                 .service(service)
                 .callType(methodMetadata.getCallType())
                 .method(methodMetadata.getMethod())

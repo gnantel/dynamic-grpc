@@ -3,9 +3,11 @@ package com.gerardnantel.grpc.service;
 import com.gerardnantel.grpc.GrpcMethod;
 import com.gerardnantel.grpc.MethodType;
 import io.grpc.stub.StreamObserver;
+
 import java.lang.reflect.Method;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 
@@ -45,7 +47,8 @@ public class MethodMetadata {
                 // Methods are of the form void method(RequestType, StreamObserver<ResponseType>)
                 Validate.isTrue(
                         method.getReturnType() == Void.TYPE,
-                        "Expected void return type for unary or server streaming method");
+                        "Expected void return type for unary or server streaming method"
+                );
 
                 Type[] parameterTypes = method.getGenericParameterTypes();
                 Validate.isTrue(
@@ -56,7 +59,8 @@ public class MethodMetadata {
                 // Methods are of the form StreamObserver<RequestType> method(StreamObserver<ResponseType>)
                 Validate.isTrue(
                         method.getReturnType() == StreamObserver.class,
-                        "Expected request observer as client or bidi streaming method return type");
+                        "Expected request observer as client or bidi streaming method return type"
+                );
                 return getStreamObserverTypeArgument(method.getGenericReturnType());
             default:
                 throw new IllegalStateException("Unhandled RPC method call type " + callType);
@@ -72,14 +76,16 @@ public class MethodMetadata {
                 // Methods are of the form void method(RequestType, StreamObserver<ResponseType>)
                 Validate.isTrue(
                         parameterTypes.length > 1,
-                        "Missing response observer argument to unary or server streaming method");
+                        "Missing response observer argument to unary or server streaming method"
+                );
                 return getStreamObserverTypeArgument(parameterTypes[1]);
             case CLIENT_STREAMING:
             case BIDI_STREAMING:
                 // Methods are of the form StreamObserver<RequestType> method(StreamObserver<ResponseType>)
                 Validate.isTrue(
                         parameterTypes.length > 0,
-                        "Missing response observer argument to client or bidi streaming method");
+                        "Missing response observer argument to client or bidi streaming method"
+                );
                 return getStreamObserverTypeArgument(parameterTypes[0]);
             default:
                 throw new IllegalStateException("Unhandled RPC method call type " + callType);
@@ -92,7 +98,8 @@ public class MethodMetadata {
         Class<?> rawType = (Class<?>) parameterizedType.getRawType();
         Validate.isTrue(
                 StreamObserver.class.isAssignableFrom(rawType),
-                "First parameter of client or bidi streaming method is expected to be a StreamObserver");
+                "First parameter of client or bidi streaming method is expected to be a StreamObserver"
+        );
         return parameterizedType.getActualTypeArguments()[0];
     }
 

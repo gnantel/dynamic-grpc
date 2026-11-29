@@ -1,6 +1,7 @@
 package com.gerardnantel.grpc.field.writer;
 
 import com.google.protobuf.CodedOutputStream;
+
 import java.io.IOException;
 
 /** Writes Java enum ordinals as protobuf enum numbers. */

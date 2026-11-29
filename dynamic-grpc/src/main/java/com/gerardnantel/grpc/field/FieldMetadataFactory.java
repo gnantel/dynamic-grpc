@@ -15,6 +15,7 @@ import com.gerardnantel.grpc.UInt64;
 import com.gerardnantel.grpc.message.MessageMetadata;
 import com.gerardnantel.grpc.utils.ReflectionUtils;
 import com.google.common.reflect.TypeToken;
+
 import java.lang.reflect.AnnotatedElement;
 import java.lang.reflect.AnnotatedParameterizedType;
 import java.lang.reflect.AnnotatedType;
@@ -24,6 +25,7 @@ import java.lang.reflect.Type;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
 import org.apache.commons.lang3.StringUtils;
 
 // TODO: Support arrays, sets, or collections in general

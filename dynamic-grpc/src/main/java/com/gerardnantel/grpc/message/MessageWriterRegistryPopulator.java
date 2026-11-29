@@ -3,6 +3,7 @@ package com.gerardnantel.grpc.message;
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.field.serializer.FieldSerializerFactory;
 import com.gerardnantel.grpc.field.serializer.IFieldSerializer;
+
 import java.lang.reflect.Type;
 
 /** Creates and initializes writers for newly discovered message types. */
@@ -16,7 +17,8 @@ public class MessageWriterRegistryPopulator {
             MessageMetadataRegistry messageMetadataRegistry,
             MessageWriterFactory messageWriterFactory,
             MessageWriterRegistry messageWriterRegistry,
-            FieldSerializerFactory fieldSerializerFactory) {
+            FieldSerializerFactory fieldSerializerFactory
+    ) {
         this.messageMetadataRegistry = messageMetadataRegistry;
         this.messageWriterFactory = messageWriterFactory;
         this.messageWriterRegistry = messageWriterRegistry;

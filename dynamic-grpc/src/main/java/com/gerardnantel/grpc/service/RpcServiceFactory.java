@@ -7,6 +7,7 @@ import com.gerardnantel.grpc.message.MessageMetadataRegistry;
 import com.gerardnantel.grpc.message.MessageParserRegistryPopulator;
 import com.gerardnantel.grpc.message.MessageWriterRegistryPopulator;
 import com.gerardnantel.grpc.utils.ReflectionUtils;
+
 import java.lang.reflect.Method;
 import java.lang.reflect.Type;
 import java.util.Map;
@@ -24,7 +25,8 @@ public class RpcServiceFactory {
             FieldMetadataFactory fieldMetadataFactory,
             MessageParserRegistryPopulator messageParserRegistryPopulator,
             MessageWriterRegistryPopulator messageWriterRegistryPopulator,
-            ServerServiceDefinitionFactory serverServiceDefinitionFactory) {
+            ServerServiceDefinitionFactory serverServiceDefinitionFactory
+    ) {
         this.messageMetadataRegistry = messageMetadataRegistry;
         this.fieldMetadataFactory = fieldMetadataFactory;
         this.messageParserRegistryPopulator = messageParserRegistryPopulator;

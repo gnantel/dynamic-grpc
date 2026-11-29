@@ -5,7 +5,9 @@ import com.gerardnantel.grpc.test.generated.TestGrpc;
 import com.gerardnantel.grpc.test.generated.TestMessage;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
+
 import java.util.UUID;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.ApplicationContext;
@@ -28,8 +30,8 @@ public class GeneratedClientConfiguration {
     @Bean(destroyMethod = "shutdown")
     public ManagedChannel clientChannel() {
         return ManagedChannelBuilder.forAddress("localhost", 9090)
-                .usePlaintext()
-                .build();
+                                    .usePlaintext()
+                                    .build();
     }
 
     @Bean

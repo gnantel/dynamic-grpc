@@ -1,6 +1,7 @@
 package com.gerardnantel.grpc.message;
 
 import com.gerardnantel.grpc.field.FieldMetadata;
+
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -45,14 +46,16 @@ public final class MessageMetadata {
 
     public List<FieldMetadata> getFields() {
         return fields.stream()
-                .sorted(Comparator.comparingInt(FieldMetadata::getFieldNumber))
-                .collect(Collectors.toList());
+                     .sorted(Comparator.comparingInt(FieldMetadata::getFieldNumber))
+                     .collect(Collectors.toList());
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o)
+            return true;
+        if (o == null || getClass() != o.getClass())
+            return false;
         MessageMetadata that = (MessageMetadata) o;
         return type.equals(that.type);
     }

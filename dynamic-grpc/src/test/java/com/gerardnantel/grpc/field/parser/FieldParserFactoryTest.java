@@ -11,9 +11,11 @@ import com.gerardnantel.grpc.field.reader.FieldReaderFactory;
 import com.gerardnantel.grpc.field.reader.IFieldReader;
 import com.gerardnantel.grpc.field.setter.FieldSetterFactory;
 import com.gerardnantel.grpc.field.setter.IFieldSetter;
+
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Set;
+
 import org.junit.Test;
 
 /** Verifies parser selection for packed and unpacked Java field shapes. */

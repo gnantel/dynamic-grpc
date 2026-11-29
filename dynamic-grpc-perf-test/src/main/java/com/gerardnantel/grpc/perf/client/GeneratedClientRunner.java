@@ -1,9 +1,11 @@
 package com.gerardnantel.grpc.perf.client;
 
 import com.gerardnantel.grpc.perf.IMessageGenerator;
+
 import java.util.Arrays;
 import java.util.LongSummaryStatistics;
 import java.util.concurrent.TimeUnit;
+
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.SpringApplication;

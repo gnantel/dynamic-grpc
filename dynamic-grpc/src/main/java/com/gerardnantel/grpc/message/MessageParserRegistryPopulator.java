@@ -3,6 +3,7 @@ package com.gerardnantel.grpc.message;
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.field.parser.FieldParserFactory;
 import com.gerardnantel.grpc.field.parser.IFieldParser;
+
 import java.lang.reflect.Type;
 
 /** Creates and initializes parsers for newly discovered message types. */
@@ -16,7 +17,8 @@ public class MessageParserRegistryPopulator {
             MessageMetadataRegistry messageMetadataRegistry,
             MessageParserFactory messageParserFactory,
             MessageParserRegistry messageParserRegistry,
-            FieldParserFactory fieldParserFactory) {
+            FieldParserFactory fieldParserFactory
+    ) {
         this.messageMetadataRegistry = messageMetadataRegistry;
         this.messageParserFactory = messageParserFactory;
         this.messageParserRegistry = messageParserRegistry;

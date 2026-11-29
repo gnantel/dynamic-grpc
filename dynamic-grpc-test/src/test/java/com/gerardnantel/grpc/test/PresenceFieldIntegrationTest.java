@@ -158,13 +158,13 @@ public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
     @Test
     public void parsesAndSerializesAnyOneOf() {
         Foov2.Foo foo = Foov2.Foo.newBuilder()
-                .setIntField(RandomValueGenerator.randomInt())
-                .setStringField(RandomValueGenerator.randomString())
-                .build();
+                                 .setIntField(RandomValueGenerator.randomInt())
+                                 .setStringField(RandomValueGenerator.randomString())
+                                 .build();
         Any any = Any.newBuilder()
-                .setTypeUrl("type.googleapis.com/com.gerardnantel.v2.Foo")
-                .setValue(foo.toByteString())
-                .build();
+                     .setTypeUrl("type.googleapis.com/com.gerardnantel.v2.Foo")
+                     .setValue(foo.toByteString())
+                     .build();
         TestMessage response = testUnary(newBuilder().setAnyOneOf(any));
         assertEquals(TestMessage.AllFieldsUnionCase.ANYONEOF, response.getAllFieldsUnionCase());
         assertEquals(any, response.getAnyOneOf());

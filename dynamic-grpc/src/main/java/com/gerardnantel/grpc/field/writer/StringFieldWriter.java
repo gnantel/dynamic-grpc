@@ -1,7 +1,9 @@
 package com.gerardnantel.grpc.field.writer;
 
 import com.google.protobuf.CodedOutputStream;
+
 import java.io.IOException;
+
 import org.apache.commons.lang3.StringUtils;
 
 /** Writes Java values using protobuf string encoding. */

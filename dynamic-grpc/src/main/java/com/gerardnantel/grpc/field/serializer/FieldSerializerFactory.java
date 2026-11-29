@@ -5,6 +5,7 @@ import com.gerardnantel.grpc.field.writer.FieldWriterFactory;
 import com.gerardnantel.grpc.field.writer.IFieldWriter;
 import com.gerardnantel.grpc.message.MessageMetadata;
 import com.gerardnantel.grpc.message.MessageMetadataRegistry;
+
 import java.util.List;
 import java.util.Map;
 
@@ -46,7 +47,8 @@ public class FieldSerializerFactory {
     }
 
     private <ElementType> PackedFixedListFieldSerializer<ElementType> createPackedFixedListFieldSerializer(
-            FieldMetadata fieldMetadata) {
+            FieldMetadata fieldMetadata
+    ) {
         IFieldWriter<ElementType> fieldWriter = fieldWriterFactory.create(fieldMetadata);
         FieldValueReader<List<ElementType>> fieldReader = createListFieldReader(fieldMetadata);
         return new PackedFixedListFieldSerializer<>(fieldReader, fieldMetadata.getFieldNumber(), fieldWriter);
@@ -58,7 +60,8 @@ public class FieldSerializerFactory {
     }
 
     private <ElementType> PackedVariableListFieldSerializer<ElementType> createPackedVariableListFieldSerializer(
-            FieldMetadata fieldMetadata) {
+            FieldMetadata fieldMetadata
+    ) {
         IFieldWriter<ElementType> fieldWriter = fieldWriterFactory.create(fieldMetadata);
         FieldValueReader<List<ElementType>> fieldReader = createListFieldReader(fieldMetadata);
         return new PackedVariableListFieldSerializer<>(fieldReader, fieldMetadata.getFieldNumber(), fieldWriter);
@@ -71,7 +74,8 @@ public class FieldSerializerFactory {
     }
 
     private <KeyType, ValueType> MapFieldSerializer<KeyType, ValueType> createMapListFieldSerializer(
-            FieldMetadata fieldMetadata) {
+            FieldMetadata fieldMetadata
+    ) {
         MessageMetadata messageMetadata = messageMetadataRegistry.getForType(fieldMetadata.getEffectiveResolvedType());
         FieldMetadata keyFieldMetadata = messageMetadata.getFields().get(0);
         IFieldWriter<KeyType> keyFieldWriter = fieldWriterFactory.create(keyFieldMetadata);
@@ -84,12 +88,14 @@ public class FieldSerializerFactory {
                 keyFieldMetadata.getTag(),
                 valueFieldMetadata.getTag(),
                 keyFieldWriter,
-                valueFieldWriter);
+                valueFieldWriter
+        );
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private <KeyType, ValueType> FieldValueReader<Map<KeyType, ValueType>> createMapFieldReader(
-            FieldMetadata fieldMetadata) {
+            FieldMetadata fieldMetadata
+    ) {
         return new FieldValueReader<>(fieldMetadata.getField(), (Class) Map.class);
     }
 

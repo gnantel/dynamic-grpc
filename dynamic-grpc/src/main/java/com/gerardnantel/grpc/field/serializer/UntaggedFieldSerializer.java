@@ -2,6 +2,7 @@ package com.gerardnantel.grpc.field.serializer;
 
 import com.gerardnantel.grpc.field.writer.IFieldWriter;
 import com.google.protobuf.CodedOutputStream;
+
 import java.io.IOException;
 import java.util.Objects;
 

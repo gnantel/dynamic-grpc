@@ -4,6 +4,7 @@ import com.gerardnantel.grpc.ProtoMessageLite;
 import com.gerardnantel.grpc.message.MessageParser;
 import com.google.protobuf.CodedInputStream;
 import com.google.protobuf.ExtensionRegistryLite;
+
 import java.io.IOException;
 
 /** Reads the embedded message payload from a protobuf Any field. */

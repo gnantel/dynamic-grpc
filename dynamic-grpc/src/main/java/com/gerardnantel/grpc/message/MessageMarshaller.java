@@ -4,6 +4,7 @@ import com.gerardnantel.grpc.ProtoInputStream;
 import com.gerardnantel.grpc.ProtoMessageLite;
 import com.google.protobuf.ExtensionRegistryLite;
 import io.grpc.MethodDescriptor;
+
 import java.io.InputStream;
 
 /** Marshals mapped Java messages for gRPC transport. */

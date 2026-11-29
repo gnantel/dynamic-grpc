@@ -5,6 +5,7 @@ import com.gerardnantel.grpc.field.serializer.AnyFieldSerializer;
 import com.gerardnantel.grpc.field.serializer.IFieldSerializer;
 import com.gerardnantel.grpc.utils.IIntegerKeyedCollection;
 import com.google.protobuf.CodedOutputStream;
+
 import java.io.IOException;
 
 /** Serializes mapped Java messages to protobuf output. */

@@ -67,7 +67,8 @@ public class ProtoMapper {
                 fieldMetadataFactory,
                 messageParserRegistryPopulator,
                 messageWriterRegistryPopulator,
-                serverServiceDefinitionFactory);
+                serverServiceDefinitionFactory
+        );
     }
 
     public <ServiceType> BindableService createBindableService(ServiceType service) {

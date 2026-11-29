@@ -127,13 +127,13 @@ public class ScalarFieldIntegrationTest extends SpringGrpcIntegrationTest {
     @Test
     public void parsesAndSerializesAnyField() {
         Foov1.Foo foo = Foov1.Foo.newBuilder()
-                .setIntField(RandomValueGenerator.randomInt())
-                .setStringField(RandomValueGenerator.randomString())
-                .build();
+                                 .setIntField(RandomValueGenerator.randomInt())
+                                 .setStringField(RandomValueGenerator.randomString())
+                                 .build();
         Any any = Any.newBuilder()
-                .setTypeUrl("type.googleapis.com/com.gerardnantel.v1.Foo")
-                .setValue(foo.toByteString())
-                .build();
+                     .setTypeUrl("type.googleapis.com/com.gerardnantel.v1.Foo")
+                     .setValue(foo.toByteString())
+                     .build();
         TestMessage response = testUnary(newBuilder().setAnyField(any));
         assertEquals(any, response.getAnyField());
     }

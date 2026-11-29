@@ -1,6 +1,7 @@
 package com.gerardnantel.grpc.field.reader;
 
 import com.google.protobuf.CodedInputStream;
+
 import java.io.IOException;
 
 /** Reads protobuf int32 fields from coded input. */

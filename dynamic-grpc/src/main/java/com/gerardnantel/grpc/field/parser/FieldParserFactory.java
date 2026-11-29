@@ -6,6 +6,7 @@ import com.gerardnantel.grpc.field.reader.IFieldReader;
 import com.gerardnantel.grpc.field.setter.FieldSetterFactory;
 import com.gerardnantel.grpc.field.setter.IFieldSetter;
 import com.gerardnantel.grpc.utils.ReflectionUtils;
+
 import java.util.List;
 
 /**
@@ -38,7 +39,7 @@ public class FieldParserFactory {
     private boolean isPackedRepeatedField(FieldMetadata field) {
         return List.class.isAssignableFrom(field.getField().getType())
                 && ReflectionUtils.anyAssignableFrom(
-                        field.getEffectiveRawType(), Number.class, Boolean.class, Enum.class);
+                field.getEffectiveRawType(), Number.class, Boolean.class, Enum.class);
     }
 
     private <FieldType> IFieldParser wrapWithAnyIfNecessary(FieldMetadata field, FieldParser<FieldType> fieldParser) {

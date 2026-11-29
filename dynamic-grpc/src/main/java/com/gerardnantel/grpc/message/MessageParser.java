@@ -11,6 +11,7 @@ import com.google.protobuf.AbstractParser;
 import com.google.protobuf.CodedInputStream;
 import com.google.protobuf.ExtensionRegistryLite;
 import com.google.protobuf.InvalidProtocolBufferException;
+
 import java.io.IOException;
 
 /** Parses protobuf input into mapped Java message instances. */
@@ -22,7 +23,8 @@ public class MessageParser<MessageType> extends AbstractParser<ProtoMessageLite<
     MessageParser(
             Class<MessageType> messageType,
             IIntegerKeyedCollection<IFieldParser> fieldParsers,
-            IMessageFactory messageFactory) {
+            IMessageFactory messageFactory
+    ) {
         this.messageType = messageType;
         this.fieldParsers = fieldParsers;
         this.messageFactory = messageFactory;

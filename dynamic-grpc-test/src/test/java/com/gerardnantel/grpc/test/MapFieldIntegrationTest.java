@@ -6,8 +6,10 @@ import static org.junit.Assert.assertEquals;
 import com.gerardnantel.grpc.test.generated.TestEnum;
 import com.gerardnantel.grpc.test.generated.TestMessage;
 import com.google.protobuf.ByteString;
+
 import java.util.HashMap;
 import java.util.Map;
+
 import org.junit.Test;
 
 /** Verifies map field mapping through the Spring gRPC server. */

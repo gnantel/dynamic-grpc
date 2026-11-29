@@ -2,6 +2,7 @@ package com.gerardnantel.grpc.field.writer;
 
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.message.MessageWriterRegistry;
+
 import java.lang.reflect.Type;
 
 /** Selects a protobuf value writer from field metadata. */

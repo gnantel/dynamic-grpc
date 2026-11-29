@@ -6,8 +6,10 @@ import static org.junit.Assert.assertEquals;
 import com.gerardnantel.grpc.test.generated.TestEnum;
 import com.gerardnantel.grpc.test.generated.TestMessage;
 import com.google.protobuf.ByteString;
+
 import java.util.List;
 import java.util.stream.Collectors;
+
 import org.junit.Test;
 
 /** Verifies repeated field mapping through the Spring gRPC server. */

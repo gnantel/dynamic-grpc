@@ -48,7 +48,8 @@ class GrpcServiceDiscoverer implements BeanFactoryPostProcessor {
                         public Class<?> getObjectType() {
                             return RpcService.class;
                         }
-                    });
+                    }
+            );
         }
     }
 }

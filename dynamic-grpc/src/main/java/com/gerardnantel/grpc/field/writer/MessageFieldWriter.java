@@ -2,6 +2,7 @@ package com.gerardnantel.grpc.field.writer;
 
 import com.gerardnantel.grpc.message.MessageWriter;
 import com.google.protobuf.CodedOutputStream;
+
 import java.io.IOException;
 
 /** Writes nested Java messages using length-delimited protobuf encoding. */

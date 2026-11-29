@@ -2,7 +2,9 @@ package com.gerardnantel.grpc.perf;
 
 import com.gerardnantel.grpc.test.TestMessage;
 import com.gerardnantel.grpc.test.TestService;
+
 import java.util.concurrent.TimeUnit;
+
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.SpringApplication;
@@ -17,7 +19,8 @@ public class DynamicServiceTestRunner implements ApplicationRunner {
     DynamicServiceTestRunner(
             ApplicationContext applicationContext,
             TestService testService,
-            IMessageGenerator<TestMessage> messageGenerator) {
+            IMessageGenerator<TestMessage> messageGenerator
+    ) {
         this.applicationContext = applicationContext;
         this.testService = testService;
         this.messageGenerator = messageGenerator;

@@ -2,6 +2,7 @@ package com.gerardnantel.grpc.field.parser;
 
 import com.gerardnantel.grpc.field.setter.IFieldSetter;
 import com.google.protobuf.CodedInputStream;
+
 import java.io.IOException;
 
 /** Parses a field while enforcing protobuf oneof selection semantics. */

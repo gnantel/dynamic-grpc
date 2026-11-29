@@ -1,7 +1,9 @@
 package com.gerardnantel.grpc.perf;
 
 import com.gerardnantel.grpc.test.generated.TestMessage;
+
 import java.util.concurrent.TimeUnit;
+
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.SpringApplication;
@@ -16,7 +18,8 @@ public class GeneratedServiceTestRunner implements ApplicationRunner {
     GeneratedServiceTestRunner(
             ApplicationContext applicationContext,
             GeneratedService generatedService,
-            IMessageGenerator<TestMessage> messageGenerator) {
+            IMessageGenerator<TestMessage> messageGenerator
+    ) {
         this.applicationContext = applicationContext;
         this.generatedService = generatedService;
         this.messageGenerator = messageGenerator;

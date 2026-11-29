@@ -8,4 +8,5 @@ import java.lang.annotation.Target;
 /** Selects protobuf {@code sfixed64} encoding for a long field. */
 @Target({ElementType.FIELD, ElementType.TYPE_USE})
 @Retention(RetentionPolicy.RUNTIME)
-public @interface SFixed64 {}
+public @interface SFixed64 {
+}

@@ -3,6 +3,7 @@ package com.gerardnantel.grpc.field.serializer;
 import com.gerardnantel.grpc.field.writer.IFieldWriter;
 import com.google.protobuf.CodedOutputStream;
 import com.google.protobuf.WireFormat;
+
 import java.io.IOException;
 import java.util.Map;
 
@@ -24,7 +25,8 @@ public class MapFieldSerializer<KeyType, ValueType> implements IFieldSerializer 
             int keyFieldTag,
             int valueFieldTag,
             IFieldWriter<KeyType> keyFieldWriter,
-            IFieldWriter<ValueType> valueFieldWriter) {
+            IFieldWriter<ValueType> valueFieldWriter
+    ) {
         this.fieldReader = fieldReader;
         this.fieldNumber = fieldNumber;
         this.keyFieldTag = keyFieldTag;

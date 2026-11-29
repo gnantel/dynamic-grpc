@@ -1,6 +1,7 @@
 package com.gerardnantel.grpc.utils;
 
 import com.google.common.reflect.TypeToken;
+
 import java.lang.reflect.Type;
 
 /** Provides generic-type operations used while discovering mapped messages. */

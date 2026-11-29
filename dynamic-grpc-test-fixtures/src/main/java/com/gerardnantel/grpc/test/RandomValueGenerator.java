@@ -1,18 +1,21 @@
 package com.gerardnantel.grpc.test;
 
 import com.google.protobuf.ByteString;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+
 import org.apache.commons.lang3.RandomStringUtils;
 
 /** Generates random scalar, collection, and map values for fixtures. */
 public final class RandomValueGenerator {
     private static Random random = new Random();
 
-    private RandomValueGenerator() {}
+    private RandomValueGenerator() {
+    }
 
     public static void setRandom(Random random) {
         RandomValueGenerator.random = random;

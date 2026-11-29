@@ -44,5 +44,6 @@ public class AnyTest {
         return any;
     }
 
-    private static final class TestValue {}
+    private static final class TestValue {
+    }
 }

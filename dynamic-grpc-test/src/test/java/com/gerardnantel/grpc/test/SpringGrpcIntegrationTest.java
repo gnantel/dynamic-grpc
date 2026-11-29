@@ -20,13 +20,13 @@ import org.springframework.test.context.junit4.SpringRunner;
 @RunWith(SpringRunner.class)
 @SpringBootTest(
         classes = {
-            GrpcServerAutoConfiguration.class,
-            GrpcServerFactoryAutoConfiguration.class,
-            ProtoMapperAutoConfiguration.class,
-            ServiceConfiguration.class,
-            MessageConfiguration.class,
-            FieldConfiguration.class,
-            TestConfiguration.class
+                GrpcServerAutoConfiguration.class,
+                GrpcServerFactoryAutoConfiguration.class,
+                ProtoMapperAutoConfiguration.class,
+                ServiceConfiguration.class,
+                MessageConfiguration.class,
+                FieldConfiguration.class,
+                TestConfiguration.class
         },
         webEnvironment = SpringBootTest.WebEnvironment.NONE)
 abstract class SpringGrpcIntegrationTest {
@@ -36,8 +36,8 @@ abstract class SpringGrpcIntegrationTest {
     @Before
     public void runBeforeEachTest() {
         managedChannel = ManagedChannelBuilder.forAddress("localhost", 9090)
-                .usePlaintext()
-                .build();
+                                              .usePlaintext()
+                                              .build();
         client = TestGrpc.newBlockingStub(managedChannel);
     }
 
