@@ -15,11 +15,11 @@ main() {
 }
 
 file_patterns() {
-  local file absolute
+  local file absolute_file_path
   local -a patterns=()
   for file in "$@"; do
-    absolute="$(cd "$(dirname "$file")" && pwd)/$(basename "$file")"
-    patterns+=("\\Q$absolute\\E")
+    absolute_file_path="$(cd "$(dirname "$file")" && pwd)/$(basename "$file")"
+    patterns+=("\\Q$absolute_file_path\\E")
   done
   local IFS=,
   echo "${patterns[*]}"
