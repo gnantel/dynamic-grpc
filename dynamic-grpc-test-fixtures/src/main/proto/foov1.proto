@@ -1,3 +1,4 @@
+// Defines the version-one Foo message fixture.
 syntax = "proto3";
 
 package com.gerardnantel.v1;

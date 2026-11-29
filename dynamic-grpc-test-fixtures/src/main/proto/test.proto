@@ -1,3 +1,4 @@
+// Defines protobuf fixtures for dynamic message mapping and service tests.
 syntax = "proto3";
 
 package com.gerardnantel;
