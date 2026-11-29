@@ -22,7 +22,8 @@ Agents format each edited Java file and run `just lint` before finishing a turn.
 
 - `dynamic-grpc-annotations`: annotations and protobuf scalar wrapper types used by library consumers
 - `dynamic-grpc`: dynamic message mapping, service binding, and optional Spring Boot integration
-- `dynamic-grpc-test`: generated protobuf fixtures and integration tests shared by the reactor
+- `dynamic-grpc-test-fixtures`: annotated Java messages, generated protobuf types, and shared test support
+- `dynamic-grpc-test`: Spring Boot integration tests
 - `dynamic-grpc-perf-test`: generated-versus-dynamic service performance harness
 - `dynamic-grpc-parent`: reactor, dependency management, and shared build configuration
 

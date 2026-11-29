@@ -28,7 +28,7 @@
         </dependency>
         <dependency>
             <groupId>com.gerardnantel</groupId>
-            <artifactId>dynamic-grpc-test</artifactId>
+            <artifactId>dynamic-grpc-test-fixtures</artifactId>
         </dependency>
     </dependencies>
 
