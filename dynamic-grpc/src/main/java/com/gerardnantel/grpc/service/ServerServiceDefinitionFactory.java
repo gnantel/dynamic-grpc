@@ -25,10 +25,9 @@ public class ServerServiceDefinitionFactory {
         return createServerServiceDefinition(service, serviceDescriptor, methodDescriptorsByMetadata);
     }
 
-    private <RequestType, ResponseType>
-            Map<MethodMetadata, MethodDescriptor<RequestType, ResponseType>> createMethodDescriptors(
-                    ServiceMetadata serviceMetadata) {
-        Map<MethodMetadata, MethodDescriptor<RequestType, ResponseType>> methodDescriptorsByMetadata =
+    private <Request, Response> Map<MethodMetadata, MethodDescriptor<Request, Response>> createMethodDescriptors(
+            ServiceMetadata serviceMetadata) {
+        Map<MethodMetadata, MethodDescriptor<Request, Response>> methodDescriptorsByMetadata =
                 new HashMap<>(serviceMetadata.getMethods().size());
         for (MethodMetadata methodMetadata : serviceMetadata.getMethods()) {
             methodDescriptorsByMetadata.put(methodMetadata, createMethodDescriptor(methodMetadata));
@@ -38,9 +37,10 @@ public class ServerServiceDefinitionFactory {
 
     private <RequestType, ResponseType> MethodDescriptor<RequestType, ResponseType> createMethodDescriptor(
             MethodMetadata methodMetadata) {
+        MethodDescriptor.MethodType methodType =
+                MethodDescriptor.MethodType.valueOf(methodMetadata.getCallType().toString());
         return MethodDescriptor.<RequestType, ResponseType>newBuilder()
-                .setType(MethodDescriptor.MethodType.valueOf(
-                        methodMetadata.getCallType().toString()))
+                .setType(methodType)
                 .setFullMethodName(methodMetadata.getName())
                 .setSampledToLocalTracing(true)
                 .setRequestMarshaller(createMarshaller(methodMetadata.getRequestType()))

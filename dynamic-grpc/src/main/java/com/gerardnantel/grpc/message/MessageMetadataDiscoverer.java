@@ -57,9 +57,9 @@ public class MessageMetadataDiscoverer {
     private void discoverMessages(MessageMetadata messageMetadata) {
         registry.register(messageMetadata);
 
-        for (Map.Entry<Field, ProtoField> entry : ReflectionUtils.getDeclaredFieldsWithAnnotation(
-                        messageMetadata.getRawType(), ProtoField.class)
-                .entrySet()) {
+        Map<Field, ProtoField> fieldsByAnnotation =
+                ReflectionUtils.getDeclaredFieldsWithAnnotation(messageMetadata.getRawType(), ProtoField.class);
+        for (Map.Entry<Field, ProtoField> entry : fieldsByAnnotation.entrySet()) {
             FieldMetadata fieldMetadata =
                     fieldMetadataFactory.create(entry.getKey(), entry.getValue(), messageMetadata);
             messageMetadata.addField(fieldMetadata);
