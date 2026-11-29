@@ -14,7 +14,7 @@ import org.junit.Test;
 /** Verifies protobuf default values through the Spring gRPC server. */
 public class DefaultValueIntegrationTest extends SpringGrpcIntegrationTest {
     @Test
-    public void shouldDefaultIntegerFieldsToZero() {
+    public void defaultsIntegerFieldsToZero() {
         TestMessage response = testUnary();
 
         assertEquals(0, response.getInt32Field());
@@ -32,7 +32,7 @@ public class DefaultValueIntegrationTest extends SpringGrpcIntegrationTest {
     }
 
     @Test
-    public void shouldDefaultLongFieldsToZero() {
+    public void defaultsLongFieldsToZero() {
         TestMessage response = testUnary();
 
         assertEquals(0L, response.getInt64Field());
@@ -49,7 +49,7 @@ public class DefaultValueIntegrationTest extends SpringGrpcIntegrationTest {
     }
 
     @Test
-    public void shouldDefaultRealNumberFieldsToZero() {
+    public void defaultsRealNumberFieldsToZero() {
         TestMessage response = testUnary();
         assertEquals(0.0f, response.getFloatField(), 0.0f);
         assertEquals(0.0, response.getDoubleField(), 0.0);
@@ -58,42 +58,42 @@ public class DefaultValueIntegrationTest extends SpringGrpcIntegrationTest {
     }
 
     @Test
-    public void shouldDefaultBooleanFieldsToFalse() {
+    public void defaultsBooleanFieldsToFalse() {
         TestMessage response = testUnary();
         assertFalse(response.getBoolField());
         assertFalse(response.getBoolOneOf());
     }
 
     @Test
-    public void shouldDefaultEnumFieldsToOrdinalZero() {
+    public void defaultsEnumFieldsToFirstValue() {
         TestMessage response = testUnary();
         assertEquals(TestEnum.FIRST_VALUE, response.getEnumField());
         assertEquals(TestEnum.FIRST_VALUE, response.getEnumOneOf());
     }
 
     @Test
-    public void shouldDefaultStringFieldsToEmpty() {
+    public void defaultsStringFieldsToEmpty() {
         TestMessage response = testUnary();
         assertEquals("", response.getStringField());
         assertEquals("", response.getStringOneOf());
     }
 
     @Test
-    public void shouldDefaultByteArrayFieldsToEmpty() {
+    public void defaultsByteArrayFieldsToEmpty() {
         TestMessage response = testUnary();
         assertArrayEquals(new byte[] {}, response.getBytesField().toByteArray());
         assertArrayEquals(new byte[] {}, response.getBytesOneOf().toByteArray());
     }
 
     @Test
-    public void shouldDefaultAnyFieldsToDefaultInstance() {
+    public void defaultsAnyFieldsToDefaultInstance() {
         TestMessage response = testUnary();
         assertSame(Any.getDefaultInstance(), response.getAnyField());
         assertSame(Any.getDefaultInstance(), response.getAnyOneOf());
     }
 
     @Test
-    public void shouldDefaultListFieldsToEmpty() {
+    public void defaultsListFieldsToEmpty() {
         TestMessage response = testUnary();
         assertEquals(Collections.emptyList(), response.getInt32ListList());
         assertEquals(Collections.emptyList(), response.getSignedInt32ListList());
@@ -115,7 +115,7 @@ public class DefaultValueIntegrationTest extends SpringGrpcIntegrationTest {
 
     @Test
     @SuppressWarnings("AssertEqualsBetweenInconvertibleTypes")
-    public void shouldDefaultMapFieldsToNull() {
+    public void defaultsMapFieldsToEmpty() {
         TestMessage response = testUnary();
 
         assertEquals(Collections.emptyMap(), response.getInt32ByInt32Map());
