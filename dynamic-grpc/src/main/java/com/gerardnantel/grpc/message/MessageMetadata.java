@@ -8,8 +8,13 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-/** Describes a mapped Java message type and its protobuf fields. */
-public class MessageMetadata {
+/**
+ * Describes a mapped Java message type and its protobuf fields.
+ *
+ * <p>Instances are equal when they describe the same resolved Java {@link Type}. The protobuf type URL and discovered
+ * fields do not participate in equality.
+ */
+public final class MessageMetadata {
     private final Class<?> rawType;
     private final Type type;
     private final String typeUrl;
@@ -45,7 +50,6 @@ public class MessageMetadata {
     }
 
     @Override
-    @SuppressWarnings("EqualsGetClass")
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
