@@ -30,15 +30,6 @@ public class AnyTest {
         any.getValue(String.class);
     }
 
-    @SuppressWarnings("deprecation")
-    @Test
-    public void returnsValueThroughDeprecatedUntypedAccessor() throws Exception {
-        TestValue value = new TestValue();
-        Any any = createAny(value);
-
-        assertSame(value, any.getValue());
-    }
-
     @SuppressWarnings("unchecked")
     private static Any createAny(Object value) throws Exception {
         MessageParserRegistry parserRegistry = mock(MessageParserRegistry.class);

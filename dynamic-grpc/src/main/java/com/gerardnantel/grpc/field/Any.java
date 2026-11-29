@@ -27,22 +27,6 @@ public class Any {
     }
 
     /**
-     * Returns the parsed value without runtime type validation.
-     *
-     * @deprecated use {@link #getValue(Class)} to validate the expected value type
-     */
-    @Deprecated
-    public Object getValue() throws InvalidProtocolBufferException {
-        return parseValue();
-    }
-
-    private Object parseValue() throws InvalidProtocolBufferException {
-        MessageParser<?> messageParser = messageParserRegistry.getForTypeUrl(typeUrl);
-        ProtoMessageLite<?> messageLite = messageParser.parseFrom(rawBytes);
-        return messageLite.getParsedInstance();
-    }
-
-    /**
      * Returns the parsed value after validating its runtime type.
      *
      * @param valueType expected Java value type
@@ -53,6 +37,12 @@ public class Any {
      */
     public <T> T getValue(Class<T> valueType) throws InvalidProtocolBufferException {
         return valueType.cast(parseValue());
+    }
+
+    private Object parseValue() throws InvalidProtocolBufferException {
+        MessageParser<?> messageParser = messageParserRegistry.getForTypeUrl(typeUrl);
+        ProtoMessageLite<?> messageLite = messageParser.parseFrom(rawBytes);
+        return messageLite.getParsedInstance();
     }
 
     public void setMessageParserRegistry(MessageParserRegistry messageParserRegistry) {
