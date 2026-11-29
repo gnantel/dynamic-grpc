@@ -1,10 +1,8 @@
 package com.gerardnantel.grpc.field.writer;
 
-import java.io.IOException;
-
-import com.google.protobuf.CodedOutputStream;
-
 import com.gerardnantel.grpc.message.MessageWriter;
+import com.google.protobuf.CodedOutputStream;
+import java.io.IOException;
 
 public class MessageFieldWriter<MessageType> implements IFieldWriter<MessageType> {
     private final MessageWriter<MessageType> messageWriter;
@@ -20,7 +18,8 @@ public class MessageFieldWriter<MessageType> implements IFieldWriter<MessageType
 
     @Override
     public void write(MessageType message, CodedOutputStream output) throws IOException {
-        // Here we write the size of the serialized message, without including the size it takes to write the size value itself
+        // Here we write the size of the serialized message, without including the size it takes to write the size value
+        // itself
         output.writeUInt32NoTag(messageWriter.getSerializedSize(message));
         messageWriter.write(message, output);
     }

@@ -1,14 +1,12 @@
 package com.gerardnantel.grpc.field.serializer;
 
+import com.gerardnantel.grpc.field.writer.IFieldWriter;
+import com.gerardnantel.grpc.utils.ReflectionUtils;
+import com.google.protobuf.CodedOutputStream;
+import com.google.protobuf.WireFormat;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.util.Map;
-
-import com.google.protobuf.CodedOutputStream;
-import com.google.protobuf.WireFormat;
-
-import com.gerardnantel.grpc.field.writer.IFieldWriter;
-import com.gerardnantel.grpc.utils.ReflectionUtils;
 
 public class MapFieldSerializer<KeyType, ValueType> implements IFieldSerializer {
     private final Field field;
@@ -21,9 +19,13 @@ public class MapFieldSerializer<KeyType, ValueType> implements IFieldSerializer 
     private final int tagSize;
     private final int baseMapEntrySize;
 
-    MapFieldSerializer(Field field, int fieldNumber, int keyFieldTag, int valueFieldTag,
-                       IFieldWriter<KeyType> keyFieldWriter,
-                       IFieldWriter<ValueType> valueFieldWriter) {
+    MapFieldSerializer(
+            Field field,
+            int fieldNumber,
+            int keyFieldTag,
+            int valueFieldTag,
+            IFieldWriter<KeyType> keyFieldWriter,
+            IFieldWriter<ValueType> valueFieldWriter) {
         this.field = field;
         this.fieldNumber = fieldNumber;
         this.keyFieldTag = keyFieldTag;
@@ -45,7 +47,9 @@ public class MapFieldSerializer<KeyType, ValueType> implements IFieldSerializer 
         for (Map.Entry<KeyType, ValueType> entry : map.entrySet()) {
             output.writeTag(fieldNumber, WireFormat.WIRETYPE_LENGTH_DELIMITED);
 
-            int serializedSize = baseMapEntrySize + keyFieldWriter.getSerializedSize(entry.getKey()) + valueFieldWriter.getSerializedSize(entry.getValue());
+            int serializedSize = baseMapEntrySize
+                    + keyFieldWriter.getSerializedSize(entry.getKey())
+                    + valueFieldWriter.getSerializedSize(entry.getValue());
             output.writeUInt32NoTag(serializedSize);
 
             output.writeUInt32NoTag(keyFieldTag);

@@ -1,8 +1,7 @@
 package com.gerardnantel.grpc.field.writer;
 
-import java.io.IOException;
-
 import com.google.protobuf.CodedOutputStream;
+import java.io.IOException;
 
 public class Fixed64FieldWriter implements IFieldWriter<Long> {
     @Override

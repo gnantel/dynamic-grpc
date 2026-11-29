@@ -1,10 +1,9 @@
 package com.gerardnantel.grpc.message;
 
-import java.lang.reflect.Type;
-
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.field.parser.FieldParserFactory;
 import com.gerardnantel.grpc.field.parser.IFieldParser;
+import java.lang.reflect.Type;
 
 public class MessageParserRegistryPopulator {
     private final MessageMetadataRegistry messageMetadataRegistry;
@@ -12,10 +11,11 @@ public class MessageParserRegistryPopulator {
     private final MessageParserRegistry messageParserRegistry;
     private final FieldParserFactory fieldParserFactory;
 
-    MessageParserRegistryPopulator(MessageMetadataRegistry messageMetadataRegistry,
-                                   MessageParserFactory messageParserFactory,
-                                   MessageParserRegistry messageParserRegistry,
-                                   FieldParserFactory fieldParserFactory) {
+    MessageParserRegistryPopulator(
+            MessageMetadataRegistry messageMetadataRegistry,
+            MessageParserFactory messageParserFactory,
+            MessageParserRegistry messageParserRegistry,
+            FieldParserFactory fieldParserFactory) {
         this.messageMetadataRegistry = messageMetadataRegistry;
         this.messageParserFactory = messageParserFactory;
         this.messageParserRegistry = messageParserRegistry;

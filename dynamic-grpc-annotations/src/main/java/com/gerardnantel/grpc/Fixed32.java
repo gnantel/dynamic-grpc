@@ -7,5 +7,4 @@ import java.lang.annotation.Target;
 
 @Target({ElementType.FIELD, ElementType.TYPE_USE})
 @Retention(RetentionPolicy.RUNTIME)
-public @interface Fixed32 {
-}
+public @interface Fixed32 {}

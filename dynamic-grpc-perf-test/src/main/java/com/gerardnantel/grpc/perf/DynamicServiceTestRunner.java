@@ -1,22 +1,22 @@
 package com.gerardnantel.grpc.perf;
 
+import com.gerardnantel.grpc.test.TestMessage;
+import com.gerardnantel.grpc.test.TestService;
 import java.util.concurrent.TimeUnit;
-
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ApplicationContext;
-
-import com.gerardnantel.grpc.test.TestMessage;
-import com.gerardnantel.grpc.test.TestService;
 
 public class DynamicServiceTestRunner implements ApplicationRunner {
     private final ApplicationContext applicationContext;
     private final TestService testService;
     private final IMessageGenerator<TestMessage> messageGenerator;
 
-    DynamicServiceTestRunner(ApplicationContext applicationContext, TestService testService,
-                             IMessageGenerator<TestMessage> messageGenerator) {
+    DynamicServiceTestRunner(
+            ApplicationContext applicationContext,
+            TestService testService,
+            IMessageGenerator<TestMessage> messageGenerator) {
         this.applicationContext = applicationContext;
         this.testService = testService;
         this.messageGenerator = messageGenerator;
@@ -44,7 +44,8 @@ public class DynamicServiceTestRunner implements ApplicationRunner {
         System.out.println("Test complete");
         System.out.println();
         System.out.println("***************************************************");
-        System.out.println("Duration: " + TimeUnit.MICROSECONDS.convert(duration, TimeUnit.NANOSECONDS) + " microseconds");
+        System.out.println(
+                "Duration: " + TimeUnit.MICROSECONDS.convert(duration, TimeUnit.NANOSECONDS) + " microseconds");
         System.out.println("***************************************************");
         System.out.println();
 

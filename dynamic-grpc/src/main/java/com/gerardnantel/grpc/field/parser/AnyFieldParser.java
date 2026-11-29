@@ -1,11 +1,10 @@
 package com.gerardnantel.grpc.field.parser;
 
+import com.google.protobuf.ByteString;
+import com.google.protobuf.CodedInputStream;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
-
-import com.google.protobuf.ByteString;
-import com.google.protobuf.CodedInputStream;
 
 public class AnyFieldParser implements IFieldParser {
     private final Map<String, IFieldParser> parsersByTypeUrl = new HashMap<>();
@@ -42,7 +41,7 @@ public class AnyFieldParser implements IFieldParser {
 
     public void addFieldParser(String typeUrl, IFieldParser parser) {
         if (parser instanceof OneOfFieldParser) {
-            parser = ((OneOfFieldParser)parser).getDelegateParser();
+            parser = ((OneOfFieldParser) parser).getDelegateParser();
         }
         if (parser instanceof AnyFieldParser) {
             parsersByTypeUrl.putAll(((AnyFieldParser) parser).parsersByTypeUrl);

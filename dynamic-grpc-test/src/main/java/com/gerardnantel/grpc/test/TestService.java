@@ -1,9 +1,8 @@
 package com.gerardnantel.grpc.test;
 
-import io.grpc.stub.StreamObserver;
-
 import com.gerardnantel.grpc.GrpcMethod;
 import com.gerardnantel.grpc.GrpcService;
+import io.grpc.stub.StreamObserver;
 
 @GrpcService(name = "com.gerardnantel.Test")
 public class TestService {

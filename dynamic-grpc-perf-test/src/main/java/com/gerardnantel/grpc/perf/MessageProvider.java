@@ -1,11 +1,11 @@
 package com.gerardnantel.grpc.perf;
 
+import com.google.common.io.ByteStreams;
 import java.io.InputStream;
 
-import com.google.common.io.ByteStreams;
-
 class MessageProvider {
-    private static final String packageResourcePath = MessageProvider.class.getPackage().getName().replace(".", "/");
+    private static final String packageResourcePath =
+            MessageProvider.class.getPackage().getName().replace(".", "/");
     private static final byte[] messageBytes = getMessageBytes(packageResourcePath + "/message1.proto");
 
     static byte[] getMessageBytes() {
@@ -24,5 +24,4 @@ class MessageProvider {
         }
         return null;
     }
-
 }

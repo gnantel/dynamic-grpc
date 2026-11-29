@@ -1,7 +1,6 @@
 package com.gerardnantel.grpc.utils;
 
 import java.util.Iterator;
-
 import org.springframework.lang.NonNull;
 
 public class ArrayBackedIntegerKeyedCollection<T> implements IIntegerKeyedCollection<T> {

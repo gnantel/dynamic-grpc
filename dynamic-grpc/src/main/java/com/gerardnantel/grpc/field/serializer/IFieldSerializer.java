@@ -1,8 +1,7 @@
 package com.gerardnantel.grpc.field.serializer;
 
-import java.io.IOException;
-
 import com.google.protobuf.CodedOutputStream;
+import java.io.IOException;
 
 public interface IFieldSerializer {
     <MessageType> void serialize(MessageType message, CodedOutputStream output) throws IOException;

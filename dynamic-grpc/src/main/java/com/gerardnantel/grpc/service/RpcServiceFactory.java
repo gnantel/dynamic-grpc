@@ -1,16 +1,15 @@
 package com.gerardnantel.grpc.service;
 
-import java.lang.reflect.Method;
-import java.lang.reflect.Type;
-import java.util.Map;
-
 import com.gerardnantel.grpc.GrpcMethod;
 import com.gerardnantel.grpc.field.FieldMetadataFactory;
+import com.gerardnantel.grpc.message.MessageMetadataDiscoverer;
 import com.gerardnantel.grpc.message.MessageMetadataRegistry;
 import com.gerardnantel.grpc.message.MessageParserRegistryPopulator;
 import com.gerardnantel.grpc.message.MessageWriterRegistryPopulator;
 import com.gerardnantel.grpc.utils.ReflectionUtils;
-import com.gerardnantel.grpc.message.MessageMetadataDiscoverer;
+import java.lang.reflect.Method;
+import java.lang.reflect.Type;
+import java.util.Map;
 
 public class RpcServiceFactory {
     private final MessageMetadataRegistry messageMetadataRegistry;
@@ -19,11 +18,12 @@ public class RpcServiceFactory {
     private final MessageWriterRegistryPopulator messageWriterRegistryPopulator;
     private final ServerServiceDefinitionFactory serverServiceDefinitionFactory;
 
-    RpcServiceFactory(MessageMetadataRegistry messageMetadataRegistry,
-                      FieldMetadataFactory fieldMetadataFactory,
-                      MessageParserRegistryPopulator messageParserRegistryPopulator,
-                      MessageWriterRegistryPopulator messageWriterRegistryPopulator,
-                      ServerServiceDefinitionFactory serverServiceDefinitionFactory) {
+    RpcServiceFactory(
+            MessageMetadataRegistry messageMetadataRegistry,
+            FieldMetadataFactory fieldMetadataFactory,
+            MessageParserRegistryPopulator messageParserRegistryPopulator,
+            MessageWriterRegistryPopulator messageWriterRegistryPopulator,
+            ServerServiceDefinitionFactory serverServiceDefinitionFactory) {
         this.messageMetadataRegistry = messageMetadataRegistry;
         this.fieldMetadataFactory = fieldMetadataFactory;
         this.messageParserRegistryPopulator = messageParserRegistryPopulator;
@@ -50,8 +50,8 @@ public class RpcServiceFactory {
     }
 
     private Iterable<Type> discoverNewMessages(ServiceMetadata serviceMetadata) {
-        MessageMetadataDiscoverer messageMetadataDiscoverer = new MessageMetadataDiscoverer(messageMetadataRegistry, fieldMetadataFactory, serviceMetadata);
+        MessageMetadataDiscoverer messageMetadataDiscoverer =
+                new MessageMetadataDiscoverer(messageMetadataRegistry, fieldMetadataFactory, serviceMetadata);
         return messageMetadataDiscoverer.discoverMessages();
     }
-
 }

@@ -1,9 +1,8 @@
 package com.gerardnantel.grpc.field.reader;
 
+import com.google.protobuf.CodedInputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
-
-import com.google.protobuf.CodedInputStream;
 
 class ByteBufferFieldReader implements IFieldReader<ByteBuffer> {
     @Override

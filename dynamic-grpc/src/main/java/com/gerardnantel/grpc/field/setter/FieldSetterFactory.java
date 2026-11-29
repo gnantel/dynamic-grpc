@@ -1,10 +1,9 @@
 package com.gerardnantel.grpc.field.setter;
 
+import com.gerardnantel.grpc.field.FieldMetadata;
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
-
-import com.gerardnantel.grpc.field.FieldMetadata;
 
 public class FieldSetterFactory {
     @SuppressWarnings("unchecked")

@@ -1,10 +1,9 @@
 package com.gerardnantel.grpc.field.serializer;
 
+import com.google.protobuf.CodedOutputStream;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
-
-import com.google.protobuf.CodedOutputStream;
 
 public class AnyFieldSerializer implements IFieldSerializer {
     private static final int anyTagsSize = CodedOutputStream.computeTagSize(1) + CodedOutputStream.computeTagSize(2);
@@ -24,7 +23,8 @@ public class AnyFieldSerializer implements IFieldSerializer {
     }
 
     @Override
-    // Byte layout: <field-tag> <any-message-size> <type-url-tag> <type-url-size> <type-url> <value-tag> <value-size> <value>
+    // Byte layout: <field-tag> <any-message-size> <type-url-tag> <type-url-size> <type-url> <value-tag> <value-size>
+    // <value>
     public <MessageType> void serialize(MessageType message, CodedOutputStream output) throws IOException {
         for (Map.Entry<String, IFieldSerializer> entry : serializersByTypeUrl.entrySet()) {
             IFieldSerializer serializer = entry.getValue();
@@ -61,7 +61,10 @@ public class AnyFieldSerializer implements IFieldSerializer {
     private int getAnyMessageSerializedSize(String typeUrl, int valueSizeWithLengthHeader) {
         int typeUrlSize = typeUrl.length();
         // NOTE: value size includes the tag size
-        return anyTagsSize + CodedOutputStream.computeUInt32SizeNoTag(typeUrlSize) + typeUrlSize + valueSizeWithLengthHeader;
+        return anyTagsSize
+                + CodedOutputStream.computeUInt32SizeNoTag(typeUrlSize)
+                + typeUrlSize
+                + valueSizeWithLengthHeader;
     }
 
     public void addFieldSerializer(String typeUrl, IFieldSerializer serializer) {

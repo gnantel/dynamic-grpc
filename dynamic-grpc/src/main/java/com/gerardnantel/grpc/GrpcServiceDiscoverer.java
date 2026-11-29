@@ -1,13 +1,12 @@
 package com.gerardnantel.grpc;
 
+import com.gerardnantel.grpc.service.RpcService;
+import com.gerardnantel.grpc.service.RpcServiceFactory;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.FactoryBean;
 import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.lang.NonNull;
-
-import com.gerardnantel.grpc.service.RpcService;
-import com.gerardnantel.grpc.service.RpcServiceFactory;
 
 /**
  * Discovers beans annotated with {@link GrpcService} and creates corresponding {@link RpcService} implementations
@@ -35,20 +34,21 @@ class GrpcServiceDiscoverer implements BeanFactoryPostProcessor {
     }
 
     @Override
-    public void postProcessBeanFactory(
-            @NonNull ConfigurableListableBeanFactory configurableListableBeanFactory) throws BeansException {
+    public void postProcessBeanFactory(@NonNull ConfigurableListableBeanFactory configurableListableBeanFactory)
+            throws BeansException {
         for (String beanName : configurableListableBeanFactory.getBeanNamesForAnnotation(GrpcService.class)) {
-            configurableListableBeanFactory.registerSingleton(beanName + "BindableService", new FactoryBean<RpcService>() {
-                @Override
-                public RpcService getObject() {
-                    return serviceFactory.create(configurableListableBeanFactory.getBean(beanName));
-                }
+            configurableListableBeanFactory.registerSingleton(
+                    beanName + "BindableService", new FactoryBean<RpcService>() {
+                        @Override
+                        public RpcService getObject() {
+                            return serviceFactory.create(configurableListableBeanFactory.getBean(beanName));
+                        }
 
-                @Override
-                public Class<?> getObjectType() {
-                    return RpcService.class;
-                }
-            });
+                        @Override
+                        public Class<?> getObjectType() {
+                            return RpcService.class;
+                        }
+                    });
         }
     }
 }

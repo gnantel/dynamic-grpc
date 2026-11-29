@@ -5,8 +5,7 @@ import java.util.function.Function;
 
 public class IntegerKeyedCollectionFactory {
     public static <ElementType, KeyContainerType> IIntegerKeyedCollection<ElementType> create(
-            Collection<KeyContainerType> keyContainers,
-            Function<KeyContainerType, Integer> keyExtractor) {
+            Collection<KeyContainerType> keyContainers, Function<KeyContainerType, Integer> keyExtractor) {
         int maxKey = 0;
         int numElements = 0;
         for (KeyContainerType keyContainer : keyContainers) {

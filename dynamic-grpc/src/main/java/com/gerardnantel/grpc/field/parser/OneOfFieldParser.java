@@ -1,10 +1,8 @@
 package com.gerardnantel.grpc.field.parser;
 
-import java.io.IOException;
-
-import com.google.protobuf.CodedInputStream;
-
 import com.gerardnantel.grpc.field.setter.IFieldSetter;
+import com.google.protobuf.CodedInputStream;
+import java.io.IOException;
 
 public class OneOfFieldParser<FieldType> implements IFieldParser {
     private final String oneOfName;

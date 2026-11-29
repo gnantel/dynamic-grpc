@@ -1,11 +1,9 @@
 package com.gerardnantel.grpc.service;
 
+import com.gerardnantel.grpc.GrpcService;
 import java.util.ArrayList;
 import java.util.List;
-
 import org.apache.commons.lang3.StringUtils;
-
-import com.gerardnantel.grpc.GrpcService;
 
 public class ServiceMetadata {
     private final Class<?> type;

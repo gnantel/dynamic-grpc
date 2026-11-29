@@ -5,6 +5,7 @@ import com.gerardnantel.grpc.ProtoField;
 public class MapEntry<KeyType, ValueType> {
     @ProtoField(1)
     private final KeyType key;
+
     @ProtoField(2)
     private final ValueType value;
 
