@@ -1,27 +1,264 @@
 # dynamic-grpc
 
-Library for dynamically mapping Java classes to gRPC services and messages.
+`dynamic-grpc` maps annotated Java classes directly to protobuf messages and
+server-side gRPC services at runtime. It is an experimental proof of concept
+being modernized into a maintained library; it is not yet published as a
+release artifact.
 
-# Usage
+The implementation uses reflection instead of generated Java message and
+service classes. Applications still need a protobuf-compatible client to call
+the resulting service.
 
-TODO: details coming soon. Trying to get an initial version ready first.
+## Requirements
 
-# Missing Features
+- JDK 21 to build the repository
+- Java 8 source and bytecode compatibility for the current library
+- Maven 3.9
 
-To be done imminently:
-* Mapping repeated fields to arrays or any collection in general, but not just Java Lists
-* Extensions and the extension registry
-* Any
-* one-of
-* unknown fields
+Install the pinned development tools with [mise](https://mise.jdx.dev/), then
+run the standard checks:
 
-To be done later:
-* Extensions and the extension registry
-* Validation from proto schema
-* Validation for incompatible field member types such as nested collections that are not supported by protobufs
-* Inference from proto schema using field and message names and packages. There would be no need for annotations
-  unless names do not match.
-* Performance improvements. Initial testing shows that we can make small improvements.  Currently the library is 5 nanoseconds slower than generated code, per request, on a fast machine.  No significant effort was made so far to profile or optimize the code.
-* Augment integration tests to include streaming methods
-* Support creating clients (not only services)
-* Specific unit tests for all classes (not just relying on integration tests since the specific unit tests can catch corner cases and make it easier to understand what went wrong in the integration test).
+```shell
+mise trust
+mise install
+just check
+```
+
+The Maven reactor is rooted at `dynamic-grpc-parent/pom.xml`. Until artifacts
+are published, install the current snapshot locally with:
+
+```shell
+mvn -f dynamic-grpc-parent/pom.xml install
+```
+
+## Modules
+
+| Module | Purpose |
+| --- | --- |
+| `dynamic-grpc-annotations` | Message, field, service, RPC, and protobuf scalar annotations |
+| `dynamic-grpc` | Runtime message mapping, service binding, and Spring Boot auto-configuration |
+| `dynamic-grpc-test-fixtures` | Shared annotated messages, services, and generated protobuf fixtures |
+| `dynamic-grpc-test` | Spring Boot end-to-end mapping tests |
+| `dynamic-grpc-perf-test` | Generated-versus-dynamic service performance harness |
+| `dynamic-grpc-parent` | Reactor and shared build configuration |
+
+Applications consume `dynamic-grpc`; it already depends on
+`dynamic-grpc-annotations`.
+
+## Annotated messages
+
+A mapped message is a public class with an accessible no-argument constructor.
+Annotate the class with `@ProtoMessage` and each mapped field with its protobuf
+field number:
+
+```java
+import com.gerardnantel.grpc.ProtoField;
+import com.gerardnantel.grpc.ProtoMessage;
+
+@ProtoMessage
+public class Greeting {
+    @ProtoField(1)
+    private String text;
+
+    public Greeting() {
+    }
+}
+```
+
+The mapper reads and writes fields reflectively, including private fields.
+`@ProtoMessage(url = "...")` can provide the type name used after the standard
+`type.googleapis.com/` prefix. A value already beginning with that exact
+prefix is retained; every other value receives the prefix. When `url` is
+empty, the mapper uses the fully qualified Java class name after the prefix.
+
+### Field mappings
+
+The current implementation supports:
+
+- `int`/`Integer`, `long`/`Long`, `boolean`/`Boolean`, `float`/`Float`,
+  `double`/`Double`, and `String`
+- `byte[]` for protobuf `bytes`
+- Java enums
+- nested `@ProtoMessage` classes
+- repeated fields mapped to `List<T>`
+- protobuf maps mapped to `Map<K, V>`
+- packed repeated scalar fields
+- protobuf `oneof` groups
+- protobuf `Any` values
+
+Java numeric types default to the standard protobuf encodings. Apply these
+annotations when a different wire encoding is required:
+
+| Java type | Annotations |
+| --- | --- |
+| `int` / `Integer` | `@UInt32`, `@SInt32`, `@Fixed32`, `@SFixed32` |
+| `long` / `Long` | `@UInt64`, `@SInt64`, `@Fixed64`, `@SFixed64` |
+
+The scalar annotations can also be applied to `List` element types and map key
+or value types:
+
+```java
+@ProtoField(2)
+private List<@UInt32 Integer> identifiers;
+
+@ProtoField(3)
+private Map<String, @SInt64 Long> counters;
+```
+
+### `oneof`
+
+Use the same non-blank `@OneOf` name on every member of a protobuf `oneof`.
+Members must use nullable Java types so an unset member can be distinguished
+from its protobuf default:
+
+```java
+@ProtoField(4)
+@OneOf(name = "payload")
+private String text;
+
+@ProtoField(5)
+@OneOf(name = "payload")
+private Greeting greeting;
+```
+
+### `Any`
+
+Annotate concrete mapped message fields with `@Any`. Several Java fields may
+share the same protobuf field number when their mapped type URLs identify the
+possible `Any` payloads:
+
+```java
+@ProtoField(6)
+@Any
+private FirstPayload firstPayload;
+
+@ProtoField(6)
+@Any
+private SecondPayload secondPayload;
+```
+
+## Annotated services
+
+Annotate a service class and its RPC methods:
+
+```java
+import com.gerardnantel.grpc.GrpcMethod;
+import com.gerardnantel.grpc.GrpcService;
+import io.grpc.stub.StreamObserver;
+
+@GrpcService(name = "example.GreetingService")
+public class GreetingService {
+    @GrpcMethod(name = "Greet")
+    public void greet(Greeting request, StreamObserver<Greeting> responses) {
+        responses.onNext(request);
+        responses.onCompleted();
+    }
+}
+```
+
+`@GrpcMethod` defaults to `MethodType.UNARY`. The binding implementation
+supports all four gRPC method types with these Java signatures:
+
+| Method type | Java signature |
+| --- | --- |
+| `UNARY` | `void method(Request, StreamObserver<Response>)` |
+| `SERVER_STREAMING` | `void method(Request, StreamObserver<Response>)` |
+| `CLIENT_STREAMING` | `StreamObserver<Request> method(StreamObserver<Response>)` |
+| `BIDI_STREAMING` | `StreamObserver<Request> method(StreamObserver<Response>)` |
+
+Unary behavior is covered end to end. Streaming binding exists in the runtime,
+but full streaming integration coverage is tracked by
+[#58](https://github.com/gnantel/dynamic-grpc/issues/58).
+
+## Plain Java usage
+
+`ProtoMapper` creates an `io.grpc.BindableService` from an annotated service
+instance. A server transport must also be present; the current gRPC baseline
+can use Netty:
+
+```xml
+<dependency>
+    <groupId>com.gerardnantel</groupId>
+    <artifactId>dynamic-grpc</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+</dependency>
+<dependency>
+    <groupId>io.grpc</groupId>
+    <artifactId>grpc-netty</artifactId>
+    <version>1.20.0</version>
+</dependency>
+```
+
+Create and register the service:
+
+```java
+GreetingService greetingService = new GreetingService();
+ProtoMapper mapper = new ProtoMapper();
+BindableService bindableService = mapper.createBindableService(greetingService);
+
+Server server = ServerBuilder.forPort(9090)
+        .addService(bindableService)
+        .build()
+        .start();
+```
+
+The application owns the gRPC server lifecycle. This call path uses the
+configuration classes as ordinary Java factories and does not require a Spring
+application context. Spring integration is still packaged in the same artifact;
+separating and explicitly testing the plain-Java surface is tracked by
+[#61](https://github.com/gnantel/dynamic-grpc/issues/61).
+
+## Spring Boot usage
+
+The current integration targets Spring Boot 2.1 and the
+`net.devh` gRPC Spring Boot starter. Because the starter dependency is optional,
+Spring applications must include both it and `dynamic-grpc`.
+
+`dynamic-grpc` registers `ProtoMapperAutoConfiguration` through
+`META-INF/spring.factories`. Any Spring bean annotated with `@GrpcService` is
+discovered and exposed to the starter as a bindable gRPC service:
+
+```java
+@Configuration
+class GreetingConfiguration {
+    @Bean
+    GreetingService greetingService() {
+        return new GreetingService();
+    }
+}
+```
+
+No separate mapper bean or manual `BindableService` registration is required.
+
+## Current limitations
+
+The current code and executable tests establish these limitations:
+
+- Only `List` is supported for repeated Java fields. Additional collection
+  shapes are tracked by [#55](https://github.com/gnantel/dynamic-grpc/issues/55).
+- Extension parsing always uses an empty extension registry. Configuration is
+  tracked by [#56](https://github.com/gnantel/dynamic-grpc/issues/56).
+- Unknown fields are not skipped safely. An unmapped message field can fail
+  parsing, and an unknown field in an `Any` envelope throws an exception. See
+  [#57](https://github.com/gnantel/dynamic-grpc/issues/57).
+- Enum wire numbers currently follow Java enum ordinals rather than protobuf
+  descriptors. Descriptor-driven mapping is tracked by
+  [#16](https://github.com/gnantel/dynamic-grpc/issues/16).
+- Java mappings are not yet validated against protobuf schemas. See
+  [#20](https://github.com/gnantel/dynamic-grpc/issues/20).
+- Dynamic client creation is not implemented. See
+  [#59](https://github.com/gnantel/dynamic-grpc/issues/59).
+- The plain-Java API and Spring integration share one artifact and lack an
+  independent non-Spring executable test. See
+  [#61](https://github.com/gnantel/dynamic-grpc/issues/61).
+- Protobuf `bytes` fields currently map to `byte[]`, not `ByteString` or
+  `ByteBuffer`. See [#60](https://github.com/gnantel/dynamic-grpc/issues/60).
+- The current Spring, gRPC, and Java compatibility baselines are legacy and
+  under active review in [#8](https://github.com/gnantel/dynamic-grpc/issues/8)
+  and [#52](https://github.com/gnantel/dynamic-grpc/issues/52).
+
+## Roadmap
+
+Modernization and feature work are tracked in
+[#6: Modernize dynamic-grpc and complete its supported gRPC surface](https://github.com/gnantel/dynamic-grpc/issues/6).
+The README documents only behavior that exists in the current code.
