@@ -16,7 +16,9 @@ import java.util.List;
 import java.util.Set;
 import org.junit.Test;
 
-/** Verifies parser selection for packed and unpacked Java field shapes. */
+/**
+ * Verifies parser selection for packed and unpacked Java field shapes.
+ */
 public class FieldParserFactoryTest {
     private final FieldReaderFactory fieldReaderFactory = mock(FieldReaderFactory.class);
     private final FieldSetterFactory fieldSetterFactory = mock(FieldSetterFactory.class);

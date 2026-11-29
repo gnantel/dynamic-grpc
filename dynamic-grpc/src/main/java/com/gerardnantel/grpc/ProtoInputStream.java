@@ -11,10 +11,11 @@ import java.io.OutputStream;
 import javax.annotation.Nonnull;
 
 /**
- * Variation on the protobuf-lite ProtoInputStream implementation.  An input stream that supports
- * reading protobufs and draining protobufs to another OutputStream.
+ * Variation on the protobuf-lite ProtoInputStream implementation. An input stream that supports reading protobufs and draining protobufs to
+ * another OutputStream.
  *
- * @param <MessageType> the type of message the protobufs represent
+ * @param <MessageType>
+ *            the type of message the protobufs represent
  */
 public class ProtoInputStream<MessageType> extends InputStream implements Drainable /*, KnownLength*/ {
     // ProtoInputStream is first initialized with a *message*. *partial* is initially null.
@@ -94,9 +95,7 @@ public class ProtoInputStream<MessageType> extends InputStream implements Draina
             return (int) ByteStreams.copy(partial, target);
         }
 
-        int bufferSize = serializedSize > CodedOutputStream.DEFAULT_BUFFER_SIZE
-                ? CodedOutputStream.DEFAULT_BUFFER_SIZE
-                : serializedSize;
+        int bufferSize = serializedSize > CodedOutputStream.DEFAULT_BUFFER_SIZE ? CodedOutputStream.DEFAULT_BUFFER_SIZE : serializedSize;
         final CodedOutputStream codedOutput = CodedOutputStream.newInstance(target, bufferSize);
         writer.write(message, codedOutput);
         codedOutput.flush();

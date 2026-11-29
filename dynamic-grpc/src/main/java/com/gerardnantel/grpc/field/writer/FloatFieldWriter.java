@@ -3,7 +3,9 @@ package com.gerardnantel.grpc.field.writer;
 import com.google.protobuf.CodedOutputStream;
 import java.io.IOException;
 
-/** Writes Java values using protobuf float encoding. */
+/**
+ * Writes Java values using protobuf float encoding.
+ */
 public class FloatFieldWriter implements IFieldWriter<Float> {
     @Override
     public Float getDefaultValue() {

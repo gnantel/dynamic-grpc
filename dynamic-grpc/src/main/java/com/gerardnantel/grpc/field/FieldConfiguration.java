@@ -12,12 +12,13 @@ import com.google.protobuf.ExtensionRegistryLite;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Provides Spring beans for protobuf field parsing and serialization. */
+/**
+ * Provides Spring beans for protobuf field parsing and serialization.
+ */
 @Configuration
 public class FieldConfiguration {
     @Bean
-    public FieldParserFactory fieldParserFactory(
-            FieldReaderFactory fieldReaderFactory, FieldSetterFactory fieldSetterFactory) {
+    public FieldParserFactory fieldParserFactory(FieldReaderFactory fieldReaderFactory, FieldSetterFactory fieldSetterFactory) {
         return new FieldParserFactory(fieldReaderFactory, fieldSetterFactory);
     }
 
@@ -34,7 +35,9 @@ public class FieldConfiguration {
 
     @Bean
     public FieldSerializerFactory fieldSerializerFactory(
-            MessageMetadataRegistry messageMetadataRegistry, FieldWriterFactory fieldWriterFactory) {
+            MessageMetadataRegistry messageMetadataRegistry,
+            FieldWriterFactory fieldWriterFactory
+    ) {
         return new FieldSerializerFactory(messageMetadataRegistry, fieldWriterFactory);
     }
 

@@ -3,7 +3,9 @@ package com.gerardnantel.grpc.field.writer;
 import com.google.protobuf.CodedOutputStream;
 import java.io.IOException;
 
-/** Writes Java byte arrays using protobuf bytes encoding. */
+/**
+ * Writes Java byte arrays using protobuf bytes encoding.
+ */
 public class BytesFieldWriter implements IFieldWriter<byte[]> {
     private static final byte[] DEFAULT_VALUE = new byte[] {};
 

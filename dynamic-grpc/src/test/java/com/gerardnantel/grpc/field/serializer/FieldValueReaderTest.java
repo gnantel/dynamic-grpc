@@ -5,7 +5,9 @@ import static org.junit.Assert.assertEquals;
 import java.lang.reflect.Field;
 import org.junit.Test;
 
-/** Verifies raw-type validation for reflected field values. */
+/**
+ * Verifies raw-type validation for reflected field values.
+ */
 public class FieldValueReaderTest {
     @Test
     public void readsValueWhenExpectedTypeMatches() throws Exception {

@@ -10,7 +10,9 @@ import com.google.protobuf.Any;
 import com.google.protobuf.ByteString;
 import org.junit.Test;
 
-/** Verifies scalar field mapping through the Spring gRPC server. */
+/**
+ * Verifies scalar field mapping through the Spring gRPC server.
+ */
 public class ScalarFieldIntegrationTest extends SpringGrpcIntegrationTest {
     @Test
     public void parsesAndSerializesInt32Field() {

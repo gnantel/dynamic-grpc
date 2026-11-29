@@ -10,7 +10,9 @@ import java.util.HashMap;
 import java.util.Map;
 import org.junit.Test;
 
-/** Verifies map field mapping through the Spring gRPC server. */
+/**
+ * Verifies map field mapping through the Spring gRPC server.
+ */
 public class MapFieldIntegrationTest extends SpringGrpcIntegrationTest {
     @Test
     public void parsesAndSerializesInt32KeyedMap() {

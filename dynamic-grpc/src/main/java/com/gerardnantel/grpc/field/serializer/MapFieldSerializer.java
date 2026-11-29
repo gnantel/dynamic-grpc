@@ -6,7 +6,9 @@ import com.google.protobuf.WireFormat;
 import java.io.IOException;
 import java.util.Map;
 
-/** Serializes Java maps as repeated protobuf map entries. */
+/**
+ * Serializes Java maps as repeated protobuf map entries.
+ */
 public class MapFieldSerializer<KeyType, ValueType> implements IFieldSerializer {
     private final FieldValueReader<Map<KeyType, ValueType>> fieldReader;
     private final int fieldNumber;
@@ -24,7 +26,8 @@ public class MapFieldSerializer<KeyType, ValueType> implements IFieldSerializer 
             int keyFieldTag,
             int valueFieldTag,
             IFieldWriter<KeyType> keyFieldWriter,
-            IFieldWriter<ValueType> valueFieldWriter) {
+            IFieldWriter<ValueType> valueFieldWriter
+    ) {
         this.fieldReader = fieldReader;
         this.fieldNumber = fieldNumber;
         this.keyFieldTag = keyFieldTag;
@@ -46,9 +49,9 @@ public class MapFieldSerializer<KeyType, ValueType> implements IFieldSerializer 
         for (Map.Entry<KeyType, ValueType> entry : map.entrySet()) {
             output.writeTag(fieldNumber, WireFormat.WIRETYPE_LENGTH_DELIMITED);
 
-            int serializedSize = baseMapEntrySize
-                    + keyFieldWriter.getSerializedSize(entry.getKey())
-                    + valueFieldWriter.getSerializedSize(entry.getValue());
+            int keySize = keyFieldWriter.getSerializedSize(entry.getKey());
+            int valueSize = valueFieldWriter.getSerializedSize(entry.getValue());
+            int serializedSize = baseMapEntrySize + keySize + valueSize;
             output.writeUInt32NoTag(serializedSize);
 
             output.writeUInt32NoTag(keyFieldTag);

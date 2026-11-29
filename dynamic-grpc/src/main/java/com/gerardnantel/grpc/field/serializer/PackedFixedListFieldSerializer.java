@@ -6,7 +6,9 @@ import com.google.protobuf.WireFormat;
 import java.io.IOException;
 import java.util.List;
 
-/** Serializes fixed-width repeated values using packed protobuf encoding. */
+/**
+ * Serializes fixed-width repeated values using packed protobuf encoding.
+ */
 public class PackedFixedListFieldSerializer<ElementType> implements IFieldSerializer {
     private final FieldValueReader<List<ElementType>> fieldReader;
     private final int fieldNumber;
@@ -16,7 +18,10 @@ public class PackedFixedListFieldSerializer<ElementType> implements IFieldSerial
     private final int elementSize;
 
     PackedFixedListFieldSerializer(
-            FieldValueReader<List<ElementType>> fieldReader, int fieldNumber, IFieldWriter<ElementType> elementWriter) {
+            FieldValueReader<List<ElementType>> fieldReader,
+            int fieldNumber,
+            IFieldWriter<ElementType> elementWriter
+    ) {
         this.fieldReader = fieldReader;
         this.fieldNumber = fieldNumber;
         this.elementWriter = elementWriter;

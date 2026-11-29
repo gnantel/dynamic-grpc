@@ -6,7 +6,9 @@ import com.google.protobuf.WireFormat;
 import java.io.IOException;
 import java.util.List;
 
-/** Serializes variable-width repeated values using packed protobuf encoding. */
+/**
+ * Serializes variable-width repeated values using packed protobuf encoding.
+ */
 public class PackedVariableListFieldSerializer<ElementType> implements IFieldSerializer {
     private final FieldValueReader<List<ElementType>> fieldReader;
     private final int fieldNumber;
@@ -15,7 +17,10 @@ public class PackedVariableListFieldSerializer<ElementType> implements IFieldSer
     private final int tagSize;
 
     PackedVariableListFieldSerializer(
-            FieldValueReader<List<ElementType>> fieldReader, int fieldNumber, IFieldWriter<ElementType> elementWriter) {
+            FieldValueReader<List<ElementType>> fieldReader,
+            int fieldNumber,
+            IFieldWriter<ElementType> elementWriter
+    ) {
         this.fieldReader = fieldReader;
         this.fieldNumber = fieldNumber;
         this.elementWriter = elementWriter;

@@ -4,7 +4,7 @@
       "Bash(just:*)",
       "Bash(mise:*)",
       "Bash(mvn:*)",
-      "Bash(scripts/format-java.sh:*)",
+      "Bash(java-format/format-java.sh:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)",
       "Bash(git merge-base:*)",

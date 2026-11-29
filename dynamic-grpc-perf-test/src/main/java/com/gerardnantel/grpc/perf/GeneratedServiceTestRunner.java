@@ -7,7 +7,9 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ApplicationContext;
 
-/** Measures request handling through the generated gRPC service. */
+/**
+ * Measures request handling through the generated gRPC service.
+ */
 public class GeneratedServiceTestRunner implements ApplicationRunner {
     private final ApplicationContext applicationContext;
     private final GeneratedService generatedService;
@@ -16,7 +18,8 @@ public class GeneratedServiceTestRunner implements ApplicationRunner {
     GeneratedServiceTestRunner(
             ApplicationContext applicationContext,
             GeneratedService generatedService,
-            IMessageGenerator<TestMessage> messageGenerator) {
+            IMessageGenerator<TestMessage> messageGenerator
+    ) {
         this.applicationContext = applicationContext;
         this.generatedService = generatedService;
         this.messageGenerator = messageGenerator;
@@ -44,8 +47,7 @@ public class GeneratedServiceTestRunner implements ApplicationRunner {
         System.out.println("Test complete");
         System.out.println();
         System.out.println("***************************************************");
-        System.out.println(
-                "Duration: " + TimeUnit.MICROSECONDS.convert(duration, TimeUnit.NANOSECONDS) + " microseconds");
+        System.out.println("Duration: " + TimeUnit.MICROSECONDS.convert(duration, TimeUnit.NANOSECONDS) + " microseconds");
         System.out.println("***************************************************");
         System.out.println();
 

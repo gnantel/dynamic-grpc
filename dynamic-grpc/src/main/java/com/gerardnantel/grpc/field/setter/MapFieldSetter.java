@@ -5,7 +5,9 @@ import java.lang.reflect.Field;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Adds decoded protobuf map entries to Java map fields. */
+/**
+ * Adds decoded protobuf map entries to Java map fields.
+ */
 public class MapFieldSetter<KeyType, ValueType> implements IFieldSetter<MapEntry<KeyType, ValueType>> {
     private final Field field;
 

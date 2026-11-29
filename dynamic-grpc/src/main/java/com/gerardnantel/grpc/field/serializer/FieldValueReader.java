@@ -3,7 +3,9 @@ package com.gerardnantel.grpc.field.serializer;
 import java.lang.reflect.Field;
 import org.apache.commons.lang3.ClassUtils;
 
-/** Reads reflected field values after validating their resolved raw Java type. */
+/**
+ * Reads reflected field values after validating their resolved raw Java type.
+ */
 final class FieldValueReader<ValueType> {
     private final Field field;
     private final Class<ValueType> expectedType;

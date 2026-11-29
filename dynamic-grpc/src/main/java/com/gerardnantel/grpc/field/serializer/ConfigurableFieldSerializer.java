@@ -5,7 +5,9 @@ import com.google.protobuf.CodedOutputStream;
 import java.io.IOException;
 import java.util.Objects;
 
-/** Serializes a field according to configurable tag and default-value behavior. */
+/**
+ * Serializes a field according to configurable tag and default-value behavior.
+ */
 public class ConfigurableFieldSerializer<FieldType> implements IFieldSerializer {
     private final FieldValueReader<FieldType> fieldReader;
     private final int tag;
@@ -21,7 +23,8 @@ public class ConfigurableFieldSerializer<FieldType> implements IFieldSerializer 
             int tag,
             IFieldWriter<FieldType> writer,
             boolean writeDefaults,
-            boolean writeTags) {
+            boolean writeTags
+    ) {
         this.fieldReader = fieldReader;
         this.tag = tag;
         this.writer = writer;

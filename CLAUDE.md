@@ -18,6 +18,12 @@ Maps annotated Java classes to dynamic gRPC services and protobuf messages.
 
 Agents format each edited Java file and run `just lint` before finishing a turn.
 
+## Java formatting
+
+- Spotless uses Eclipse JDT with `java-format/eclipse-jdt.prefs`.
+- IntelliJ users can import the profile or use the Eclipse Code Formatter plugin for exact output.
+- Use `just fmt` for the whole repository or `java-format/format-java.sh <files>` for selected files.
+
 ## Modules
 
 - `dynamic-grpc-annotations`: annotations and protobuf scalar wrapper types used by library consumers

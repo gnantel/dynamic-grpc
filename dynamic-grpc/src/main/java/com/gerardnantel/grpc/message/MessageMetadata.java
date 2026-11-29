@@ -11,8 +11,9 @@ import java.util.stream.Collectors;
 /**
  * Describes a mapped Java message type and its protobuf fields.
  *
- * <p>Instances are equal when they describe the same resolved Java {@link Type}. The protobuf type URL and discovered
- * fields do not participate in equality.
+ * <p>
+ * Instances are equal when they describe the same resolved Java {@link Type}. The protobuf type URL and discovered fields do not
+ * participate in equality.
  */
 public final class MessageMetadata {
     private final Class<?> rawType;
@@ -44,15 +45,17 @@ public final class MessageMetadata {
     }
 
     public List<FieldMetadata> getFields() {
-        return fields.stream()
-                .sorted(Comparator.comparingInt(FieldMetadata::getFieldNumber))
-                .collect(Collectors.toList());
+        return fields.stream().sorted(Comparator.comparingInt(FieldMetadata::getFieldNumber)).collect(Collectors.toList());
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
         MessageMetadata that = (MessageMetadata) o;
         return type.equals(that.type);
     }

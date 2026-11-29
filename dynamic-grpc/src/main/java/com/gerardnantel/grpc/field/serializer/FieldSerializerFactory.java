@@ -8,13 +8,14 @@ import com.gerardnantel.grpc.message.MessageMetadataRegistry;
 import java.util.List;
 import java.util.Map;
 
-/** Selects a protobuf field serializer from field metadata. */
+/**
+ * Selects a protobuf field serializer from field metadata.
+ */
 public class FieldSerializerFactory {
     private final MessageMetadataRegistry messageMetadataRegistry;
     private final FieldWriterFactory fieldWriterFactory;
 
-    public FieldSerializerFactory(
-            MessageMetadataRegistry messageMetadataRegistry, FieldWriterFactory fieldWriterFactory) {
+    public FieldSerializerFactory(MessageMetadataRegistry messageMetadataRegistry, FieldWriterFactory fieldWriterFactory) {
         this.messageMetadataRegistry = messageMetadataRegistry;
         this.fieldWriterFactory = fieldWriterFactory;
     }
@@ -45,8 +46,7 @@ public class FieldSerializerFactory {
         return createPackedVariableListFieldSerializer(fieldMetadata);
     }
 
-    private <ElementType> PackedFixedListFieldSerializer<ElementType> createPackedFixedListFieldSerializer(
-            FieldMetadata fieldMetadata) {
+    private <ElementType> PackedFixedListFieldSerializer<ElementType> createPackedFixedListFieldSerializer(FieldMetadata fieldMetadata) {
         IFieldWriter<ElementType> fieldWriter = fieldWriterFactory.create(fieldMetadata);
         FieldValueReader<List<ElementType>> fieldReader = createListFieldReader(fieldMetadata);
         return new PackedFixedListFieldSerializer<>(fieldReader, fieldMetadata.getFieldNumber(), fieldWriter);
@@ -58,7 +58,8 @@ public class FieldSerializerFactory {
     }
 
     private <ElementType> PackedVariableListFieldSerializer<ElementType> createPackedVariableListFieldSerializer(
-            FieldMetadata fieldMetadata) {
+            FieldMetadata fieldMetadata
+    ) {
         IFieldWriter<ElementType> fieldWriter = fieldWriterFactory.create(fieldMetadata);
         FieldValueReader<List<ElementType>> fieldReader = createListFieldReader(fieldMetadata);
         return new PackedVariableListFieldSerializer<>(fieldReader, fieldMetadata.getFieldNumber(), fieldWriter);
@@ -70,8 +71,7 @@ public class FieldSerializerFactory {
         return new ListFieldSerializer<>(fieldReader, fieldMetadata.getTag(), fieldWriter);
     }
 
-    private <KeyType, ValueType> MapFieldSerializer<KeyType, ValueType> createMapListFieldSerializer(
-            FieldMetadata fieldMetadata) {
+    private <KeyType, ValueType> MapFieldSerializer<KeyType, ValueType> createMapListFieldSerializer(FieldMetadata fieldMetadata) {
         MessageMetadata messageMetadata = messageMetadataRegistry.getForType(fieldMetadata.getEffectiveResolvedType());
         FieldMetadata keyFieldMetadata = messageMetadata.getFields().get(0);
         IFieldWriter<KeyType> keyFieldWriter = fieldWriterFactory.create(keyFieldMetadata);
@@ -84,12 +84,12 @@ public class FieldSerializerFactory {
                 keyFieldMetadata.getTag(),
                 valueFieldMetadata.getTag(),
                 keyFieldWriter,
-                valueFieldWriter);
+                valueFieldWriter
+        );
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private <KeyType, ValueType> FieldValueReader<Map<KeyType, ValueType>> createMapFieldReader(
-            FieldMetadata fieldMetadata) {
+    private <KeyType, ValueType> FieldValueReader<Map<KeyType, ValueType>> createMapFieldReader(FieldMetadata fieldMetadata) {
         return new FieldValueReader<>(fieldMetadata.getField(), (Class) Map.class);
     }
 
@@ -104,8 +104,7 @@ public class FieldSerializerFactory {
         FieldValueReader<FieldType> fieldReader = createEffectiveRawTypeFieldReader(fieldMetadata);
         boolean writeDefaults = fieldMetadata.isOneOf();
         boolean writeTags = !fieldMetadata.isAny();
-        return new ConfigurableFieldSerializer<>(
-                fieldReader, fieldMetadata.getTag(), fieldWriter, writeDefaults, writeTags);
+        return new ConfigurableFieldSerializer<>(fieldReader, fieldMetadata.getTag(), fieldWriter, writeDefaults, writeTags);
     }
 
     private <FieldType> FieldValueReader<FieldType> createEffectiveRawTypeFieldReader(FieldMetadata fieldMetadata) {

@@ -5,7 +5,9 @@ import com.gerardnantel.grpc.field.parser.IFieldParser;
 import com.gerardnantel.grpc.utils.IIntegerKeyedCollection;
 import com.gerardnantel.grpc.utils.IntegerKeyedCollectionFactory;
 
-/** Creates parsers for mapped Java message types. */
+/**
+ * Creates parsers for mapped Java message types.
+ */
 public class MessageParserFactory {
     private final IMessageFactory messageFactory;
 
@@ -15,8 +17,10 @@ public class MessageParserFactory {
 
     @SuppressWarnings("unchecked")
     public <MessageType> MessageParser<MessageType> create(MessageMetadata messageMetadata) {
-        IIntegerKeyedCollection<IFieldParser> fieldParsers =
-                IntegerKeyedCollectionFactory.create(messageMetadata.getFields(), FieldMetadata::getFieldNumber);
+        IIntegerKeyedCollection<IFieldParser> fieldParsers = IntegerKeyedCollectionFactory.create(
+                messageMetadata.getFields(),
+                FieldMetadata::getFieldNumber
+        );
         return new MessageParser<>((Class<MessageType>) messageMetadata.getRawType(), fieldParsers, messageFactory);
     }
 }

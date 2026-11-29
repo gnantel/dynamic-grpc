@@ -28,7 +28,9 @@ import org.apache.commons.lang3.StringUtils;
 
 // TODO: Support arrays, sets, or collections in general
 
-/** Derives protobuf field metadata from reflected Java fields and mapping annotations. */
+/**
+ * Derives protobuf field metadata from reflected Java fields and mapping annotations.
+ */
 @SuppressWarnings("UnstableApiUsage")
 public class FieldMetadataFactory {
     @SuppressWarnings("SpellCheckingInspection")
@@ -45,8 +47,7 @@ public class FieldMetadataFactory {
         String typeUrl = determineTypeUrl(field, rawType);
         String oneOfName = getOneOfName(field, rawType);
 
-        return new FieldMetadata(
-                field, rawType, resolvedType.getType(), protoBufType, annotation.value(), typeUrl, oneOfName);
+        return new FieldMetadata(field, rawType, resolvedType.getType(), protoBufType, annotation.value(), typeUrl, oneOfName);
     }
 
     private TypeToken resolveType(Field field, Type parentMessageType) {
@@ -72,8 +73,10 @@ public class FieldMetadataFactory {
         if (Map.class.isAssignableFrom(field.getType())) {
             rawType = MapEntry.class;
         }
-        ParameterizedType scalarAnnotationType =
-                new ScalarAnnotationParameterizedType(rawType, (AnnotatedParameterizedType) field.getAnnotatedType());
+        ParameterizedType scalarAnnotationType = new ScalarAnnotationParameterizedType(
+                rawType,
+                (AnnotatedParameterizedType) field.getAnnotatedType()
+        );
         return resolvedType.resolveType(scalarAnnotationType);
     }
 

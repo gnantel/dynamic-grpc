@@ -10,7 +10,9 @@ import com.google.protobuf.Any;
 import com.google.protobuf.ByteString;
 import org.junit.Test;
 
-/** Verifies optional and oneof field mapping through the Spring gRPC server. */
+/**
+ * Verifies optional and oneof field mapping through the Spring gRPC server.
+ */
 public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
 
     @Test

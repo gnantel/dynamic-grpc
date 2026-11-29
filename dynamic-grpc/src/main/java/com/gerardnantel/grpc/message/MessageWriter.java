@@ -7,7 +7,9 @@ import com.gerardnantel.grpc.utils.IIntegerKeyedCollection;
 import com.google.protobuf.CodedOutputStream;
 import java.io.IOException;
 
-/** Serializes mapped Java messages to protobuf output. */
+/**
+ * Serializes mapped Java messages to protobuf output.
+ */
 public class MessageWriter<MessageType> {
     private final IIntegerKeyedCollection<IFieldSerializer> fieldSerializers;
 
@@ -34,10 +36,10 @@ public class MessageWriter<MessageType> {
         if (existingFieldSerializer != null) {
             if (!(existingFieldSerializer instanceof AnyFieldSerializer)) {
                 throw new IllegalStateException(
-                        "More than one Java field is annotated with the same field number and not annotated with @Any");
+                        "More than one Java field is annotated with the same field number and not annotated with @Any"
+                );
             }
-            ((AnyFieldSerializer) existingFieldSerializer)
-                    .addFieldSerializer(fieldMetadata.getTypeUrl(), fieldSerializer);
+            ((AnyFieldSerializer) existingFieldSerializer).addFieldSerializer(fieldMetadata.getTypeUrl(), fieldSerializer);
         } else {
             fieldSerializers.add(fieldMetadata.getFieldNumber(), fieldSerializer);
         }

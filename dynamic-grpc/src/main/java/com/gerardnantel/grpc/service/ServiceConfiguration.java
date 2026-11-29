@@ -8,7 +8,9 @@ import com.gerardnantel.grpc.message.MessageWriterRegistryPopulator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Provides Spring beans for dynamic gRPC service binding. */
+/**
+ * Provides Spring beans for dynamic gRPC service binding.
+ */
 @Configuration
 public class ServiceConfiguration {
     @Bean
@@ -17,18 +19,19 @@ public class ServiceConfiguration {
             FieldMetadataFactory fieldMetadataFactory,
             MessageParserRegistryPopulator messageParserRegistryPopulator,
             MessageWriterRegistryPopulator messageWriterRegistryPopulator,
-            ServerServiceDefinitionFactory serverServiceDefinitionFactory) {
+            ServerServiceDefinitionFactory serverServiceDefinitionFactory
+    ) {
         return new RpcServiceFactory(
                 messageMetadataRegistry,
                 fieldMetadataFactory,
                 messageParserRegistryPopulator,
                 messageWriterRegistryPopulator,
-                serverServiceDefinitionFactory);
+                serverServiceDefinitionFactory
+        );
     }
 
     @Bean
-    public ServerServiceDefinitionFactory serverServiceDefinitionFactory(
-            MessageMarshallerFactory messageMarshallerFactory) {
+    public ServerServiceDefinitionFactory serverServiceDefinitionFactory(MessageMarshallerFactory messageMarshallerFactory) {
         return new ServerServiceDefinitionFactory(messageMarshallerFactory);
     }
 }

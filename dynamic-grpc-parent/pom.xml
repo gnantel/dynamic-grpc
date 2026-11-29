@@ -30,11 +30,11 @@
         <grpc.version>1.20.0</grpc.version>
         <grpc-spring-boot-starter.version>2.4.0.RELEASE</grpc-spring-boot-starter.version>
         <checkstyle.version>14.4.0</checkstyle.version>
+        <eclipse-jdt.version>4.37</eclipse-jdt.version>
         <error-prone.version>2.52.0</error-prone.version>
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
         <os-maven-plugin.version>1.6.2</os-maven-plugin.version>
-        <palantir-java-format.version>2.103.0</palantir-java-format.version>
         <protobuf-maven-plugin.version>0.6.1</protobuf-maven-plugin.version>
         <protoc.version>3.7.1</protoc.version>
         <spotless-maven-plugin.version>3.11.0</spotless-maven-plugin.version>
@@ -108,11 +108,11 @@
                     <artifactId>spotless-maven-plugin</artifactId>
                     <version>${spotless-maven-plugin.version}</version>
                     <configuration>
-                        <ratchetFrom>HEAD^</ratchetFrom>
                         <java>
-                            <palantirJavaFormat>
-                                <version>${palantir-java-format.version}</version>
-                            </palantirJavaFormat>
+                            <eclipse>
+                                <version>${eclipse-jdt.version}</version>
+                                <file>${maven.multiModuleProjectDirectory}/java-format/eclipse-jdt.prefs</file>
+                            </eclipse>
                         </java>
                     </configuration>
                 </plugin>
