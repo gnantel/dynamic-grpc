@@ -43,7 +43,11 @@ format_files() {
     --java-version "$(read_setting javaLanguageLevel)"
   )
   # The 2.3.1 CLI negates this boolean; this maps Spotless's true setting to identical output.
-  [ "$(read_setting closingParenOnNewLine)" = true ] && options+=(--no-closing-paren-on-new-line)
+  if [ "$(read_setting closingParenOnNewLine)" = true ]; then
+    options+=(--no-closing-paren-on-new-line)
+  else
+    options+=(--closing-paren-on-new-line)
+  fi
   [ "$(read_setting trailingCommas)" = true ] && options+=(--trailing-commas)
   java -jar "$formatter" "${options[@]}" "$@"
 }
