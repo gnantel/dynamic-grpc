@@ -1,12 +1,11 @@
 package com.gerardnantel.grpc.field;
 
-import com.google.protobuf.InvalidProtocolBufferException;
-
 import com.gerardnantel.grpc.ProtoField;
 import com.gerardnantel.grpc.ProtoMessage;
 import com.gerardnantel.grpc.ProtoMessageLite;
 import com.gerardnantel.grpc.message.MessageParser;
 import com.gerardnantel.grpc.message.MessageParserRegistry;
+import com.google.protobuf.InvalidProtocolBufferException;
 
 /**
  * Currently unused but allows for programmatic Any access at the cost of an explicit Java message object dependency
@@ -16,6 +15,7 @@ import com.gerardnantel.grpc.message.MessageParserRegistry;
 public class Any {
     @ProtoField(1)
     private String typeUrl;
+
     @ProtoField(2)
     private byte[] rawBytes;
 
@@ -29,6 +29,7 @@ public class Any {
         return rawBytes;
     }
 
+    @SuppressWarnings("TypeParameterUnusedInFormals")
     public <T> T getValue() throws InvalidProtocolBufferException {
         MessageParser<T> messageParser = messageParserRegistry.getForTypeUrl(typeUrl);
         ProtoMessageLite<T> messageLite = messageParser.parseFrom(rawBytes);

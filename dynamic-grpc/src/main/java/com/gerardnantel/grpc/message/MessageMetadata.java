@@ -1,5 +1,6 @@
 package com.gerardnantel.grpc.message;
 
+import com.gerardnantel.grpc.field.FieldMetadata;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -7,8 +8,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-import com.gerardnantel.grpc.field.FieldMetadata;
-
+/** Describes a mapped Java message type and its protobuf fields. */
 public class MessageMetadata {
     private final Class<?> rawType;
     private final Type type;
@@ -40,11 +40,12 @@ public class MessageMetadata {
 
     public List<FieldMetadata> getFields() {
         return fields.stream()
-                     .sorted(Comparator.comparingInt(FieldMetadata::getFieldNumber))
-                     .collect(Collectors.toList());
+                .sorted(Comparator.comparingInt(FieldMetadata::getFieldNumber))
+                .collect(Collectors.toList());
     }
 
     @Override
+    @SuppressWarnings("EqualsGetClass")
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
@@ -54,6 +55,6 @@ public class MessageMetadata {
 
     @Override
     public int hashCode() {
-        return Objects.hash(type);
+        return Objects.hashCode(type);
     }
 }

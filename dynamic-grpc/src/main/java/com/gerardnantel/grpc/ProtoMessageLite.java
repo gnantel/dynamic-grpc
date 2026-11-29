@@ -1,17 +1,16 @@
 package com.gerardnantel.grpc;
 
-import java.io.OutputStream;
-
 import com.google.protobuf.ByteString;
 import com.google.protobuf.CodedOutputStream;
 import com.google.protobuf.MessageLite;
 import com.google.protobuf.Parser;
+import java.io.OutputStream;
 
 /**
  * Dummy {@link MessageLite} implementation that is temporarily required until we minimize our dependency
  * on the protobuf library's {@link com.google.protobuf.AbstractParser}.
  *
- * @param <T>
+ * @param <T> mapped Java message type
  */
 public class ProtoMessageLite<T> implements MessageLite {
     private final T message;

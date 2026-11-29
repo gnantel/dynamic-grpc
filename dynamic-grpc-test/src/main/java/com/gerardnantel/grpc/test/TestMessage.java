@@ -1,8 +1,5 @@
 package com.gerardnantel.grpc.test;
 
-import java.util.List;
-import java.util.Map;
-
 import com.gerardnantel.grpc.Any;
 import com.gerardnantel.grpc.Fixed32;
 import com.gerardnantel.grpc.Fixed64;
@@ -15,9 +12,12 @@ import com.gerardnantel.grpc.SInt32;
 import com.gerardnantel.grpc.SInt64;
 import com.gerardnantel.grpc.UInt32;
 import com.gerardnantel.grpc.UInt64;
+import java.util.List;
+import java.util.Map;
 
-// TODO: Enhance with validation from proto file!
-@ProtoMessage()
+/** Exercises every supported annotated message field through reflective mapping. */
+@ProtoMessage
+@SuppressWarnings("UnusedVariable")
 public class TestMessage {
     @ProtoField(1)
     private int int32Field;

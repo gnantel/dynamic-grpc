@@ -5,16 +5,18 @@ Maps annotated Java classes to dynamic gRPC services and protobuf messages.
 ## Setup
 
 - Install the pinned tools: `mise trust && mise install`
+- Install the Git hooks: `mise exec -- lefthook install`
 - The build uses JDK 21 while Maven targets Java 8 bytecode.
 - The Maven reactor root is `dynamic-grpc-parent/pom.xml`.
 
 ## Commands
 
-- Compile production and test sources: `just lint`
+- Format Java sources: `just fmt`
+- Check formatting and compile production and test sources with static analysis: `just lint`
 - Run the full test suite: `just test`
-- Compile and test: `just check`
+- Lint and test: `just check`
 
-Java formatting is not configured yet.
+Agents format each edited Java file and run `just lint` before finishing a turn.
 
 ## Modules
 

@@ -1,18 +1,5 @@
 package com.gerardnantel.grpc.field;
 
-import java.lang.reflect.AnnotatedElement;
-import java.lang.reflect.AnnotatedParameterizedType;
-import java.lang.reflect.AnnotatedType;
-import java.lang.reflect.Field;
-import java.lang.reflect.ParameterizedType;
-import java.lang.reflect.Type;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import com.google.common.reflect.TypeToken;
-import org.apache.commons.lang3.StringUtils;
-
 import com.gerardnantel.grpc.Any;
 import com.gerardnantel.grpc.Fixed32;
 import com.gerardnantel.grpc.Fixed64;
@@ -27,6 +14,17 @@ import com.gerardnantel.grpc.UInt32;
 import com.gerardnantel.grpc.UInt64;
 import com.gerardnantel.grpc.message.MessageMetadata;
 import com.gerardnantel.grpc.utils.ReflectionUtils;
+import com.google.common.reflect.TypeToken;
+import java.lang.reflect.AnnotatedElement;
+import java.lang.reflect.AnnotatedParameterizedType;
+import java.lang.reflect.AnnotatedType;
+import java.lang.reflect.Field;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.apache.commons.lang3.StringUtils;
 
 // TODO: Support arrays, sets, or collections in general
 
@@ -51,7 +49,8 @@ public class FieldMetadataFactory {
         String typeUrl = determineTypeUrl(field, rawType);
         String oneOfName = getOneOfName(field, rawType);
 
-        return new FieldMetadata(field, rawType, resolvedType.getType(), protoBufType, annotation.value(), typeUrl, oneOfName);
+        return new FieldMetadata(
+                field, rawType, resolvedType.getType(), protoBufType, annotation.value(), typeUrl, oneOfName);
     }
 
     private TypeToken resolveType(Field field, Type parentMessageType) {
@@ -68,17 +67,18 @@ public class FieldMetadataFactory {
         return resolvedType;
     }
 
+    private static TypeToken getResolvedCollectionElementType(Type resolvedType) {
+        return TypeToken.of(((ParameterizedType) resolvedType).getActualTypeArguments()[0]);
+    }
+
     private static TypeToken<?> getResolvedParameterizedType(Field field, TypeToken resolvedType) {
         Type rawType = resolvedType.getRawType();
         if (Map.class.isAssignableFrom(field.getType())) {
             rawType = MapEntry.class;
         }
-        ParameterizedType fakeParameterizedType = new FakeParameterizedType(rawType, (AnnotatedParameterizedType) field.getAnnotatedType());
+        ParameterizedType fakeParameterizedType =
+                new FakeParameterizedType(rawType, (AnnotatedParameterizedType) field.getAnnotatedType());
         return resolvedType.resolveType(fakeParameterizedType);
-    }
-
-    private static TypeToken getResolvedCollectionElementType(Type resolvedType) {
-        return TypeToken.of(((ParameterizedType) resolvedType).getActualTypeArguments()[0]);
     }
 
     private static ProtoBufType getFieldProtoBufType(Field field, Class<?> fieldClass) {
@@ -122,19 +122,10 @@ public class FieldMetadataFactory {
             return ensureIsLongField(ProtoBufType.SFixed64, fieldClass);
         }
         return inferFieldProtoBufType(fieldClass);
-//        if (isInvalidFieldType(typeFromAnnotation, fieldClass)) {
-//            throw new IllegalArgumentException("Field with class " + fieldClass + " cannot be associated with proto field type " + typeFromAnnotation);
-//        }
-//        return typeFromAnnotation;
     }
 
     private static ProtoBufType ensureIsIntField(ProtoBufType type, Class<?> fieldType) {
         validateFieldType(type, fieldType, Integer.class, int.class);
-        return type;
-    }
-
-    private static ProtoBufType ensureIsLongField(ProtoBufType type, Class<?> fieldType) {
-        validateFieldType(type, fieldType, Long.class, long.class);
         return type;
     }
 
@@ -144,7 +135,20 @@ public class FieldMetadataFactory {
         }
     }
 
+    private static ProtoBufType ensureIsLongField(ProtoBufType type, Class<?> fieldType) {
+        validateFieldType(type, fieldType, Long.class, long.class);
+        return type;
+    }
+
     private static ProtoBufType inferFieldProtoBufType(Class<?> fieldClass) {
+        ProtoBufType builtInType = inferBuiltInProtoBufType(fieldClass);
+        if (builtInType != null) {
+            return builtInType;
+        }
+        return inferScalarWrapperOrMessageProtoBufType(fieldClass);
+    }
+
+    private static ProtoBufType inferBuiltInProtoBufType(Class<?> fieldClass) {
         if (ReflectionUtils.anyAssignableFrom(fieldClass, Integer.class, int.class)) {
             return ProtoBufType.Int32;
         }
@@ -172,6 +176,10 @@ public class FieldMetadataFactory {
         if (Map.class.isAssignableFrom(fieldClass)) {
             return ProtoBufType.Message;
         }
+        return null;
+    }
+
+    private static ProtoBufType inferScalarWrapperOrMessageProtoBufType(Class<?> fieldClass) {
         if (UInt32.class.isAssignableFrom(fieldClass)) {
             return ProtoBufType.UInt32;
         }
@@ -206,39 +214,6 @@ public class FieldMetadataFactory {
         }
         return resolvedType;
     }
-//    private static boolean isInvalidFieldType(ProtoBufType protoBufType, Class<?> fieldClass) {
-//        return !isValidFieldType(protoBufType, fieldClass);
-//    }
-//
-//    private static boolean isValidFieldType(ProtoBufType protoBufType, Class<?> fieldClass) {
-//        switch (protoBufType) {
-//            case Int32:
-//            case SInt32:
-//            case UInt32:
-//            case Fixed32:
-//            case SFixed32:
-//                return ReflectionUtils.anyAssignableFrom(fieldClass, Integer.class, int.class);
-//            case Int64:
-//            case SInt64:
-//            case UInt64:
-//            case Fixed64:
-//            case SFixed64:
-//                return ReflectionUtils.anyAssignableFrom(fieldClass, Long.class, long.class);
-//            case Float:
-//                return ReflectionUtils.anyAssignableFrom(fieldClass, Float.class, float.class);
-//            case Double:
-//                return ReflectionUtils.anyAssignableFrom(fieldClass, Double.class, double.class);
-//            case Bool:
-//                return ReflectionUtils.anyAssignableFrom(fieldClass, Boolean.class, boolean.class);
-//            case Enum:
-//                return Enum.class.isAssignableFrom(fieldClass);
-//            case String:
-//                return String.class.isAssignableFrom(fieldClass);
-//            case Bytes:
-//                return byte[].class.isAssignableFrom(fieldClass);
-//            default:
-//                return true;
-//        }
 
     private String determineTypeUrl(Field field, Class<?> rawType) {
         Any anyAnnotation = field.getAnnotation(Any.class);
@@ -299,7 +274,8 @@ public class FieldMetadataFactory {
             AnnotatedType[] annotatedTypeArguments = annotatedType.getAnnotatedActualTypeArguments();
             Type[] actualTypeArguments = ((ParameterizedType) annotatedType.getType()).getActualTypeArguments();
             for (int i = 0; i < annotatedTypeArguments.length; ++i) {
-                actualTypeArguments[i] = replaceAmbiguousTypeWithSpecializedTypeIfNecessary(annotatedTypeArguments[i], actualTypeArguments[i]);
+                actualTypeArguments[i] = replaceAmbiguousTypeWithSpecializedTypeIfNecessary(
+                        annotatedTypeArguments[i], actualTypeArguments[i]);
             }
             return actualTypeArguments;
         }

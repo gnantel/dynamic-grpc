@@ -1,11 +1,9 @@
 package com.gerardnantel.grpc.field.parser;
 
-import java.io.IOException;
-
-import com.google.protobuf.CodedInputStream;
-
 import com.gerardnantel.grpc.field.reader.IFieldReader;
 import com.gerardnantel.grpc.field.setter.IFieldSetter;
+import com.google.protobuf.CodedInputStream;
+import java.io.IOException;
 
 /**
  * Reads a serialized field value from a {@link CodedInputStream} and updates a corresponding Java object instance
@@ -29,6 +27,7 @@ public class FieldParser<FieldType> implements IFieldParser {
         this.fieldSetter = fieldSetter;
     }
 
+    @Override
     public <MessageType> void parse(int tag, MessageType message, CodedInputStream input) throws IOException {
         FieldType fieldValue = fieldReader.read(input);
         fieldSetter.set(message, fieldValue);
