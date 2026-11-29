@@ -72,9 +72,9 @@ public class FieldMetadataFactory {
         if (Map.class.isAssignableFrom(field.getType())) {
             rawType = MapEntry.class;
         }
-        ParameterizedType fakeParameterizedType =
-                new FakeParameterizedType(rawType, (AnnotatedParameterizedType) field.getAnnotatedType());
-        return resolvedType.resolveType(fakeParameterizedType);
+        ParameterizedType scalarAnnotationType =
+                new ScalarAnnotationParameterizedType(rawType, (AnnotatedParameterizedType) field.getAnnotatedType());
+        return resolvedType.resolveType(scalarAnnotationType);
     }
 
     private static ProtoBufType getFieldProtoBufType(Field field, Class<?> fieldClass) {
@@ -252,66 +252,5 @@ public class FieldMetadataFactory {
             return oneOfName;
         }
         return null;
-    }
-
-    // NOTE: Does not need to implement serializable since it will be resolved and Types.newParameterizedType() will
-    // be called to produce the final parameterized type.
-    private static class FakeParameterizedType implements ParameterizedType {
-        private final Type rawType;
-        private final AnnotatedParameterizedType annotatedType;
-
-        FakeParameterizedType(Type rawType, AnnotatedParameterizedType annotatedType) {
-            this.rawType = rawType;
-            this.annotatedType = annotatedType;
-        }
-
-        @Override
-        public Type[] getActualTypeArguments() {
-            AnnotatedType[] annotatedTypeArguments = annotatedType.getAnnotatedActualTypeArguments();
-            Type[] actualTypeArguments = ((ParameterizedType) annotatedType.getType()).getActualTypeArguments();
-            for (int i = 0; i < annotatedTypeArguments.length; ++i) {
-                actualTypeArguments[i] = replaceAmbiguousTypeWithSpecializedTypeIfNecessary(
-                        annotatedTypeArguments[i], actualTypeArguments[i]);
-            }
-            return actualTypeArguments;
-        }
-
-        private Type replaceAmbiguousTypeWithSpecializedTypeIfNecessary(AnnotatedType type, Type originalType) {
-            if (ReflectionUtils.hasAnnotation(type, UInt32.class)) {
-                return UInt32.class;
-            }
-            if (ReflectionUtils.hasAnnotation(type, SInt32.class)) {
-                return SInt32.class;
-            }
-            if (ReflectionUtils.hasAnnotation(type, Fixed32.class)) {
-                return Fixed32.class;
-            }
-            if (ReflectionUtils.hasAnnotation(type, SFixed32.class)) {
-                return SFixed32.class;
-            }
-            if (ReflectionUtils.hasAnnotation(type, UInt64.class)) {
-                return UInt64.class;
-            }
-            if (ReflectionUtils.hasAnnotation(type, SInt64.class)) {
-                return SInt64.class;
-            }
-            if (ReflectionUtils.hasAnnotation(type, Fixed64.class)) {
-                return Fixed64.class;
-            }
-            if (ReflectionUtils.hasAnnotation(type, SFixed64.class)) {
-                return SFixed64.class;
-            }
-            return originalType;
-        }
-
-        @Override
-        public Type getRawType() {
-            return rawType;
-        }
-
-        @Override
-        public Type getOwnerType() {
-            return null;
-        }
     }
 }
