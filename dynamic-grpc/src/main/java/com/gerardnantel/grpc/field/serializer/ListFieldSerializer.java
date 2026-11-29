@@ -41,8 +41,7 @@ public class ListFieldSerializer<ElementType> implements IFieldSerializer {
             return 0;
         }
 
-        int serializedSize = tagSize
-                * list.size();
+        int serializedSize = tagSize * list.size();
         for (ElementType element : list) {
             serializedSize += elementWriter.getSerializedSize(element);
         }

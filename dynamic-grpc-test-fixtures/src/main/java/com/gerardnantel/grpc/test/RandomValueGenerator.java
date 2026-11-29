@@ -58,10 +58,7 @@ public final class RandomValueGenerator {
     }
 
     private static <E extends Enum<E>> E randomRecognizedProtobufEnumValue(E[] values) {
-        return values[random.nextInt(
-                values.length
-                        - 1
-        )];
+        return values[random.nextInt(values.length - 1)];
     }
 
     static float randomFloat() {
