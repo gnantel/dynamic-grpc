@@ -24,11 +24,6 @@ public sealed class Any permits ParsedAny {
     public Any() {
     }
 
-    public Any(String typeUrl, byte[] rawBytes) {
-        this.typeUrl = typeUrl;
-        this.rawBytes = rawBytes;
-    }
-
     protected Any(MessageParserRegistry messageParserRegistry) {
         this.messageParserRegistry = messageParserRegistry;
     }
