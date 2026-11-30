@@ -14,7 +14,7 @@ public class MessageWriterRegistryPopulator {
     private final MessageWriterRegistry messageWriterRegistry;
     private final FieldSerializerFactory fieldSerializerFactory;
 
-    MessageWriterRegistryPopulator(
+    public MessageWriterRegistryPopulator(
             MessageMetadataRegistry messageMetadataRegistry,
             MessageWriterFactory messageWriterFactory,
             MessageWriterRegistry messageWriterRegistry,

@@ -18,7 +18,7 @@ import java.util.Map;
 public class ServerServiceDefinitionFactory {
     private final MessageMarshallerFactory messageMarshallerFactory;
 
-    ServerServiceDefinitionFactory(MessageMarshallerFactory messageMarshallerFactory) {
+    public ServerServiceDefinitionFactory(MessageMarshallerFactory messageMarshallerFactory) {
         this.messageMarshallerFactory = messageMarshallerFactory;
     }
 

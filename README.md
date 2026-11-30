@@ -36,14 +36,17 @@ mvn -f dynamic-grpc-parent/pom.xml install
 | Module | Purpose |
 | --- | --- |
 | `dynamic-grpc-annotations` | Message, field, service, RPC, and protobuf scalar annotations |
-| `dynamic-grpc` | Runtime message mapping, service binding, and Spring Boot auto-configuration |
+| `dynamic-grpc` | Spring-free runtime message mapping and service binding |
+| `dynamic-grpc-spring` | Optional Spring Boot auto-configuration and service discovery |
 | `dynamic-grpc-test-fixtures` | Shared annotated messages, services, and generated protobuf fixtures |
 | `dynamic-grpc-test` | Spring Boot end-to-end mapping tests |
 | `dynamic-grpc-perf-test` | Generated-versus-dynamic service performance harness |
 | `dynamic-grpc-parent` | Reactor and shared build configuration |
 
-Applications consume `dynamic-grpc`; it already depends on
-`dynamic-grpc-annotations`.
+Plain Java applications consume `dynamic-grpc`; it already depends on
+`dynamic-grpc-annotations`. Spring Boot applications consume
+`dynamic-grpc-spring`, which brings in the core library and the current Spring
+gRPC starter.
 
 ## Annotated messages
 
@@ -202,19 +205,17 @@ Server server = ServerBuilder.forPort(9090)
         .start();
 ```
 
-The application owns the gRPC server lifecycle. This call path uses the
-configuration classes as ordinary Java factories and does not require a Spring
-application context. Spring integration is still packaged in the same artifact;
-separating and explicitly testing the plain-Java surface is tracked by
-[#61](https://github.com/gnantel/dynamic-grpc/issues/61).
+The application owns the gRPC server lifecycle. The core library has no Spring
+runtime dependency, and this call path is verified by an executable test that
+starts and calls a Netty-backed service without a Spring application context.
 
 ## Spring Boot usage
 
 The current integration targets Spring Boot 2.1 and the
-`net.devh` gRPC Spring Boot starter. Because the starter dependency is optional,
-Spring applications must include both it and `dynamic-grpc`.
+`net.devh` gRPC Spring Boot starter. Spring applications add
+`dynamic-grpc-spring`; the adapter supplies the starter and core dependencies.
 
-`dynamic-grpc` registers `ProtoMapperAutoConfiguration` through
+`dynamic-grpc-spring` registers `ProtoMapperAutoConfiguration` through
 `META-INF/spring.factories`. Any Spring bean annotated with `@GrpcService` is
 discovered and exposed to the starter as a bindable gRPC service:
 
@@ -248,9 +249,6 @@ The current code and executable tests establish these limitations:
   [#20](https://github.com/gnantel/dynamic-grpc/issues/20).
 - Dynamic client creation is not implemented. See
   [#59](https://github.com/gnantel/dynamic-grpc/issues/59).
-- The plain-Java API and Spring integration share one artifact and lack an
-  independent non-Spring executable test. See
-  [#61](https://github.com/gnantel/dynamic-grpc/issues/61).
 - Protobuf `bytes` fields currently map to `byte[]`, not `ByteString` or
   `ByteBuffer`. See [#60](https://github.com/gnantel/dynamic-grpc/issues/60).
 - The current Spring, gRPC, and Java compatibility baselines are legacy and

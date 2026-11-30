@@ -9,7 +9,7 @@ public class MessageMarshallerFactory {
     private final MessageParserRegistry messageParserRegistry;
     private final MessageWriterRegistry messageWriterRegistry;
 
-    MessageMarshallerFactory(MessageParserRegistry messageParserRegistry, MessageWriterRegistry messageWriterRegistry) {
+    public MessageMarshallerFactory(MessageParserRegistry messageParserRegistry, MessageWriterRegistry messageWriterRegistry) {
         this.messageParserRegistry = messageParserRegistry;
         this.messageWriterRegistry = messageWriterRegistry;
     }

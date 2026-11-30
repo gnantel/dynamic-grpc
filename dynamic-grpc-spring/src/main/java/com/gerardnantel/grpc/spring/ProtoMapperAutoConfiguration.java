@@ -1,9 +1,6 @@
-package com.gerardnantel.grpc;
+package com.gerardnantel.grpc.spring;
 
-import com.gerardnantel.grpc.field.FieldConfiguration;
-import com.gerardnantel.grpc.message.MessageConfiguration;
 import com.gerardnantel.grpc.service.RpcServiceFactory;
-import com.gerardnantel.grpc.service.ServiceConfiguration;
 import net.devh.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureBefore;
 import org.springframework.context.annotation.Bean;

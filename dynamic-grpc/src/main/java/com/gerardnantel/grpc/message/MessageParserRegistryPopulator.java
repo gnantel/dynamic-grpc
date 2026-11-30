@@ -14,7 +14,7 @@ public class MessageParserRegistryPopulator {
     private final MessageParserRegistry messageParserRegistry;
     private final FieldParserFactory fieldParserFactory;
 
-    MessageParserRegistryPopulator(
+    public MessageParserRegistryPopulator(
             MessageMetadataRegistry messageMetadataRegistry,
             MessageParserFactory messageParserFactory,
             MessageParserRegistry messageParserRegistry,

@@ -1,5 +1,6 @@
-package com.gerardnantel.grpc.field;
+package com.gerardnantel.grpc.spring;
 
+import com.gerardnantel.grpc.field.FieldMetadataFactory;
 import com.gerardnantel.grpc.field.parser.FieldParserFactory;
 import com.gerardnantel.grpc.field.reader.FieldReaderFactory;
 import com.gerardnantel.grpc.field.serializer.FieldSerializerFactory;
@@ -13,28 +14,27 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Provides Spring beans for protobuf field parsing and serialization.
+ * Configures Spring beans for dynamic field mapping.
  */
 @Configuration
-public class FieldConfiguration {
+class FieldConfiguration {
     @Bean
-    public FieldParserFactory fieldParserFactory(FieldReaderFactory fieldReaderFactory, FieldSetterFactory fieldSetterFactory) {
+    FieldParserFactory fieldParserFactory(FieldReaderFactory fieldReaderFactory, FieldSetterFactory fieldSetterFactory) {
         return new FieldParserFactory(fieldReaderFactory, fieldSetterFactory);
     }
 
     @Bean
-    public FieldReaderFactory fieldReaderFactory(MessageParserRegistry messageParserRegistry) {
-        // TODO: ExtensionRegistry handling
+    FieldReaderFactory fieldReaderFactory(MessageParserRegistry messageParserRegistry) {
         return new FieldReaderFactory(messageParserRegistry, ExtensionRegistryLite.getEmptyRegistry());
     }
 
     @Bean
-    public FieldSetterFactory fieldSetterFactory() {
+    FieldSetterFactory fieldSetterFactory() {
         return new FieldSetterFactory();
     }
 
     @Bean
-    public FieldSerializerFactory fieldSerializerFactory(
+    FieldSerializerFactory fieldSerializerFactory(
             MessageMetadataRegistry messageMetadataRegistry,
             FieldWriterFactory fieldWriterFactory
     ) {
@@ -42,12 +42,12 @@ public class FieldConfiguration {
     }
 
     @Bean
-    public FieldWriterFactory fieldWriterFactory(MessageWriterRegistry messageWriterRegistry) {
+    FieldWriterFactory fieldWriterFactory(MessageWriterRegistry messageWriterRegistry) {
         return new FieldWriterFactory(messageWriterRegistry);
     }
 
     @Bean
-    public FieldMetadataFactory fieldMetadataFactory() {
+    FieldMetadataFactory fieldMetadataFactory() {
         return new FieldMetadataFactory();
     }
 }

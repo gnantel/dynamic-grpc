@@ -21,7 +21,7 @@ public class RpcServiceFactory {
     private final MessageWriterRegistryPopulator messageWriterRegistryPopulator;
     private final ServerServiceDefinitionFactory serverServiceDefinitionFactory;
 
-    RpcServiceFactory(
+    public RpcServiceFactory(
             MessageMetadataRegistry messageMetadataRegistry,
             FieldMetadataFactory fieldMetadataFactory,
             MessageParserRegistryPopulator messageParserRegistryPopulator,
