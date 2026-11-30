@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * Serializes repeated protobuf fields from Java lists.
  */
-public class ListFieldSerializer<ElementType> implements IFieldSerializer {
+class ListFieldSerializer<ElementType> implements IFieldSerializer {
     private final FieldValueReader<List<ElementType>> fieldReader;
     private final int tag;
     private final IFieldWriter<ElementType> elementWriter;

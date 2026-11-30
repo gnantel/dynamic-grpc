@@ -8,10 +8,10 @@ import javax.annotation.Nonnull;
 /**
  * Stores sparse integer-keyed values in a map-backed collection.
  */
-public class MapBackedIntegerKeyedCollection<T> implements IIntegerKeyedCollection<T> {
+class MapBackedIntegerKeyedCollection<T> implements IIntegerKeyedCollection<T> {
     private final Map<Integer, T> map;
 
-    public MapBackedIntegerKeyedCollection(int initialSize) {
+    MapBackedIntegerKeyedCollection(int initialSize) {
         map = new LinkedHashMap<>(initialSize);
     }
 

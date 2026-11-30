@@ -8,7 +8,7 @@ import java.util.Map;
 /**
  * Adds decoded protobuf map entries to Java map fields.
  */
-public class MapFieldSetter<KeyType, ValueType> implements IFieldSetter<MapEntry<KeyType, ValueType>> {
+class MapFieldSetter<KeyType, ValueType> implements IFieldSetter<MapEntry<KeyType, ValueType>> {
     private final Field field;
 
     MapFieldSetter(Field field) {

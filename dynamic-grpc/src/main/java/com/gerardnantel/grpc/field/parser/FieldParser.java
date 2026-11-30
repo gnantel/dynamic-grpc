@@ -17,7 +17,7 @@ import java.io.IOException;
  * @see IFieldReader
  * @see IFieldSetter
  */
-public class FieldParser<FieldType> implements IFieldParser {
+class FieldParser<FieldType> implements IFieldParser {
     private final IFieldReader<FieldType> fieldReader;
     private final IFieldSetter<FieldType> fieldSetter;
 

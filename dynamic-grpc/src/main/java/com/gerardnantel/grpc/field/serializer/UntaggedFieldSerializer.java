@@ -8,7 +8,7 @@ import java.util.Objects;
 /**
  * Serializes a field value without writing its protobuf tag.
  */
-public class UntaggedFieldSerializer<FieldType> implements IFieldSerializer {
+class UntaggedFieldSerializer<FieldType> implements IFieldSerializer {
     private final FieldValueReader<FieldType> fieldReader;
     private final IFieldWriter<FieldType> writer;
     private final FieldType defaultValue;

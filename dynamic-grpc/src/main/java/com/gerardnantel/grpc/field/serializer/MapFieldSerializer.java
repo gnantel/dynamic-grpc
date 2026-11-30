@@ -9,7 +9,7 @@ import java.util.Map;
 /**
  * Serializes Java maps as repeated protobuf map entries.
  */
-public class MapFieldSerializer<KeyType, ValueType> implements IFieldSerializer {
+class MapFieldSerializer<KeyType, ValueType> implements IFieldSerializer {
     private final FieldValueReader<Map<KeyType, ValueType>> fieldReader;
     private final int fieldNumber;
     private final int keyFieldTag;

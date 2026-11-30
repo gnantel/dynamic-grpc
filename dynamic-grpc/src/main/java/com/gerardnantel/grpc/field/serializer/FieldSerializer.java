@@ -8,7 +8,7 @@ import java.util.Objects;
 /**
  * Serializes a reflected Java field with its protobuf tag.
  */
-public class FieldSerializer<FieldType> implements IFieldSerializer {
+class FieldSerializer<FieldType> implements IFieldSerializer {
     private final FieldValueReader<FieldType> fieldReader;
     private final int tag;
     private final IFieldWriter<FieldType> writer;

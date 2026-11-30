@@ -6,7 +6,7 @@ import java.io.IOException;
 /**
  * Writes Java values using protobuf float encoding.
  */
-public class FloatFieldWriter implements IFieldWriter<Float> {
+class FloatFieldWriter implements IFieldWriter<Float> {
     @Override
     public Float getDefaultValue() {
         return 0.0f;

@@ -6,7 +6,7 @@ import org.springframework.lang.NonNull;
 /**
  * Stores integer-keyed values in a compact array-backed collection.
  */
-public class ArrayBackedIntegerKeyedCollection<T> implements IIntegerKeyedCollection<T> {
+class ArrayBackedIntegerKeyedCollection<T> implements IIntegerKeyedCollection<T> {
     private final Object[] elements;
 
     ArrayBackedIntegerKeyedCollection(int length) {

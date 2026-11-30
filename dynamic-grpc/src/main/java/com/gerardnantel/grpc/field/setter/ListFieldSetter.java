@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * Appends parsed repeated values to Java list fields.
  */
-public class ListFieldSetter<ElementType> implements IFieldSetter<ElementType> {
+class ListFieldSetter<ElementType> implements IFieldSetter<ElementType> {
     private final Field field;
 
     ListFieldSetter(Field field) {

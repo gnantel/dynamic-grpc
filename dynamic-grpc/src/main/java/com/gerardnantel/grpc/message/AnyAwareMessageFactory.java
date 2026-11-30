@@ -5,11 +5,11 @@ import com.gerardnantel.grpc.field.Any;
 /**
  * Creates message instances with parser-registry access for protobuf Any fields.
  */
-public class AnyAwareMessageFactory implements IMessageFactory {
+class AnyAwareMessageFactory implements IMessageFactory {
     private final MessageParserRegistry messageParserRegistry;
     private final IMessageFactory delegateMessageFactory;
 
-    public AnyAwareMessageFactory(MessageParserRegistry messageParserRegistry, IMessageFactory delegateMessageFactory) {
+    AnyAwareMessageFactory(MessageParserRegistry messageParserRegistry, IMessageFactory delegateMessageFactory) {
         this.messageParserRegistry = messageParserRegistry;
         this.delegateMessageFactory = delegateMessageFactory;
     }

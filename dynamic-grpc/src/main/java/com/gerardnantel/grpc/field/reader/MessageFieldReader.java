@@ -9,7 +9,7 @@ import java.io.IOException;
 /**
  * Reads protobuf nested message fields from coded input.
  */
-public class MessageFieldReader<MessageType> implements IFieldReader<MessageType> {
+class MessageFieldReader<MessageType> implements IFieldReader<MessageType> {
     private final MessageParser<MessageType> parser;
     private final ExtensionRegistryLite extensionRegistry;
 
