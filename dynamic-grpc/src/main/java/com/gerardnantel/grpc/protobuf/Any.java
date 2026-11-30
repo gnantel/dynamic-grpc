@@ -1,8 +1,8 @@
-package com.gerardnantel.grpc.field;
+package com.gerardnantel.grpc.protobuf;
 
 import com.gerardnantel.grpc.ProtoField;
 import com.gerardnantel.grpc.ProtoMessage;
-import com.gerardnantel.grpc.ProtoMessageLite;
+import com.gerardnantel.grpc.message.ProtoMessageLite;
 import com.gerardnantel.grpc.message.MessageParser;
 import com.gerardnantel.grpc.message.MessageParserRegistry;
 import com.google.protobuf.InvalidProtocolBufferException;
@@ -49,9 +49,5 @@ public class Any {
         MessageParser<?> messageParser = messageParserRegistry.getForTypeUrl(typeUrl);
         ProtoMessageLite<?> messageLite = messageParser.parseFrom(rawBytes);
         return messageLite.getParsedInstance();
-    }
-
-    public void setMessageParserRegistry(MessageParserRegistry messageParserRegistry) {
-        this.messageParserRegistry = messageParserRegistry;
     }
 }

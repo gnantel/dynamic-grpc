@@ -1,12 +1,12 @@
-package com.gerardnantel.grpc.field;
+package com.gerardnantel.grpc.protobuf;
 
 import static org.junit.Assert.assertSame;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.gerardnantel.grpc.ProtoMessageLite;
 import com.gerardnantel.grpc.message.MessageParser;
 import com.gerardnantel.grpc.message.MessageParserRegistry;
+import com.gerardnantel.grpc.message.TestProtoMessageLite;
 import com.gerardnantel.grpc.test.ReflectedFieldAccess;
 import org.junit.Test;
 
@@ -37,12 +37,12 @@ public class AnyTest {
         MessageParserRegistry parserRegistry = mock(MessageParserRegistry.class);
         MessageParser<Object> parser = mock(MessageParser.class);
         when(parserRegistry.getForTypeUrl(TYPE_URL)).thenReturn(parser);
-        when(parser.parseFrom(RAW_BYTES)).thenReturn(new ProtoMessageLite<>(value));
+        when(parser.parseFrom(RAW_BYTES)).thenReturn(TestProtoMessageLite.create(value));
 
         Any any = new Any();
         ReflectedFieldAccess.write(any, "typeUrl", TYPE_URL);
         ReflectedFieldAccess.write(any, "rawBytes", RAW_BYTES);
-        any.setMessageParserRegistry(parserRegistry);
+        ReflectedFieldAccess.write(any, "messageParserRegistry", parserRegistry);
         return any;
     }
 

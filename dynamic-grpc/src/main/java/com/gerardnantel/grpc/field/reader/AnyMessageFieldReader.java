@@ -1,6 +1,6 @@
 package com.gerardnantel.grpc.field.reader;
 
-import com.gerardnantel.grpc.ProtoMessageLite;
+import com.gerardnantel.grpc.message.ProtoMessageLite;
 import com.gerardnantel.grpc.message.MessageParser;
 import com.google.protobuf.CodedInputStream;
 import com.google.protobuf.ExtensionRegistryLite;

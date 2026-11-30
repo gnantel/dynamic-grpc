@@ -1,7 +1,12 @@
-package com.gerardnantel.grpc;
+package com.gerardnantel.grpc.moduletest;
 
 import static org.junit.Assert.assertEquals;
 
+import com.gerardnantel.grpc.GrpcMethod;
+import com.gerardnantel.grpc.GrpcService;
+import com.gerardnantel.grpc.ProtoField;
+import com.gerardnantel.grpc.ProtoMessage;
+import com.gerardnantel.grpc.mapper.ProtoMapper;
 import io.grpc.BindableService;
 import io.grpc.CallOptions;
 import io.grpc.ManagedChannel;

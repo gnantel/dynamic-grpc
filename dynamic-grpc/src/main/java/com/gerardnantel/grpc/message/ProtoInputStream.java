@@ -1,6 +1,5 @@
-package com.gerardnantel.grpc;
+package com.gerardnantel.grpc.message;
 
-import com.gerardnantel.grpc.message.MessageWriter;
 import com.google.common.io.ByteStreams;
 import com.google.protobuf.CodedOutputStream;
 import io.grpc.Drainable;
@@ -8,7 +7,6 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import javax.annotation.Nonnull;
 
 /**
  * Variation on the protobuf-lite ProtoInputStream implementation. An input stream that supports reading protobufs and draining protobufs to
@@ -17,7 +15,7 @@ import javax.annotation.Nonnull;
  * @param <MessageType>
  *            the type of message the protobufs represent
  */
-public class ProtoInputStream<MessageType> extends InputStream implements Drainable /*, KnownLength*/ {
+class ProtoInputStream<MessageType> extends InputStream implements Drainable /*, KnownLength*/ {
     // ProtoInputStream is first initialized with a *message*. *partial* is initially null.
     // Once there has been a read operation on this stream, *message* is serialized to *partial*
     private final MessageWriter<MessageType> writer;
@@ -27,7 +25,7 @@ public class ProtoInputStream<MessageType> extends InputStream implements Draina
 
     private ByteArrayInputStream partial;
 
-    public ProtoInputStream(MessageWriter<MessageType> writer, MessageType message) {
+    ProtoInputStream(MessageWriter<MessageType> writer, MessageType message) {
         this.writer = writer;
         this.message = message;
         serializedSize = writer.getSerializedSize(message);
@@ -59,7 +57,7 @@ public class ProtoInputStream<MessageType> extends InputStream implements Draina
     }
 
     @Override
-    public int read(@Nonnull byte[] b, int off, int len) throws IOException {
+    public int read(byte[] b, int off, int len) throws IOException {
         if (serializedSize == 0) {
             return -1;
         }
