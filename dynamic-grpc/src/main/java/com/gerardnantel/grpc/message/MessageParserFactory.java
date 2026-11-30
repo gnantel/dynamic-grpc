@@ -11,6 +11,10 @@ import com.gerardnantel.grpc.utils.IntegerKeyedCollectionFactory;
 public class MessageParserFactory {
     private final IMessageFactory messageFactory;
 
+    public MessageParserFactory(MessageParserRegistry messageParserRegistry) {
+        this(new AnyAwareMessageFactory(messageParserRegistry, new DefaultMessageFactory()));
+    }
+
     MessageParserFactory(IMessageFactory messageFactory) {
         this.messageFactory = messageFactory;
     }

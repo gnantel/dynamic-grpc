@@ -1,6 +1,5 @@
 package com.gerardnantel.grpc.spring;
 
-import com.gerardnantel.grpc.field.FieldComponents;
 import com.gerardnantel.grpc.field.FieldMetadataFactory;
 import com.gerardnantel.grpc.field.parser.FieldParserFactory;
 import com.gerardnantel.grpc.field.reader.FieldReaderFactory;
@@ -10,6 +9,7 @@ import com.gerardnantel.grpc.field.writer.FieldWriterFactory;
 import com.gerardnantel.grpc.message.MessageMetadataRegistry;
 import com.gerardnantel.grpc.message.MessageParserRegistry;
 import com.gerardnantel.grpc.message.MessageWriterRegistry;
+import com.google.protobuf.ExtensionRegistryLite;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -18,31 +18,29 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 class FieldConfiguration {
-    private final FieldComponents components = new FieldComponents();
-
     @Bean
     FieldMetadataFactory fieldMetadataFactory() {
-        return components.fieldMetadataFactory();
+        return new FieldMetadataFactory();
     }
 
     @Bean
     FieldSetterFactory fieldSetterFactory() {
-        return components.fieldSetterFactory();
+        return new FieldSetterFactory();
     }
 
     @Bean
     FieldReaderFactory fieldReaderFactory(MessageParserRegistry messageParserRegistry) {
-        return components.fieldReaderFactory(messageParserRegistry);
+        return new FieldReaderFactory(messageParserRegistry, ExtensionRegistryLite.getEmptyRegistry());
     }
 
     @Bean
     FieldParserFactory fieldParserFactory(FieldReaderFactory fieldReaderFactory, FieldSetterFactory fieldSetterFactory) {
-        return components.fieldParserFactory(fieldReaderFactory, fieldSetterFactory);
+        return new FieldParserFactory(fieldReaderFactory, fieldSetterFactory);
     }
 
     @Bean
     FieldWriterFactory fieldWriterFactory(MessageWriterRegistry messageWriterRegistry) {
-        return components.fieldWriterFactory(messageWriterRegistry);
+        return new FieldWriterFactory(messageWriterRegistry);
     }
 
     @Bean
@@ -50,6 +48,6 @@ class FieldConfiguration {
             MessageMetadataRegistry messageMetadataRegistry,
             FieldWriterFactory fieldWriterFactory
     ) {
-        return components.fieldSerializerFactory(messageMetadataRegistry, fieldWriterFactory);
+        return new FieldSerializerFactory(messageMetadataRegistry, fieldWriterFactory);
     }
 }

@@ -1,13 +1,11 @@
 package com.gerardnantel.grpc;
 
-import com.gerardnantel.grpc.field.FieldComponents;
 import com.gerardnantel.grpc.field.FieldMetadataFactory;
 import com.gerardnantel.grpc.field.parser.FieldParserFactory;
 import com.gerardnantel.grpc.field.reader.FieldReaderFactory;
 import com.gerardnantel.grpc.field.serializer.FieldSerializerFactory;
 import com.gerardnantel.grpc.field.setter.FieldSetterFactory;
 import com.gerardnantel.grpc.field.writer.FieldWriterFactory;
-import com.gerardnantel.grpc.message.MessageComponents;
 import com.gerardnantel.grpc.message.MessageMarshallerFactory;
 import com.gerardnantel.grpc.message.MessageMetadataRegistry;
 import com.gerardnantel.grpc.message.MessageParserFactory;
@@ -18,7 +16,7 @@ import com.gerardnantel.grpc.message.MessageWriterRegistry;
 import com.gerardnantel.grpc.message.MessageWriterRegistryPopulator;
 import com.gerardnantel.grpc.service.RpcServiceFactory;
 import com.gerardnantel.grpc.service.ServerServiceDefinitionFactory;
-import com.gerardnantel.grpc.service.ServiceComponents;
+import com.google.protobuf.ExtensionRegistryLite;
 import io.grpc.BindableService;
 
 /**
@@ -32,47 +30,46 @@ public final class ProtoMapper {
     }
 
     private static RpcServiceFactory createServiceFactory() {
-        FieldComponents fieldComponents = new FieldComponents();
-
-        MessageComponents messageComponents = new MessageComponents();
-        MessageParserRegistry messageParserRegistry = messageComponents.messageParserRegistry();
-        MessageParserFactory messageParserFactory = messageComponents.messageParserFactory(messageParserRegistry);
-        MessageWriterFactory messageWriterFactory = messageComponents.messageWriterFactory();
-        MessageWriterRegistry messageWriterRegistry = messageComponents.messageWriterRegistry();
-        MessageMetadataRegistry messageMetadataRegistry = messageComponents.messageMetadataRegistry();
-        MessageMarshallerFactory messageMarshallerFactory = messageComponents.messageMarshallerFactory(
+        MessageParserRegistry messageParserRegistry = new MessageParserRegistry();
+        MessageParserFactory messageParserFactory = new MessageParserFactory(messageParserRegistry);
+        MessageWriterFactory messageWriterFactory = new MessageWriterFactory();
+        MessageWriterRegistry messageWriterRegistry = new MessageWriterRegistry();
+        MessageMetadataRegistry messageMetadataRegistry = new MessageMetadataRegistry();
+        MessageMarshallerFactory messageMarshallerFactory = new MessageMarshallerFactory(
                 messageParserRegistry,
                 messageWriterRegistry
         );
 
-        FieldMetadataFactory fieldMetadataFactory = fieldComponents.fieldMetadataFactory();
-        FieldSetterFactory fieldSetterFactory = fieldComponents.fieldSetterFactory();
-        FieldReaderFactory fieldReaderFactory = fieldComponents.fieldReaderFactory(messageParserRegistry);
-        FieldParserFactory fieldParserFactory = fieldComponents.fieldParserFactory(fieldReaderFactory, fieldSetterFactory);
-        FieldWriterFactory fieldWriterFactory = fieldComponents.fieldWriterFactory(messageWriterRegistry);
-        FieldSerializerFactory fieldSerializerFactory = fieldComponents.fieldSerializerFactory(
+        FieldMetadataFactory fieldMetadataFactory = new FieldMetadataFactory();
+        FieldSetterFactory fieldSetterFactory = new FieldSetterFactory();
+        FieldReaderFactory fieldReaderFactory = new FieldReaderFactory(
+                messageParserRegistry,
+                ExtensionRegistryLite.getEmptyRegistry()
+        );
+        FieldParserFactory fieldParserFactory = new FieldParserFactory(fieldReaderFactory, fieldSetterFactory);
+        FieldWriterFactory fieldWriterFactory = new FieldWriterFactory(messageWriterRegistry);
+        FieldSerializerFactory fieldSerializerFactory = new FieldSerializerFactory(
                 messageMetadataRegistry,
                 fieldWriterFactory
         );
 
-        MessageParserRegistryPopulator messageParserRegistryPopulator = messageComponents.messageParserRegistryPopulator(
+        MessageParserRegistryPopulator messageParserRegistryPopulator = new MessageParserRegistryPopulator(
                 messageMetadataRegistry,
                 messageParserFactory,
                 messageParserRegistry,
                 fieldParserFactory
         );
-        MessageWriterRegistryPopulator messageWriterRegistryPopulator = messageComponents.messageWriterRegistryPopulator(
+        MessageWriterRegistryPopulator messageWriterRegistryPopulator = new MessageWriterRegistryPopulator(
                 messageMetadataRegistry,
                 messageWriterFactory,
                 messageWriterRegistry,
                 fieldSerializerFactory
         );
 
-        ServiceComponents serviceComponents = new ServiceComponents();
-        ServerServiceDefinitionFactory serverServiceDefinitionFactory = serviceComponents.serverServiceDefinitionFactory(
+        ServerServiceDefinitionFactory serverServiceDefinitionFactory = new ServerServiceDefinitionFactory(
                 messageMarshallerFactory
         );
-        return serviceComponents.serviceFactory(
+        return new RpcServiceFactory(
                 messageMetadataRegistry,
                 fieldMetadataFactory,
                 messageParserRegistryPopulator,

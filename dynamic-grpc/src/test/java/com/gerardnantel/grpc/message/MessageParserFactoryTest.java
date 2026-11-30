@@ -6,13 +6,13 @@ import com.gerardnantel.grpc.test.ReflectedFieldAccess;
 import org.junit.Test;
 
 /**
- * Verifies shared message components created for plain-Java mapping.
+ * Verifies message parser factory wiring for plain-Java mapping.
  */
-public class MessageComponentsTest {
+public class MessageParserFactoryTest {
     @Test
     public void parserFactoryUsesProvidedRegistryForAnyValues() throws Exception {
         MessageParserRegistry registry = new MessageParserRegistry();
-        MessageParserFactory parserFactory = new MessageComponents().messageParserFactory(registry);
+        MessageParserFactory parserFactory = new MessageParserFactory(registry);
 
         AnyAwareMessageFactory messageFactory = ReflectedFieldAccess.read(
                 parserFactory,

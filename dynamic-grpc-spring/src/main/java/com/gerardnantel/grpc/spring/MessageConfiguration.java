@@ -2,7 +2,6 @@ package com.gerardnantel.grpc.spring;
 
 import com.gerardnantel.grpc.field.parser.FieldParserFactory;
 import com.gerardnantel.grpc.field.serializer.FieldSerializerFactory;
-import com.gerardnantel.grpc.message.MessageComponents;
 import com.gerardnantel.grpc.message.MessageMarshallerFactory;
 import com.gerardnantel.grpc.message.MessageMetadataRegistry;
 import com.gerardnantel.grpc.message.MessageParserFactory;
@@ -19,31 +18,29 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 class MessageConfiguration {
-    private final MessageComponents components = new MessageComponents();
-
     @Bean
     MessageParserRegistry messageParserRegistry() {
-        return components.messageParserRegistry();
+        return new MessageParserRegistry();
     }
 
     @Bean
     MessageParserFactory messageParserFactory(MessageParserRegistry messageParserRegistry) {
-        return components.messageParserFactory(messageParserRegistry);
+        return new MessageParserFactory(messageParserRegistry);
     }
 
     @Bean
     MessageWriterFactory messageWriterFactory() {
-        return components.messageWriterFactory();
+        return new MessageWriterFactory();
     }
 
     @Bean
     MessageWriterRegistry messageWriterRegistry() {
-        return components.messageWriterRegistry();
+        return new MessageWriterRegistry();
     }
 
     @Bean
     MessageMetadataRegistry messageMetadataRegistry() {
-        return components.messageMetadataRegistry();
+        return new MessageMetadataRegistry();
     }
 
     @Bean
@@ -51,7 +48,7 @@ class MessageConfiguration {
             MessageParserRegistry messageParserRegistry,
             MessageWriterRegistry messageWriterRegistry
     ) {
-        return components.messageMarshallerFactory(messageParserRegistry, messageWriterRegistry);
+        return new MessageMarshallerFactory(messageParserRegistry, messageWriterRegistry);
     }
 
     @Bean
@@ -61,7 +58,7 @@ class MessageConfiguration {
             MessageParserRegistry messageParserRegistry,
             FieldParserFactory fieldParserFactory
     ) {
-        return components.messageParserRegistryPopulator(
+        return new MessageParserRegistryPopulator(
                 messageMetadataRegistry,
                 messageParserFactory,
                 messageParserRegistry,
@@ -76,7 +73,7 @@ class MessageConfiguration {
             MessageWriterRegistry messageWriterRegistry,
             FieldSerializerFactory fieldSerializerFactory
     ) {
-        return components.messageWriterRegistryPopulator(
+        return new MessageWriterRegistryPopulator(
                 messageMetadataRegistry,
                 messageWriterFactory,
                 messageWriterRegistry,

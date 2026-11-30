@@ -1,5 +1,6 @@
 package com.gerardnantel.grpc.spring;
 
+import com.gerardnantel.grpc.service.RpcServiceFactory;
 import net.devh.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureBefore;
 import org.springframework.context.annotation.Bean;
@@ -14,9 +15,7 @@ import org.springframework.context.annotation.Import;
 @Import({ServiceConfiguration.class, MessageConfiguration.class, FieldConfiguration.class})
 public class ProtoMapperAutoConfiguration {
     @Bean
-    static GrpcServiceDiscoverer grpcServiceDiscoverer(
-            com.gerardnantel.grpc.service.RpcServiceFactory serviceFactory
-    ) {
+    static GrpcServiceDiscoverer grpcServiceDiscoverer(RpcServiceFactory serviceFactory) {
         return new GrpcServiceDiscoverer(serviceFactory);
     }
 }
