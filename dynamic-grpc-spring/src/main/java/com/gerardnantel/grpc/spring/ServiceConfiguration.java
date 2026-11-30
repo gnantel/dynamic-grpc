@@ -1,32 +1,42 @@
-package com.gerardnantel.grpc.service;
+package com.gerardnantel.grpc.spring;
 
 import com.gerardnantel.grpc.field.FieldMetadataFactory;
 import com.gerardnantel.grpc.message.MessageMarshallerFactory;
 import com.gerardnantel.grpc.message.MessageMetadataRegistry;
 import com.gerardnantel.grpc.message.MessageParserRegistryPopulator;
 import com.gerardnantel.grpc.message.MessageWriterRegistryPopulator;
+import com.gerardnantel.grpc.service.RpcServiceFactory;
+import com.gerardnantel.grpc.service.ServerServiceDefinitionFactory;
+import com.gerardnantel.grpc.service.ServiceComponents;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 
 /**
- * Creates components for dynamic gRPC service binding.
+ * Configures Spring beans for dynamic service binding.
  */
-public class ServiceConfiguration {
-    public RpcServiceFactory serviceFactory(
+@Configuration
+class ServiceConfiguration {
+    private final ServiceComponents components = new ServiceComponents();
+
+    @Bean
+    ServerServiceDefinitionFactory serverServiceDefinitionFactory(MessageMarshallerFactory messageMarshallerFactory) {
+        return components.serverServiceDefinitionFactory(messageMarshallerFactory);
+    }
+
+    @Bean
+    RpcServiceFactory serviceFactory(
             MessageMetadataRegistry messageMetadataRegistry,
             FieldMetadataFactory fieldMetadataFactory,
             MessageParserRegistryPopulator messageParserRegistryPopulator,
             MessageWriterRegistryPopulator messageWriterRegistryPopulator,
             ServerServiceDefinitionFactory serverServiceDefinitionFactory
     ) {
-        return new RpcServiceFactory(
+        return components.serviceFactory(
                 messageMetadataRegistry,
                 fieldMetadataFactory,
                 messageParserRegistryPopulator,
                 messageWriterRegistryPopulator,
                 serverServiceDefinitionFactory
         );
-    }
-
-    public ServerServiceDefinitionFactory serverServiceDefinitionFactory(MessageMarshallerFactory messageMarshallerFactory) {
-        return new ServerServiceDefinitionFactory(messageMarshallerFactory);
     }
 }

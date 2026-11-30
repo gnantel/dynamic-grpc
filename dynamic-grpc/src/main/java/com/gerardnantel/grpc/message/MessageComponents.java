@@ -6,7 +6,7 @@ import com.gerardnantel.grpc.field.serializer.FieldSerializerFactory;
 /**
  * Creates components for message parsing, writing, metadata, and marshalling.
  */
-public class MessageConfiguration {
+public class MessageComponents {
     public MessageParserRegistry messageParserRegistry() {
         return new MessageParserRegistry();
     }

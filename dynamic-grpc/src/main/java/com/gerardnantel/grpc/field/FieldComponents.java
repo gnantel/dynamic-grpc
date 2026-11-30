@@ -13,9 +13,13 @@ import com.google.protobuf.ExtensionRegistryLite;
 /**
  * Creates components for protobuf field parsing and serialization.
  */
-public class FieldConfiguration {
-    public FieldParserFactory fieldParserFactory(FieldReaderFactory fieldReaderFactory, FieldSetterFactory fieldSetterFactory) {
-        return new FieldParserFactory(fieldReaderFactory, fieldSetterFactory);
+public class FieldComponents {
+    public FieldMetadataFactory fieldMetadataFactory() {
+        return new FieldMetadataFactory();
+    }
+
+    public FieldSetterFactory fieldSetterFactory() {
+        return new FieldSetterFactory();
     }
 
     public FieldReaderFactory fieldReaderFactory(MessageParserRegistry messageParserRegistry) {
@@ -23,8 +27,12 @@ public class FieldConfiguration {
         return new FieldReaderFactory(messageParserRegistry, ExtensionRegistryLite.getEmptyRegistry());
     }
 
-    public FieldSetterFactory fieldSetterFactory() {
-        return new FieldSetterFactory();
+    public FieldParserFactory fieldParserFactory(FieldReaderFactory fieldReaderFactory, FieldSetterFactory fieldSetterFactory) {
+        return new FieldParserFactory(fieldReaderFactory, fieldSetterFactory);
+    }
+
+    public FieldWriterFactory fieldWriterFactory(MessageWriterRegistry messageWriterRegistry) {
+        return new FieldWriterFactory(messageWriterRegistry);
     }
 
     public FieldSerializerFactory fieldSerializerFactory(
@@ -32,13 +40,5 @@ public class FieldConfiguration {
             FieldWriterFactory fieldWriterFactory
     ) {
         return new FieldSerializerFactory(messageMetadataRegistry, fieldWriterFactory);
-    }
-
-    public FieldWriterFactory fieldWriterFactory(MessageWriterRegistry messageWriterRegistry) {
-        return new FieldWriterFactory(messageWriterRegistry);
-    }
-
-    public FieldMetadataFactory fieldMetadataFactory() {
-        return new FieldMetadataFactory();
     }
 }

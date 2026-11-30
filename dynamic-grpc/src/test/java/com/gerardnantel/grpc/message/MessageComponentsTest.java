@@ -8,11 +8,11 @@ import org.junit.Test;
 /**
  * Verifies shared message components created for plain-Java mapping.
  */
-public class MessageConfigurationTest {
+public class MessageComponentsTest {
     @Test
     public void parserFactoryUsesProvidedRegistryForAnyValues() throws Exception {
         MessageParserRegistry registry = new MessageParserRegistry();
-        MessageParserFactory parserFactory = new MessageConfiguration().messageParserFactory(registry);
+        MessageParserFactory parserFactory = new MessageComponents().messageParserFactory(registry);
 
         AnyAwareMessageFactory messageFactory = ReflectedFieldAccess.read(
                 parserFactory,
