@@ -7,7 +7,7 @@ import java.io.IOException;
  * Writes Java enum ordinals as protobuf enum numbers.
  */
 @SuppressWarnings("EnumOrdinal")
-public class EnumFieldWriter<E extends Enum<E>> implements IFieldWriter<E> {
+class EnumFieldWriter<E extends Enum<E>> implements IFieldWriter<E> {
     private final E defaultValue;
 
     EnumFieldWriter(Class<E> enumType) {

@@ -9,7 +9,7 @@ import java.io.IOException;
 /**
  * Reads the embedded message payload from a protobuf Any field.
  */
-public class AnyMessageFieldReader<MessageType> implements IFieldReader<MessageType> {
+class AnyMessageFieldReader<MessageType> implements IFieldReader<MessageType> {
     private final MessageParser<MessageType> parser;
     private final ExtensionRegistryLite extensionRegistry;
 
@@ -25,9 +25,5 @@ public class AnyMessageFieldReader<MessageType> implements IFieldReader<MessageT
         // the entire byte array
         ProtoMessageLite<MessageType> message = parser.parsePartialFrom(input, extensionRegistry);
         return message.getParsedInstance();
-    }
-
-    public MessageParser<MessageType> getParser() {
-        return parser;
     }
 }

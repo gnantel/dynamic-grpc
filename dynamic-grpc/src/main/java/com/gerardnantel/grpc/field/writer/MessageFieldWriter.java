@@ -7,7 +7,7 @@ import java.io.IOException;
 /**
  * Writes nested Java messages using length-delimited protobuf encoding.
  */
-public class MessageFieldWriter<MessageType> implements IFieldWriter<MessageType> {
+class MessageFieldWriter<MessageType> implements IFieldWriter<MessageType> {
     private final MessageWriter<MessageType> messageWriter;
 
     MessageFieldWriter(MessageWriter<MessageType> messageWriter) {

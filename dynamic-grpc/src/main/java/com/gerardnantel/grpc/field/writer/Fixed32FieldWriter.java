@@ -6,7 +6,7 @@ import java.io.IOException;
 /**
  * Writes Java values using protobuf fixed32 encoding.
  */
-public class Fixed32FieldWriter implements IFieldWriter<Integer> {
+class Fixed32FieldWriter implements IFieldWriter<Integer> {
     @Override
     public Integer getDefaultValue() {
         return 0;

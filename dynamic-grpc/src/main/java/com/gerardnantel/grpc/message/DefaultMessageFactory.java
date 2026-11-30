@@ -3,7 +3,7 @@ package com.gerardnantel.grpc.message;
 /**
  * Creates mapped message instances through their no-argument constructors.
  */
-public class DefaultMessageFactory implements IMessageFactory {
+class DefaultMessageFactory implements IMessageFactory {
     @Override
     public <MessageType> MessageType createDefaultInstance(Class<MessageType> messageType) {
         try {

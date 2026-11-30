@@ -6,7 +6,7 @@ import java.io.IOException;
 /**
  * Writes Java values using protobuf sint32 encoding.
  */
-public class SInt32FieldWriter implements IFieldWriter<Integer> {
+class SInt32FieldWriter implements IFieldWriter<Integer> {
     @Override
     public Integer getDefaultValue() {
         return 0;

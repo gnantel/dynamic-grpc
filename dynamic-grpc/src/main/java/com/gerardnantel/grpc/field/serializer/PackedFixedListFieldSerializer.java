@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * Serializes fixed-width repeated values using packed protobuf encoding.
  */
-public class PackedFixedListFieldSerializer<ElementType> implements IFieldSerializer {
+class PackedFixedListFieldSerializer<ElementType> implements IFieldSerializer {
     private final FieldValueReader<List<ElementType>> fieldReader;
     private final int fieldNumber;
     private final IFieldWriter<ElementType> elementWriter;

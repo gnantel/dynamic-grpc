@@ -6,7 +6,7 @@ import java.io.IOException;
 /**
  * Writes Java values using protobuf uint64 encoding.
  */
-public class UInt64FieldWriter implements IFieldWriter<Long> {
+class UInt64FieldWriter implements IFieldWriter<Long> {
     @Override
     public Long getDefaultValue() {
         return 0L;

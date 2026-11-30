@@ -6,7 +6,7 @@ import java.io.IOException;
 /**
  * Writes Java values using protobuf double encoding.
  */
-public class DoubleFieldWriter implements IFieldWriter<Double> {
+class DoubleFieldWriter implements IFieldWriter<Double> {
     @Override
     public Double getDefaultValue() {
         return 0.0;
