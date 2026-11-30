@@ -15,7 +15,7 @@ import org.springframework.context.annotation.Import;
 @Configuration
 @ConditionalOnProperty(value = "test.server", havingValue = "dynamic")
 @Import({GrpcServerAutoConfiguration.class, GrpcServerFactoryAutoConfiguration.class})
-public class DynamicServiceTestConfiguration {
+class DynamicServiceTestConfiguration {
     @Bean
     public TestService testService() {
         return new TestService();

@@ -13,7 +13,7 @@ import org.springframework.context.annotation.Import;
 @Configuration
 @ConditionalOnProperty(value = "test.server", havingValue = "generated")
 @Import({GrpcServerAutoConfiguration.class, GrpcServerFactoryAutoConfiguration.class})
-public class GeneratedServiceTestConfiguration {
+class GeneratedServiceTestConfiguration {
     //    @Bean
     //    public GeneratedServiceTestRunner generatedServiceTestRunner(ApplicationContext applicationContext,
     //                                                                 GeneratedService generatedService) {

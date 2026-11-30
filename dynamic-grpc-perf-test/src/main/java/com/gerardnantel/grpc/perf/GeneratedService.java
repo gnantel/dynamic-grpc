@@ -10,7 +10,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
  */
 @GrpcService
 @ConditionalOnProperty(value = "test.server", havingValue = "generated")
-public class GeneratedService extends TestGrpc.TestImplBase {
+class GeneratedService extends TestGrpc.TestImplBase {
     @Override
     public void testUnary(TestMessage request, io.grpc.stub.StreamObserver<TestMessage> responseObserver) {
         try {

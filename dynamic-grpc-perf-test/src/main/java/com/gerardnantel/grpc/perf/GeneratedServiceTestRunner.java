@@ -10,7 +10,7 @@ import org.springframework.context.ApplicationContext;
 /**
  * Measures request handling through the generated gRPC service.
  */
-public class GeneratedServiceTestRunner implements ApplicationRunner {
+class GeneratedServiceTestRunner implements ApplicationRunner {
     private final ApplicationContext applicationContext;
     private final GeneratedService generatedService;
     private final IMessageGenerator<TestMessage> messageGenerator;
