@@ -18,7 +18,7 @@ class AnyAwareMessageFactory implements IMessageFactory {
     @SuppressWarnings("unchecked")
     public <MessageType> MessageType createDefaultInstance(Class<MessageType> messageType) {
         if (messageType == Any.class) {
-            return (MessageType) new ParsedAny(messageParserRegistry);
+            return (MessageType) new RegistryBackedAny(messageParserRegistry);
         }
         return delegateMessageFactory.createDefaultInstance(messageType);
     }
