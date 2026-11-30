@@ -22,9 +22,9 @@ import com.gerardnantel.grpc.service.ServiceConfiguration;
 import io.grpc.BindableService;
 
 /**
- * TODO: To be documented and improved. For non-Spring users...
+ * Creates bindable gRPC services from annotated Java service objects.
  */
-public class ProtoMapper {
+public final class ProtoMapper {
     private final RpcServiceFactory serviceFactory;
 
     public ProtoMapper() {
