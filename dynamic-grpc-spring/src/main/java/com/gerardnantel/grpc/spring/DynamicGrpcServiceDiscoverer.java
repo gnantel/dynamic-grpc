@@ -14,14 +14,14 @@ import org.springframework.grpc.server.service.GrpcServiceSpec;
  */
 class DynamicGrpcServiceDiscoverer implements org.springframework.grpc.server.service.GrpcServiceDiscoverer {
     private final ApplicationContext applicationContext;
-    private final DefaultGrpcServiceDiscoverer defaultDiscoverer;
     private final RpcServiceFactory serviceFactory;
+    private final DefaultGrpcServiceDiscoverer defaultDiscoverer;
     private List<GrpcServiceSpec> services;
 
     DynamicGrpcServiceDiscoverer(ApplicationContext applicationContext, RpcServiceFactory serviceFactory) {
         this.applicationContext = applicationContext;
-        defaultDiscoverer = new DefaultGrpcServiceDiscoverer(applicationContext);
         this.serviceFactory = serviceFactory;
+        defaultDiscoverer = new DefaultGrpcServiceDiscoverer(applicationContext);
     }
 
     @Override
@@ -33,16 +33,20 @@ class DynamicGrpcServiceDiscoverer implements org.springframework.grpc.server.se
     }
 
     private List<GrpcServiceSpec> discoverServices() {
-        return Stream.concat(discoverSpringServices(), discoverDynamicServices()).toList();
+        return Stream.concat(discoverBindableServices(), discoverAnnotatedDynamicServices()).toList();
     }
 
-    private Stream<GrpcServiceSpec> discoverSpringServices() {
+    private Stream<GrpcServiceSpec> discoverBindableServices() {
         return defaultDiscoverer.findServices()
                 .stream()
                 .filter(this::isNotActivationService);
     }
 
-    private Stream<GrpcServiceSpec> discoverDynamicServices() {
+    private boolean isNotActivationService(GrpcServiceSpec serviceSpec) {
+        return !(serviceSpec.service() instanceof GrpcServerActivationService);
+    }
+
+    private Stream<GrpcServiceSpec> discoverAnnotatedDynamicServices() {
         return applicationContext.getBeansWithAnnotation(GrpcService.class)
                 .values()
                 .stream()
@@ -50,16 +54,12 @@ class DynamicGrpcServiceDiscoverer implements org.springframework.grpc.server.se
                 .map(this::createServiceSpec);
     }
 
-    private boolean isNotActivationService(GrpcServiceSpec serviceSpec) {
-        return !(serviceSpec.service() instanceof GrpcServerActivationService);
-    }
-
     private boolean isNotBindableService(Object service) {
         return !(service instanceof BindableService);
     }
 
     private GrpcServiceSpec createServiceSpec(Object service) {
-        return new GrpcServiceSpec(new SpringRpcService(serviceFactory, service), null);
+        return new GrpcServiceSpec(new SpringRpcService(serviceFactory.create(service)), null);
     }
 
     @Override

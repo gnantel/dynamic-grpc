@@ -10,6 +10,11 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 @ConditionalOnProperty(value = "test.server", havingValue = "generated")
 class GeneratedServiceTestConfiguration {
+    @Bean
+    GeneratedService generatedService() {
+        return new GeneratedService();
+    }
+
     //    @Bean
     //    public GeneratedServiceTestRunner generatedServiceTestRunner(ApplicationContext applicationContext,
     //                                                                 GeneratedService generatedService) {
