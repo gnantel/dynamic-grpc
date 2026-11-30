@@ -14,19 +14,14 @@
 
     <artifactId>dynamic-grpc-spring</artifactId>
 
-    <properties>
-        <!-- Spring Framework 5.1 cannot inspect Java 17 configuration bytecode; remove after #68. -->
-        <maven.compiler.release>11</maven.compiler.release>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>com.gerardnantel</groupId>
             <artifactId>dynamic-grpc</artifactId>
         </dependency>
         <dependency>
-            <groupId>net.devh</groupId>
-            <artifactId>grpc-server-spring-boot-starter</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-grpc-server</artifactId>
         </dependency>
         <dependency>
             <groupId>com.gerardnantel</groupId>

@@ -1,42 +1,31 @@
 package com.gerardnantel.grpc.test;
 
-import com.gerardnantel.grpc.spring.ProtoMapperAutoConfiguration;
 import com.gerardnantel.grpc.test.generated.TestGrpc;
 import com.gerardnantel.grpc.test.generated.TestMessage;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
-import net.devh.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration;
-import net.devh.boot.grpc.server.autoconfigure.GrpcServerFactoryAutoConfiguration;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit4.SpringRunner;
 
 /**
  * Provides the shared Spring gRPC server and client used by mapping integration tests.
  */
-@RunWith(SpringRunner.class)
 @SpringBootTest(
-        classes = {
-                GrpcServerAutoConfiguration.class,
-                GrpcServerFactoryAutoConfiguration.class,
-                ProtoMapperAutoConfiguration.class,
-                TestConfiguration.class
-        },
+        classes = TestConfiguration.class,
         webEnvironment = SpringBootTest.WebEnvironment.NONE
 )
 abstract class SpringGrpcIntegrationTest {
     private ManagedChannel managedChannel;
     private TestGrpc.TestBlockingStub client;
 
-    @Before
+    @BeforeEach
     public void runBeforeEachTest() {
         managedChannel = ManagedChannelBuilder.forAddress("localhost", 9090).usePlaintext().build();
         client = TestGrpc.newBlockingStub(managedChannel);
     }
 
-    @After
+    @AfterEach
     public void runAfterEachTest() {
         managedChannel.shutdown();
     }
