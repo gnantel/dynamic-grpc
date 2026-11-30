@@ -18,7 +18,7 @@ import org.springframework.context.annotation.Import;
 @Import({ServiceConfiguration.class, MessageConfiguration.class, FieldConfiguration.class})
 public class ProtoMapperAutoConfiguration {
     @Bean
-    public static GrpcServiceDiscoverer grpcServiceDiscoverer(RpcServiceFactory serviceFactory) {
+    static GrpcServiceDiscoverer grpcServiceDiscoverer(RpcServiceFactory serviceFactory) {
         return new GrpcServiceDiscoverer(serviceFactory);
     }
 }
