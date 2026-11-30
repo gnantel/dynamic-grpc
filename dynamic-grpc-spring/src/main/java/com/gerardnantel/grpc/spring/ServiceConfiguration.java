@@ -16,11 +16,6 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 class ServiceConfiguration {
     @Bean
-    ServerServiceDefinitionFactory serverServiceDefinitionFactory(MessageMarshallerFactory messageMarshallerFactory) {
-        return new ServerServiceDefinitionFactory(messageMarshallerFactory);
-    }
-
-    @Bean
     RpcServiceFactory serviceFactory(
             MessageMetadataRegistry messageMetadataRegistry,
             FieldMetadataFactory fieldMetadataFactory,
@@ -35,5 +30,10 @@ class ServiceConfiguration {
                 messageWriterRegistryPopulator,
                 serverServiceDefinitionFactory
         );
+    }
+
+    @Bean
+    ServerServiceDefinitionFactory serverServiceDefinitionFactory(MessageMarshallerFactory messageMarshallerFactory) {
+        return new ServerServiceDefinitionFactory(messageMarshallerFactory);
     }
 }

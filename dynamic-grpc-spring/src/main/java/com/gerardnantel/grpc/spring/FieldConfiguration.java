@@ -19,13 +19,8 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 class FieldConfiguration {
     @Bean
-    FieldMetadataFactory fieldMetadataFactory() {
-        return new FieldMetadataFactory();
-    }
-
-    @Bean
-    FieldSetterFactory fieldSetterFactory() {
-        return new FieldSetterFactory();
+    FieldParserFactory fieldParserFactory(FieldReaderFactory fieldReaderFactory, FieldSetterFactory fieldSetterFactory) {
+        return new FieldParserFactory(fieldReaderFactory, fieldSetterFactory);
     }
 
     @Bean
@@ -34,13 +29,8 @@ class FieldConfiguration {
     }
 
     @Bean
-    FieldParserFactory fieldParserFactory(FieldReaderFactory fieldReaderFactory, FieldSetterFactory fieldSetterFactory) {
-        return new FieldParserFactory(fieldReaderFactory, fieldSetterFactory);
-    }
-
-    @Bean
-    FieldWriterFactory fieldWriterFactory(MessageWriterRegistry messageWriterRegistry) {
-        return new FieldWriterFactory(messageWriterRegistry);
+    FieldSetterFactory fieldSetterFactory() {
+        return new FieldSetterFactory();
     }
 
     @Bean
@@ -49,5 +39,15 @@ class FieldConfiguration {
             FieldWriterFactory fieldWriterFactory
     ) {
         return new FieldSerializerFactory(messageMetadataRegistry, fieldWriterFactory);
+    }
+
+    @Bean
+    FieldWriterFactory fieldWriterFactory(MessageWriterRegistry messageWriterRegistry) {
+        return new FieldWriterFactory(messageWriterRegistry);
+    }
+
+    @Bean
+    FieldMetadataFactory fieldMetadataFactory() {
+        return new FieldMetadataFactory();
     }
 }

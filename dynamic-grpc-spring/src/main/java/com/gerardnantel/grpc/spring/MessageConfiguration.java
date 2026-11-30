@@ -19,8 +19,11 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 class MessageConfiguration {
     @Bean
-    MessageParserRegistry messageParserRegistry() {
-        return new MessageParserRegistry();
+    MessageMarshallerFactory messageMarshallerFactory(
+            MessageParserRegistry messageParserRegistry,
+            MessageWriterRegistry messageWriterRegistry
+    ) {
+        return new MessageMarshallerFactory(messageParserRegistry, messageWriterRegistry);
     }
 
     @Bean
@@ -29,26 +32,8 @@ class MessageConfiguration {
     }
 
     @Bean
-    MessageWriterFactory messageWriterFactory() {
-        return new MessageWriterFactory();
-    }
-
-    @Bean
-    MessageWriterRegistry messageWriterRegistry() {
-        return new MessageWriterRegistry();
-    }
-
-    @Bean
-    MessageMetadataRegistry messageMetadataRegistry() {
-        return new MessageMetadataRegistry();
-    }
-
-    @Bean
-    MessageMarshallerFactory messageMarshallerFactory(
-            MessageParserRegistry messageParserRegistry,
-            MessageWriterRegistry messageWriterRegistry
-    ) {
-        return new MessageMarshallerFactory(messageParserRegistry, messageWriterRegistry);
+    MessageParserRegistry messageParserRegistry() {
+        return new MessageParserRegistry();
     }
 
     @Bean
@@ -67,6 +52,16 @@ class MessageConfiguration {
     }
 
     @Bean
+    MessageWriterFactory messageWriterFactory() {
+        return new MessageWriterFactory();
+    }
+
+    @Bean
+    MessageWriterRegistry messageWriterRegistry() {
+        return new MessageWriterRegistry();
+    }
+
+    @Bean
     MessageWriterRegistryPopulator messageWriterRegistryPopulator(
             MessageMetadataRegistry messageMetadataRegistry,
             MessageWriterFactory messageWriterFactory,
@@ -79,5 +74,10 @@ class MessageConfiguration {
                 messageWriterRegistry,
                 fieldSerializerFactory
         );
+    }
+
+    @Bean
+    MessageMetadataRegistry messageMetadataRegistry() {
+        return new MessageMetadataRegistry();
     }
 }
