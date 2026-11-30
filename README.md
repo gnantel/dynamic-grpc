@@ -11,8 +11,8 @@ the resulting service.
 
 ## Requirements
 
-- JDK 21 to build the repository
-- Java 8 source and bytecode compatibility for the current library
+- JDK 17 or newer to build and run the library; development pins JDK 21
+- Java 17 source and bytecode compatibility for the current library
 - Maven 3.9
 
 Install the pinned development tools with [mise](https://mise.jdx.dev/), then

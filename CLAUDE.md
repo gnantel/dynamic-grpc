@@ -6,7 +6,7 @@ Maps annotated Java classes to dynamic gRPC services and protobuf messages.
 
 - Install the pinned tools: `mise trust && mise install`
 - Install the Git hooks: `mise exec -- lefthook install`
-- The build uses JDK 21 while Maven targets Java 8 bytecode.
+- The build uses JDK 21 while Maven targets Java 17 bytecode.
 - The Maven reactor root is `dynamic-grpc-parent/pom.xml`.
 
 ## Commands
