@@ -28,7 +28,7 @@
         <java.version>1.8</java.version>
         <maven.compiler.release>8</maven.compiler.release>
 
-        <grpc.version>1.20.0</grpc.version>
+        <grpc.version>1.84.1</grpc.version>
         <grpc-spring-boot-starter.version>2.4.0.RELEASE</grpc-spring-boot-starter.version>
         <checkstyle.version>14.4.0</checkstyle.version>
         <eclipse-jdt.version>4.37</eclipse-jdt.version>
