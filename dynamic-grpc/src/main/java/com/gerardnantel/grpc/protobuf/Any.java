@@ -5,13 +5,14 @@ import com.gerardnantel.grpc.ProtoMessage;
 import com.gerardnantel.grpc.message.ProtoMessageLite;
 import com.gerardnantel.grpc.message.MessageParser;
 import com.gerardnantel.grpc.message.MessageParserRegistry;
+import com.gerardnantel.grpc.message.ParsedAny;
 import com.google.protobuf.InvalidProtocolBufferException;
 
 /**
  * Provides access to a protobuf Any value's type URL, encoded bytes, and decoded value.
  */
 @ProtoMessage(url = "google.protobuf.Any")
-public class Any {
+public sealed class Any permits ParsedAny {
     @ProtoField(1)
     private String typeUrl;
 
@@ -19,6 +20,18 @@ public class Any {
     private byte[] rawBytes;
 
     private MessageParserRegistry messageParserRegistry;
+
+    public Any() {
+    }
+
+    public Any(String typeUrl, byte[] rawBytes) {
+        this.typeUrl = typeUrl;
+        this.rawBytes = rawBytes;
+    }
+
+    protected Any(MessageParserRegistry messageParserRegistry) {
+        this.messageParserRegistry = messageParserRegistry;
+    }
 
     public String getTypeUrl() {
         return typeUrl;

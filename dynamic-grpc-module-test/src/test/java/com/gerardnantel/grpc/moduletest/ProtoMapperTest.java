@@ -7,6 +7,7 @@ import com.gerardnantel.grpc.GrpcService;
 import com.gerardnantel.grpc.ProtoField;
 import com.gerardnantel.grpc.ProtoMessage;
 import com.gerardnantel.grpc.mapper.ProtoMapper;
+import com.gerardnantel.grpc.protobuf.Any;
 import io.grpc.BindableService;
 import io.grpc.CallOptions;
 import io.grpc.ManagedChannel;
@@ -28,15 +29,20 @@ public class ProtoMapperTest {
         MethodDescriptor<PlainJavaEchoMessage, PlainJavaEchoMessage> methodDescriptor = getOnlyMethodDescriptor(service);
         Server server = ServerBuilder.forPort(0).directExecutor().addService(service).build().start();
         ManagedChannel channel = ManagedChannelBuilder.forAddress("localhost", server.getPort()).usePlaintext().build();
+        Any any = new Any(
+                "type.googleapis.com/" + PlainJavaAnyPayload.class.getName(),
+                new byte[] {10, 6, 'n', 'e', 's', 't', 'e', 'd'}
+        );
 
         try {
             PlainJavaEchoMessage response = ClientCalls.blockingUnaryCall(
                     channel,
                     methodDescriptor,
                     CallOptions.DEFAULT,
-                    new PlainJavaEchoMessage("hello")
+                    new PlainJavaEchoMessage("hello", any, new PlainJavaAnyPayload("registered"))
             );
             assertEquals("hello", response.text);
+            assertEquals("nested", response.any.getValue(PlainJavaAnyPayload.class).text);
         } finally {
             channel.shutdownNow();
             server.shutdownNow();
@@ -60,10 +66,35 @@ public class ProtoMapperTest {
         @ProtoField(1)
         private String text;
 
+        @ProtoField(2)
+        private Any any;
+
+        @ProtoField(3)
+        @SuppressWarnings("UnusedVariable")
+        private PlainJavaAnyPayload registeredPayload;
+
         public PlainJavaEchoMessage() {
         }
 
-        PlainJavaEchoMessage(String text) {
+        PlainJavaEchoMessage(String text, Any any, PlainJavaAnyPayload registeredPayload) {
+            this.text = text;
+            this.any = any;
+            this.registeredPayload = registeredPayload;
+        }
+    }
+
+    /**
+     * Provides the mapped payload decoded from the protobuf Any value.
+     */
+    @ProtoMessage
+    public static class PlainJavaAnyPayload {
+        @ProtoField(1)
+        private String text;
+
+        public PlainJavaAnyPayload() {
+        }
+
+        PlainJavaAnyPayload(String text) {
             this.text = text;
         }
     }
