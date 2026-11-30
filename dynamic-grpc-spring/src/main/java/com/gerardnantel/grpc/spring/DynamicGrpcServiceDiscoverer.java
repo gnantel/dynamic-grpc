@@ -39,10 +39,10 @@ class DynamicGrpcServiceDiscoverer implements org.springframework.grpc.server.se
     private Stream<GrpcServiceSpec> discoverBindableServices() {
         return defaultDiscoverer.findServices()
                 .stream()
-                .filter(this::isNotActivationService);
+                .filter(DynamicGrpcServiceDiscoverer::isNotActivationService);
     }
 
-    private boolean isNotActivationService(GrpcServiceSpec serviceSpec) {
+    private static boolean isNotActivationService(GrpcServiceSpec serviceSpec) {
         return !(serviceSpec.service() instanceof GrpcServerActivationService);
     }
 
@@ -50,11 +50,11 @@ class DynamicGrpcServiceDiscoverer implements org.springframework.grpc.server.se
         return applicationContext.getBeansWithAnnotation(GrpcService.class)
                 .values()
                 .stream()
-                .filter(this::isNotBindableService)
+                .filter(DynamicGrpcServiceDiscoverer::isNotBindableService)
                 .map(this::createServiceSpec);
     }
 
-    private boolean isNotBindableService(Object service) {
+    private static boolean isNotBindableService(Object service) {
         return !(service instanceof BindableService);
     }
 
