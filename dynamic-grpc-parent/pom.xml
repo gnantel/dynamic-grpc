@@ -37,8 +37,7 @@
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
         <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
         <maven.minimum.version>3.9.0</maven.minimum.version>
-        <os-maven-plugin.version>1.6.2</os-maven-plugin.version>
-        <protobuf-maven-plugin.version>0.6.1</protobuf-maven-plugin.version>
+        <protobuf-maven-plugin.version>5.1.12</protobuf-maven-plugin.version>
         <protoc.version>3.7.1</protoc.version>
         <spotless-maven-plugin.version>3.11.0</spotless-maven-plugin.version>
     </properties>
@@ -169,17 +168,20 @@
                     </executions>
                 </plugin>
                 <plugin>
-                    <groupId>org.xolstice.maven.plugins</groupId>
+                    <groupId>io.github.ascopes</groupId>
                     <artifactId>protobuf-maven-plugin</artifactId>
                     <version>${protobuf-maven-plugin.version}</version>
                     <configuration>
-                        <protocArtifact>
-                            com.google.protobuf:protoc:${protoc.version}:exe:${os.detected.classifier}
-                        </protocArtifact>
-                        <pluginId>grpc-java</pluginId>
-                        <pluginArtifact>
-                            io.grpc:protoc-gen-grpc-java:${grpc.version}:exe:${os.detected.classifier}
-                        </pluginArtifact>
+                        <protoc kind="binary-maven">
+                            <version>${protoc.version}</version>
+                        </protoc>
+                        <plugins>
+                            <plugin kind="binary-maven">
+                                <groupId>io.grpc</groupId>
+                                <artifactId>protoc-gen-grpc-java</artifactId>
+                                <version>${grpc.version}</version>
+                            </plugin>
+                        </plugins>
                     </configuration>
                 </plugin>
             </plugins>
