@@ -18,7 +18,7 @@ import org.springframework.core.env.Environment;
  */
 @Configuration
 @ConditionalOnProperty(value = "test.client", havingValue = "generated")
-public class GeneratedClientConfiguration {
+class GeneratedClientConfiguration {
     @Autowired
     private Environment environment;
 
