@@ -212,8 +212,9 @@ starts and calls a Netty-backed service without a Spring application context.
 
 ### Java modules
 
-Named-module consumers require the core module and open mapped message packages
-for reflective construction and field access:
+Classpath consumers and applications in the unnamed module need no JPMS
+configuration. Named-module consumers require the core module and open mapped
+message packages for reflective construction and field access:
 
 ```java
 module example.application {
