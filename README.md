@@ -176,9 +176,9 @@ but full streaming integration coverage is tracked by
 
 ## Plain Java usage
 
-`ProtoMapper` creates an `io.grpc.BindableService` from an annotated service
-instance. A server transport must also be present; the current gRPC baseline
-can use Netty:
+`com.gerardnantel.grpc.mapper.ProtoMapper` creates an
+`io.grpc.BindableService` from an annotated service instance. A server
+transport must also be present; the current gRPC baseline can use Netty:
 
 ```xml
 <dependency>
@@ -209,6 +209,28 @@ Server server = ServerBuilder.forPort(9090)
 The application owns the gRPC server lifecycle. The core library has no Spring
 runtime dependency, and this call path is verified by an executable test that
 starts and calls a Netty-backed service without a Spring application context.
+
+### Java modules
+
+Classpath consumers and applications in the unnamed module need no JPMS
+configuration. Named-module consumers require the core module and open mapped
+message packages for reflective construction and field access:
+
+```java
+module example.application {
+    requires com.gerardnantel.grpc;
+
+    opens example.messages to com.gerardnantel.grpc;
+    opens example.services to com.gerardnantel.grpc;
+}
+```
+
+Open every package containing mapped message fields or annotated service
+methods so the mapper can perform reflective construction, field access, and
+method invocation. The core module exports only `com.gerardnantel.grpc.mapper` and
+`com.gerardnantel.grpc.protobuf`. Annotation types remain in the transitive
+`com.gerardnantel.grpc.annotations` module. Parser, serializer, metadata, and
+service implementation packages are not exported.
 
 ## Spring Boot usage
 

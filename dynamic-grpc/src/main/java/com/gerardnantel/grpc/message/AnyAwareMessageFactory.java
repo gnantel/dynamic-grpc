@@ -1,11 +1,23 @@
 package com.gerardnantel.grpc.message;
 
-import com.gerardnantel.grpc.field.Any;
+import com.gerardnantel.grpc.protobuf.Any;
+import java.lang.reflect.Field;
 
 /**
  * Creates message instances with parser-registry access for protobuf Any fields.
  */
 class AnyAwareMessageFactory implements IMessageFactory {
+    private static final Field MESSAGE_PARSER_REGISTRY_FIELD;
+
+    static {
+        try {
+            MESSAGE_PARSER_REGISTRY_FIELD = Any.class.getDeclaredField("messageParserRegistry");
+            MESSAGE_PARSER_REGISTRY_FIELD.setAccessible(true);
+        } catch (NoSuchFieldException e) {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
+
     private final MessageParserRegistry messageParserRegistry;
     private final IMessageFactory delegateMessageFactory;
 
@@ -25,7 +37,15 @@ class AnyAwareMessageFactory implements IMessageFactory {
 
     private Any createAnyInstance(Class<Any> messageType) {
         Any any = delegateMessageFactory.createDefaultInstance(messageType);
-        any.setMessageParserRegistry(messageParserRegistry);
+        setMessageParserRegistry(any);
         return any;
+    }
+
+    private void setMessageParserRegistry(Any any) {
+        try {
+            MESSAGE_PARSER_REGISTRY_FIELD.set(any, messageParserRegistry);
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }

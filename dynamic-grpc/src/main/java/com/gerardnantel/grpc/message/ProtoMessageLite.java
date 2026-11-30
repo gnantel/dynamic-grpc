@@ -1,4 +1,4 @@
-package com.gerardnantel.grpc;
+package com.gerardnantel.grpc.message;
 
 import com.google.protobuf.ByteString;
 import com.google.protobuf.CodedOutputStream;
@@ -16,7 +16,7 @@ import java.io.OutputStream;
 public class ProtoMessageLite<T> implements MessageLite {
     private final T message;
 
-    public ProtoMessageLite(T message) {
+    ProtoMessageLite(T message) {
         this.message = message;
     }
 

@@ -1,4 +1,4 @@
-package com.gerardnantel.grpc;
+package com.gerardnantel.grpc.mapper;
 
 import com.gerardnantel.grpc.field.FieldMetadataFactory;
 import com.gerardnantel.grpc.field.parser.FieldParserFactory;

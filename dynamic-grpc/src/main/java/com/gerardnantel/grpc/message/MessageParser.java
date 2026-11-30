@@ -1,6 +1,5 @@
 package com.gerardnantel.grpc.message;
 
-import com.gerardnantel.grpc.ProtoMessageLite;
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.field.parser.AnyFieldParser;
 import com.gerardnantel.grpc.field.parser.IFieldParser;
