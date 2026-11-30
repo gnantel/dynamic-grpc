@@ -12,4 +12,7 @@ lint:
 test:
     {{maven}} -q test
 
+test-core:
+    {{maven}} -q -pl ../dynamic-grpc-annotations,../dynamic-grpc,../dynamic-grpc-test-fixtures -am test
+
 check: lint test

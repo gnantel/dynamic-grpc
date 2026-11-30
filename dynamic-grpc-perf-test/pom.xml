@@ -14,6 +14,11 @@
 
     <artifactId>dynamic-grpc-perf-test</artifactId>
 
+    <properties>
+        <!-- Spring Boot 2.1 cannot inspect Java 17 application bytecode; remove after #68. -->
+        <maven.compiler.release>11</maven.compiler.release>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
