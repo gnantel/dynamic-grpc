@@ -2,15 +2,39 @@ package com.gerardnantel.grpc.message;
 
 import com.gerardnantel.grpc.field.parser.FieldParserFactory;
 import com.gerardnantel.grpc.field.serializer.FieldSerializerFactory;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 
 /**
- * Provides Spring beans for message parsing, writing, metadata, and marshalling.
+ * Creates components for message parsing, writing, metadata, and marshalling.
  */
-@Configuration
 public class MessageConfiguration {
-    @Bean
+    public MessageParserRegistry messageParserRegistry() {
+        return new MessageParserRegistry();
+    }
+
+    public MessageParserFactory messageParserFactory(MessageParserRegistry messageParserRegistry) {
+        return new MessageParserFactory(anyAwareMessageFactory(messageParserRegistry));
+    }
+
+    private AnyAwareMessageFactory anyAwareMessageFactory(MessageParserRegistry messageParserRegistry) {
+        return new AnyAwareMessageFactory(messageParserRegistry, defaultMessageFactory());
+    }
+
+    private DefaultMessageFactory defaultMessageFactory() {
+        return new DefaultMessageFactory();
+    }
+
+    public MessageWriterFactory messageWriterFactory() {
+        return new MessageWriterFactory();
+    }
+
+    public MessageWriterRegistry messageWriterRegistry() {
+        return new MessageWriterRegistry();
+    }
+
+    public MessageMetadataRegistry messageMetadataRegistry() {
+        return new MessageMetadataRegistry();
+    }
+
     public MessageMarshallerFactory messageMarshallerFactory(
             MessageParserRegistry messageParserRegistry,
             MessageWriterRegistry messageWriterRegistry
@@ -18,27 +42,6 @@ public class MessageConfiguration {
         return new MessageMarshallerFactory(messageParserRegistry, messageWriterRegistry);
     }
 
-    @Bean
-    public MessageParserFactory messageParserFactory() {
-        return new MessageParserFactory(anyAwareMessageFactory());
-    }
-
-    @Bean
-    public DefaultMessageFactory defaultMessageFactory() {
-        return new DefaultMessageFactory();
-    }
-
-    @Bean
-    public AnyAwareMessageFactory anyAwareMessageFactory() {
-        return new AnyAwareMessageFactory(messageParserRegistry(), defaultMessageFactory());
-    }
-
-    @Bean
-    public MessageParserRegistry messageParserRegistry() {
-        return new MessageParserRegistry();
-    }
-
-    @Bean
     public MessageParserRegistryPopulator messageParserRegistryPopulator(
             MessageMetadataRegistry messageMetadataRegistry,
             MessageParserFactory messageParserFactory,
@@ -48,17 +51,6 @@ public class MessageConfiguration {
         return new MessageParserRegistryPopulator(messageMetadataRegistry, messageParserFactory, messageParserRegistry, fieldParserFactory);
     }
 
-    @Bean
-    public MessageWriterFactory messageWriterFactory() {
-        return new MessageWriterFactory();
-    }
-
-    @Bean
-    public MessageWriterRegistry messageWriterRegistry() {
-        return new MessageWriterRegistry();
-    }
-
-    @Bean
     public MessageWriterRegistryPopulator messageWriterRegistryPopulator(
             MessageMetadataRegistry messageMetadataRegistry,
             MessageWriterFactory messageWriterFactory,
@@ -71,10 +63,5 @@ public class MessageConfiguration {
                 messageWriterRegistry,
                 fieldSerializerFactory
         );
-    }
-
-    @Bean
-    public MessageMetadataRegistry messageMetadataRegistry() {
-        return new MessageMetadataRegistry();
     }
 }

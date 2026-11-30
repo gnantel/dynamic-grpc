@@ -1,7 +1,6 @@
 package com.gerardnantel.grpc.utils;
 
 import java.util.Iterator;
-import org.springframework.lang.NonNull;
 
 /**
  * Stores integer-keyed values in a compact array-backed collection.
@@ -25,7 +24,6 @@ class ArrayBackedIntegerKeyedCollection<T> implements IIntegerKeyedCollection<T>
     }
 
     @Override
-    @NonNull
     public Iterator<T> iterator() {
         return new NullSkippingArrayIterator<>(elements);
     }

@@ -19,8 +19,8 @@
     <modules>
         <module>../dynamic-grpc-annotations</module>
         <module>../dynamic-grpc</module>
+        <module>../dynamic-grpc-spring</module>
         <module>../dynamic-grpc-test-fixtures</module>
-        <module>../dynamic-grpc-test</module>
         <module>../dynamic-grpc-perf-test</module>
     </modules>
 
@@ -56,12 +56,12 @@
             </dependency>
             <dependency>
                 <groupId>com.gerardnantel</groupId>
-                <artifactId>dynamic-grpc-test-fixtures</artifactId>
+                <artifactId>dynamic-grpc-spring</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.gerardnantel</groupId>
-                <artifactId>dynamic-grpc-test</artifactId>
+                <artifactId>dynamic-grpc-test-fixtures</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

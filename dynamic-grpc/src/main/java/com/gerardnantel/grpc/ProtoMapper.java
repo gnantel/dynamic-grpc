@@ -35,8 +35,8 @@ public final class ProtoMapper {
         FieldConfiguration fieldConfiguration = new FieldConfiguration();
 
         MessageConfiguration messageConfiguration = new MessageConfiguration();
-        MessageParserFactory messageParserFactory = messageConfiguration.messageParserFactory();
         MessageParserRegistry messageParserRegistry = messageConfiguration.messageParserRegistry();
+        MessageParserFactory messageParserFactory = messageConfiguration.messageParserFactory(messageParserRegistry);
         MessageWriterFactory messageWriterFactory = messageConfiguration.messageWriterFactory();
         MessageWriterRegistry messageWriterRegistry = messageConfiguration.messageWriterRegistry();
         MessageMetadataRegistry messageMetadataRegistry = messageConfiguration.messageMetadataRegistry();

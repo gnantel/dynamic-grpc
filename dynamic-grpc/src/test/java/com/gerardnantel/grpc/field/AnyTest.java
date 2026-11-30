@@ -7,8 +7,8 @@ import static org.mockito.Mockito.when;
 import com.gerardnantel.grpc.ProtoMessageLite;
 import com.gerardnantel.grpc.message.MessageParser;
 import com.gerardnantel.grpc.message.MessageParserRegistry;
+import com.gerardnantel.grpc.test.ReflectedFieldAccess;
 import org.junit.Test;
-import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * Verifies successful typed access and rejection of mismatched types for decoded protobuf Any values.
@@ -40,8 +40,8 @@ public class AnyTest {
         when(parser.parseFrom(RAW_BYTES)).thenReturn(new ProtoMessageLite<>(value));
 
         Any any = new Any();
-        ReflectionTestUtils.setField(any, "typeUrl", TYPE_URL);
-        ReflectionTestUtils.setField(any, "rawBytes", RAW_BYTES);
+        ReflectedFieldAccess.write(any, "typeUrl", TYPE_URL);
+        ReflectedFieldAccess.write(any, "rawBytes", RAW_BYTES);
         any.setMessageParserRegistry(parserRegistry);
         return any;
     }

@@ -1,9 +1,6 @@
 package com.gerardnantel.grpc.test;
 
-import com.gerardnantel.grpc.ProtoMapperAutoConfiguration;
-import com.gerardnantel.grpc.field.FieldConfiguration;
-import com.gerardnantel.grpc.message.MessageConfiguration;
-import com.gerardnantel.grpc.service.ServiceConfiguration;
+import com.gerardnantel.grpc.spring.ProtoMapperAutoConfiguration;
 import com.gerardnantel.grpc.test.generated.TestGrpc;
 import com.gerardnantel.grpc.test.generated.TestMessage;
 import io.grpc.ManagedChannel;
@@ -25,9 +22,6 @@ import org.springframework.test.context.junit4.SpringRunner;
                 GrpcServerAutoConfiguration.class,
                 GrpcServerFactoryAutoConfiguration.class,
                 ProtoMapperAutoConfiguration.class,
-                ServiceConfiguration.class,
-                MessageConfiguration.class,
-                FieldConfiguration.class,
                 TestConfiguration.class
         },
         webEnvironment = SpringBootTest.WebEnvironment.NONE
