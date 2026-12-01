@@ -4,10 +4,12 @@ import io.grpc.BindableService;
 import io.grpc.ServerServiceDefinition;
 
 /**
- * Satisfies Boot's early BindableService condition so its gRPC server starts for dynamically mapped services.
+ * Gives Spring Boot the BindableService bean it requires before enabling gRPC server auto-configuration.
  *
- * Dynamic services do not become bindable until runtime discovery. {@link DynamicGrpcServiceDiscoverer} excludes this placeholder from
- * registration, so it activates auto-configuration without exposing an artificial gRPC service.
+ * Dynamic-grpc services begin as annotated POJOs, not BindableService beans. Boot evaluates its condition before Spring gRPC invokes
+ * {@link DynamicGrpcServiceDiscoverer}, so without this bean Boot skips the server auto-configuration, creates no server lifecycle, and
+ * never asks the discoverer for the dynamically mapped services. This placeholder makes that condition pass. The discoverer then filters it
+ * out and returns the real dynamic and ordinary Spring gRPC services, so this placeholder is never exposed by the server.
  */
 class GrpcServerAutoConfigurationActivationService implements BindableService {
     @Override
