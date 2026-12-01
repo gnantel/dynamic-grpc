@@ -23,7 +23,7 @@ public class ProtoMapperAutoConfiguration {
     }
 
     @Bean
-    BindableService grpcServerActivationService() {
-        return new GrpcServerActivationService();
+    BindableService grpcServerAutoConfigurationActivationService() {
+        return new GrpcServerAutoConfigurationActivationService();
     }
 }

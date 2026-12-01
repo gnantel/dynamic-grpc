@@ -10,7 +10,10 @@ import org.springframework.grpc.server.service.DefaultGrpcServiceDiscoverer;
 import org.springframework.grpc.server.service.GrpcServiceSpec;
 
 /**
- * Supplies dynamically mapped services through Spring gRPC's service-discovery extension.
+ * Combines ordinary Spring gRPC BindableService beans with POJO services annotated by dynamic-grpc's {@link GrpcService}.
+ *
+ * Spring Boot checks for a bindable service before dynamic POJOs can be mapped. This discoverer filters the internal activation placeholder
+ * while retaining starter-provided services such as reflection and health.
  */
 class DynamicGrpcServiceDiscoverer implements org.springframework.grpc.server.service.GrpcServiceDiscoverer {
     private final ApplicationContext applicationContext;
@@ -43,7 +46,7 @@ class DynamicGrpcServiceDiscoverer implements org.springframework.grpc.server.se
     }
 
     private static boolean isNotActivationService(GrpcServiceSpec serviceSpec) {
-        return !(serviceSpec.service() instanceof GrpcServerActivationService);
+        return !(serviceSpec.service() instanceof GrpcServerAutoConfigurationActivationService);
     }
 
     private Stream<GrpcServiceSpec> discoverAnnotatedDynamicServices() {
