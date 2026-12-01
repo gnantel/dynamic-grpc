@@ -15,4 +15,7 @@ test:
 test-core:
     {{maven}} -q -pl ../dynamic-grpc-annotations,../dynamic-grpc,../dynamic-grpc-test-fixtures -am test
 
+test-spring-boot-4-2:
+    {{maven}} -q -Pspring-boot-4.2-compatibility -pl ../dynamic-grpc-spring -am test
+
 check: lint test

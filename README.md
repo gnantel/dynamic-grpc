@@ -236,7 +236,8 @@ service implementation packages are not exported.
 
 The Spring adapter requires Spring Boot 4.1 or later and uses Boot's official
 Spring gRPC server starter. Spring applications add `dynamic-grpc-spring`; the
-adapter supplies the starter and core dependencies.
+adapter supplies the starter and core dependencies. The 4.1 line remains the
+baseline, with Spring Boot 4.2 exercised separately in CI.
 
 `dynamic-grpc-spring` registers `ProtoMapperAutoConfiguration` through
 Boot's auto-configuration imports. Any Spring bean annotated with
