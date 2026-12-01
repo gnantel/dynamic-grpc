@@ -234,13 +234,14 @@ service implementation packages are not exported.
 
 ## Spring Boot usage
 
-The current integration targets Spring Boot 2.1 and the
-`net.devh` gRPC Spring Boot starter. Spring applications add
-`dynamic-grpc-spring`; the adapter supplies the starter and core dependencies.
+The Spring adapter requires Spring Boot 4.1 or later and uses Boot's official
+Spring gRPC server starter. Spring applications add `dynamic-grpc-spring`; the
+adapter supplies the starter and core dependencies.
 
 `dynamic-grpc-spring` registers `ProtoMapperAutoConfiguration` through
-`META-INF/spring.factories`. Any Spring bean annotated with `@GrpcService` is
-discovered and exposed to the starter as a bindable gRPC service:
+Boot's auto-configuration imports. Any Spring bean annotated with
+`@GrpcService` is registered as a bindable gRPC service before Boot configures
+the server:
 
 ```java
 @Configuration

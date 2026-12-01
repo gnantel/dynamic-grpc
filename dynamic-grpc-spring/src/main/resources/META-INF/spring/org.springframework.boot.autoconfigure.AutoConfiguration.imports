@@ -1,0 +1,2 @@
+# Registers dynamic-grpc Spring Boot auto-configuration.
+com.gerardnantel.grpc.spring.ProtoMapperAutoConfiguration

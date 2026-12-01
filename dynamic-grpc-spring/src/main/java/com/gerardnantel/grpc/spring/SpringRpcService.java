@@ -4,9 +4,8 @@ import io.grpc.BindableService;
 import io.grpc.ServerServiceDefinition;
 
 /**
- * Exposes a dynamically bound service to the legacy Spring gRPC starter.
+ * Delegates a dynamically mapped BindableService for Spring gRPC discovery.
  */
-@net.devh.boot.grpc.server.service.GrpcService
 class SpringRpcService implements BindableService {
     private final BindableService delegate;
 
