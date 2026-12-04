@@ -11,10 +11,8 @@ the resulting service.
 
 ## Requirements
 
-- JDK 17 or newer to build and run the core library; development pins JDK 21
-- Java 17 source and bytecode compatibility for core and fixture modules
-- Java 11 bytecode for the legacy Spring adapter and performance harness until #68
-- Maven 3.9
+- JDK 17 or newer; all published modules use Java 17 source and bytecode
+- Maven 3.9 or newer
 
 Install the pinned development tools with [mise](https://mise.jdx.dev/), then
 run the standard checks:
@@ -25,12 +23,29 @@ mise install
 just check
 ```
 
+Development pins JDK 21 and Maven 3.10.2. Core compatibility is exercised on
+JDK 17, 21, and 25.
+
 The Maven reactor is rooted at `dynamic-grpc-parent/pom.xml`. Until artifacts
 are published, install the current snapshot locally with:
 
 ```shell
 mvn -f dynamic-grpc-parent/pom.xml install
 ```
+
+## Compatibility
+
+| Area | Supported baseline | Tested compatibility | Policy |
+| --- | --- | --- | --- |
+| Java | Java 17 source and bytecode | JDK 17, 21, and 25 | One Java 17 artifact runs on supported newer JDKs |
+| Maven | Maven 3.9 | Maven 3.10.2 | Maven 4 is not yet a supported build tool |
+| protobuf | `protobuf-java` and `protoc` 4.36.2 | 4.36.2 | Runtime and compiler remain aligned |
+| gRPC Java | 1.84.1 | 1.84.1 | The runtime remains aligned with the Spring Boot-managed version |
+| Spring adapter | Spring Boot 4.1, Framework 7.0, and Spring gRPC 1.1 | Boot 4.1.3 with Framework 7.0.11 and Boot 4.2.0 with Framework 7.1.0; Spring gRPC 1.1.2 on both | Boot 4.1 remains the build baseline; Boot 4.2 is a forward-compatibility CI target |
+
+The Spring adapter does not support Spring Boot 3.x. Plain Java consumers use
+only the Java, protobuf, and gRPC rows; they do not inherit Spring compatibility
+constraints.
 
 ## Modules
 
@@ -40,7 +55,6 @@ mvn -f dynamic-grpc-parent/pom.xml install
 | `dynamic-grpc` | Spring-free runtime message mapping and service binding |
 | `dynamic-grpc-spring` | Optional Spring Boot auto-configuration and service discovery |
 | `dynamic-grpc-test-fixtures` | Shared annotated messages, services, and generated protobuf fixtures |
-| `dynamic-grpc-test` | Spring Boot end-to-end mapping tests |
 | `dynamic-grpc-perf-test` | Generated-versus-dynamic service performance harness |
 | `dynamic-grpc-parent` | Reactor and shared build configuration |
 
@@ -189,7 +203,7 @@ transport must also be present; the current gRPC baseline can use Netty:
 <dependency>
     <groupId>io.grpc</groupId>
     <artifactId>grpc-netty</artifactId>
-    <version>1.20.0</version>
+    <version>1.84.1</version>
 </dependency>
 ```
 
@@ -234,10 +248,10 @@ service implementation packages are not exported.
 
 ## Spring Boot usage
 
-The Spring adapter requires Spring Boot 4.1 or later and uses Boot's official
-Spring gRPC server starter. Spring applications add `dynamic-grpc-spring`; the
-adapter supplies the starter and core dependencies. The 4.1 line remains the
-baseline, with Spring Boot 4.2 exercised separately in CI.
+The Spring adapter supports Spring Boot 4.1 as its baseline and is tested
+against Spring Boot 4.2. It uses Boot's official Spring gRPC server starter.
+Spring applications add `dynamic-grpc-spring`; the adapter supplies the starter
+and core dependencies.
 
 `dynamic-grpc-spring` registers `ProtoMapperAutoConfiguration` through
 Boot's auto-configuration imports. Any Spring bean annotated with
@@ -276,10 +290,6 @@ The current code and executable tests establish these limitations:
   [#59](https://github.com/gnantel/dynamic-grpc/issues/59).
 - Protobuf `bytes` fields currently map to `byte[]`, not `ByteString` or
   `ByteBuffer`. See [#60](https://github.com/gnantel/dynamic-grpc/issues/60).
-- The current Spring, gRPC, and Java compatibility baselines are legacy and
-  under active review in [#8](https://github.com/gnantel/dynamic-grpc/issues/8)
-  and [#52](https://github.com/gnantel/dynamic-grpc/issues/52).
-
 ## Roadmap
 
 Modernization and feature work are tracked in
