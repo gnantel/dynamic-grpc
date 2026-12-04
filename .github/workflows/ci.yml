@@ -38,7 +38,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        command: [test, test-spring-boot-4-2]
+        command:
+          - test
+          - test-spring-boot-4-2
+          - test-grpc-1-86
+          - test-spring-boot-4-2-grpc-1-86
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5

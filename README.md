@@ -40,7 +40,7 @@ mvn -f dynamic-grpc-parent/pom.xml install
 | Java | Java 17 source and bytecode | JDK 17, 21, and 25 | One Java 17 artifact runs on supported newer JDKs |
 | Maven | Maven 3.9 | Maven 3.10.2 | Maven 4 is not yet a supported build tool |
 | protobuf | `protobuf-java` and `protoc` 4.36.2 | 4.36.2 | Runtime and compiler remain aligned |
-| gRPC Java | 1.84.1 | 1.84.1 | The runtime remains aligned with the Spring Boot-managed version |
+| gRPC Java | 1.84.1 | 1.84.1 and 1.86.0 | The Spring Boot-managed version remains the baseline; 1.86 is a forward-compatibility CI target |
 | Spring adapter | Spring Boot 4.1, Framework 7.0, and Spring gRPC 1.1 | Boot 4.1.3 with Framework 7.0.11 and Boot 4.2.0 with Framework 7.1.0; Spring gRPC 1.1.2 on both | Boot 4.1 remains the build baseline; Boot 4.2 is a forward-compatibility CI target |
 
 The Spring adapter does not support Spring Boot 3.x. Plain Java consumers use

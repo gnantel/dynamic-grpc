@@ -18,4 +18,10 @@ test-core:
 test-spring-boot-4-2:
     {{maven}} -q -Pspring-boot-4.2-compatibility -pl ../dynamic-grpc-spring -am test
 
+test-grpc-1-86:
+    {{maven}} -q -Pgrpc-1.86-compatibility test
+
+test-spring-boot-4-2-grpc-1-86:
+    {{maven}} -q -Pspring-boot-4.2-compatibility,grpc-1.86-compatibility -pl ../dynamic-grpc-spring -am test
+
 check: lint test

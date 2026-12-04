@@ -208,4 +208,13 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <id>grpc-1.86-compatibility</id>
+            <properties>
+                <grpc.version>1.86.0</grpc.version>
+            </properties>
+        </profile>
+    </profiles>
 </project>
