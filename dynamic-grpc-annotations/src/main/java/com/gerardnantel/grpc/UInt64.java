@@ -6,7 +6,10 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Selects protobuf {@code uint64} encoding for a long field.
+ * Selects protobuf {@code uint64} encoding for a {@code long} or {@link Long} value.
+ *
+ * <p>
+ * Apply it to a mapped field, list element type, or map key or value type.
  */
 @Target({ElementType.FIELD, ElementType.TYPE_USE})
 @Retention(RetentionPolicy.RUNTIME)

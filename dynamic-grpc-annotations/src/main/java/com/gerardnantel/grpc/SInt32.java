@@ -6,7 +6,10 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Selects zigzag protobuf {@code sint32} encoding for an integer field.
+ * Selects zigzag protobuf {@code sint32} encoding for an {@code int} or {@link Integer} value.
+ *
+ * <p>
+ * Apply it to a mapped field, list element type, or map key or value type.
  */
 @Target({ElementType.FIELD, ElementType.TYPE_USE})
 @Retention(RetentionPolicy.RUNTIME)
