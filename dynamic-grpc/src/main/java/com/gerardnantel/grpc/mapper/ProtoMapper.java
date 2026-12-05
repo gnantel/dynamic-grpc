@@ -20,7 +20,16 @@ import com.google.protobuf.ExtensionRegistryLite;
 import io.grpc.BindableService;
 
 /**
- * Creates bindable gRPC services from annotated Java service objects.
+ * Maps annotated Java service objects to gRPC {@link BindableService} instances without generated server classes.
+ *
+ * <p>
+ * Each service class uses {@code @GrpcService}; exposed methods use {@code @GrpcMethod}; and request, response, and nested message classes
+ * use {@code @ProtoMessage} and {@code @ProtoField}. Creating a bindable service discovers that complete message graph and prepares parsers
+ * and serializers for it.
+ *
+ * <p>
+ * The mapper uses an empty protobuf extension registry. Applications normally create services during startup and register the returned
+ * bindable services with their chosen gRPC server transport.
  */
 public final class ProtoMapper {
     private final RpcServiceFactory serviceFactory;
@@ -78,6 +87,21 @@ public final class ProtoMapper {
         );
     }
 
+    /**
+     * Creates a bindable gRPC service from an annotated Java service instance.
+     *
+     * @param service
+     *            service instance whose class and RPC methods carry dynamic-grpc annotations
+     * @param <ServiceType>
+     *            Java service type
+     * @return bindable service suitable for registration with a gRPC server
+     * @throws NullPointerException
+     *             when {@code service} is {@code null}
+     * @throws IllegalArgumentException
+     *             when service, method, or message annotations do not describe a supported mapping
+     * @throws IllegalStateException
+     *             when mapped message fields contain conflicting ordinary protobuf field numbers
+     */
     public <ServiceType> BindableService createBindableService(ServiceType service) {
         return serviceFactory.create(service);
     }

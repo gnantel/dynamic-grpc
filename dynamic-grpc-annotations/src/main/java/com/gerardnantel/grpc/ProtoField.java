@@ -6,10 +6,19 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Assigns a protobuf field number to a mapped Java field.
+ * Maps a Java field to a protobuf field number.
+ *
+ * <p>
+ * The declaring class must be annotated with {@link ProtoMessage}. The number must be a valid positive protobuf field number and must match
+ * the schema used by callers.
  */
 @Target(ElementType.FIELD)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ProtoField {
+    /**
+     * Returns the protobuf field number.
+     *
+     * @return protobuf field number
+     */
     int value() default 0;
 }

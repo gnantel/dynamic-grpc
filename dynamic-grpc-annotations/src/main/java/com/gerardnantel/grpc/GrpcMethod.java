@@ -7,11 +7,29 @@ import java.lang.annotation.Target;
 
 /**
  * Declares a Java method as a dynamically bound gRPC method.
+ *
+ * <p>
+ * Unary and server-streaming methods accept a request followed by a response observer and return {@code void}. Client-streaming and
+ * bidirectional-streaming methods accept a response observer and return a request observer. Request and response types must be mapped
+ * protobuf messages.
  */
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface GrpcMethod {
+    /**
+     * Returns the protobuf method name.
+     *
+     * <p>
+     * An empty value uses the Java method name with its first character capitalized.
+     *
+     * @return configured protobuf method name
+     */
     String name() default "";
 
+    /**
+     * Returns the RPC streaming shape.
+     *
+     * @return method type
+     */
     MethodType type() default MethodType.UNARY;
 }
