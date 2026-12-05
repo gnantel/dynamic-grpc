@@ -23,12 +23,6 @@ import org.springframework.context.annotation.Import;
 @AutoConfiguration(before = GrpcServerAutoConfiguration.class)
 @Import({ServiceConfiguration.class, MessageConfiguration.class, FieldConfiguration.class})
 public class ProtoMapperAutoConfiguration {
-    /**
-     * Creates the auto-configuration instance used by Spring Boot.
-     */
-    public ProtoMapperAutoConfiguration() {
-    }
-
     @Bean
     DynamicGrpcServiceDiscoverer grpcServiceDiscoverer(
             ApplicationContext applicationContext,

@@ -21,12 +21,6 @@ public abstract sealed class Any permits RegistryBackedAny {
     private byte[] rawBytes;
 
     /**
-     * Initializes the base value used by dynamic-grpc's permitted decoded implementation.
-     */
-    public Any() {
-    }
-
-    /**
      * Returns the protobuf type URL identifying the encoded payload.
      *
      * @return payload type URL

@@ -34,9 +34,6 @@ import io.grpc.BindableService;
 public final class ProtoMapper {
     private final RpcServiceFactory serviceFactory;
 
-    /**
-     * Creates a mapper with the standard dynamic-grpc parser, serializer, and service-binding configuration.
-     */
     public ProtoMapper() {
         serviceFactory = createServiceFactory();
     }
