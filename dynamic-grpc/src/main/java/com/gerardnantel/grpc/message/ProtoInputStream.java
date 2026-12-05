@@ -7,6 +7,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.Objects;
 
 /**
  * Variation on the protobuf-lite ProtoInputStream implementation. An input stream that supports reading protobufs and draining protobufs to
@@ -58,28 +59,32 @@ class ProtoInputStream<MessageType> extends InputStream implements Drainable /*,
 
     @Override
     public int read(byte[] b, int off, int len) throws IOException {
+        Objects.checkFromIndexSize(off, len, b.length);
+        if (len == 0) {
+            return 0;
+        }
         if (serializedSize == 0) {
             return -1;
         }
+        if (partial != null) {
+            return partial.read(b, off, len);
+        }
         if (len >= serializedSize) {
-            // This is the only case that is zero-copy.
             CodedOutputStream stream = CodedOutputStream.newInstance(b, off, serializedSize);
             writer.write(message, stream);
             stream.flush();
             stream.checkNoSpaceLeft();
-
+            partial = new ByteArrayInputStream(new byte[0]);
             return serializedSize;
         }
 
-        if (partial == null) {
-            partial = new ByteArrayInputStream(toByteArray());
-        }
+        partial = new ByteArrayInputStream(toByteArray());
         return partial.read(b, off, len);
     }
 
     @Override
     public int available() {
-        return serializedSize;
+        return partial == null ? serializedSize : partial.available();
     }
 
     @Override
