@@ -6,7 +6,6 @@ import com.gerardnantel.grpc.field.reader.IFieldReader;
 import com.gerardnantel.grpc.field.setter.FieldSetterFactory;
 import com.gerardnantel.grpc.field.setter.IFieldSetter;
 import com.gerardnantel.grpc.utils.ReflectionUtils;
-import java.util.List;
 
 /**
  * Factory for {@link FieldParser} instances.
@@ -35,11 +34,7 @@ public class FieldParserFactory {
     }
 
     private boolean isPackedRepeatedField(FieldMetadata field) {
-        return isListField(field) && hasPackableElementType(field);
-    }
-
-    private boolean isListField(FieldMetadata field) {
-        return List.class.isAssignableFrom(field.getField().getType());
+        return field.isRepeated() && hasPackableElementType(field);
     }
 
     private boolean hasPackableElementType(FieldMetadata field) {
