@@ -152,6 +152,15 @@ public final class ProtoSchema {
 
     private static Iterable<FileDescriptor> buildFileDescriptors(FileDescriptorSet descriptorSet)
             throws Descriptors.DescriptorValidationException {
+        Map<String, FileDescriptorProto> protosByName = indexDescriptorProtosByName(descriptorSet);
+        Map<String, FileDescriptor> filesByName = new HashMap<>();
+        for (String fileName : protosByName.keySet()) {
+            buildFileDescriptor(fileName, protosByName, filesByName, new HashSet<>());
+        }
+        return filesByName.values();
+    }
+
+    private static Map<String, FileDescriptorProto> indexDescriptorProtosByName(FileDescriptorSet descriptorSet) {
         Map<String, FileDescriptorProto> protosByName = new HashMap<>();
         for (FileDescriptorProto proto : descriptorSet.getFileList()) {
             FileDescriptorProto existing = protosByName.putIfAbsent(proto.getName(), proto);
@@ -159,12 +168,7 @@ public final class ProtoSchema {
                 throw new IllegalArgumentException("Descriptor set contains conflicting definitions for " + proto.getName());
             }
         }
-
-        Map<String, FileDescriptor> filesByName = new HashMap<>();
-        for (String fileName : protosByName.keySet()) {
-            buildFileDescriptor(fileName, protosByName, filesByName, new HashSet<>());
-        }
-        return filesByName.values();
+        return protosByName;
     }
 
     private static FileDescriptor buildFileDescriptor(
