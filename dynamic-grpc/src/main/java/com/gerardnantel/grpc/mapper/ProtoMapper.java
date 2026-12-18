@@ -14,10 +14,13 @@ import com.gerardnantel.grpc.message.MessageParserRegistryPopulator;
 import com.gerardnantel.grpc.message.MessageWriterFactory;
 import com.gerardnantel.grpc.message.MessageWriterRegistry;
 import com.gerardnantel.grpc.message.MessageWriterRegistryPopulator;
+import com.gerardnantel.grpc.protobuf.ProtoSchema;
 import com.gerardnantel.grpc.service.RpcServiceFactory;
 import com.gerardnantel.grpc.service.ServerServiceDefinitionFactory;
+import com.gerardnantel.grpc.service.ServiceSchemaValidator;
 import com.google.protobuf.ExtensionRegistryLite;
 import io.grpc.BindableService;
+import java.util.Objects;
 
 /**
  * Maps annotated Java service objects to gRPC {@link BindableService} instances without generated server classes.
@@ -34,11 +37,26 @@ import io.grpc.BindableService;
 public final class ProtoMapper {
     private final RpcServiceFactory serviceFactory;
 
+    /**
+     * Creates a mapper without protobuf schema validation.
+     */
     public ProtoMapper() {
-        serviceFactory = createServiceFactory();
+        serviceFactory = createServiceFactory(null);
     }
 
-    private static RpcServiceFactory createServiceFactory() {
+    /**
+     * Creates a mapper that validates every service and message mapping against a protobuf schema.
+     *
+     * @param schema
+     *            protobuf schema used to validate services before they are exposed
+     * @throws NullPointerException
+     *             when {@code schema} is {@code null}
+     */
+    public ProtoMapper(ProtoSchema schema) {
+        serviceFactory = createServiceFactory(Objects.requireNonNull(schema, "schema"));
+    }
+
+    private static RpcServiceFactory createServiceFactory(ProtoSchema schema) {
         MessageParserRegistry messageParserRegistry = new MessageParserRegistry();
         MessageParserFactory messageParserFactory = new MessageParserFactory(messageParserRegistry);
         MessageWriterFactory messageWriterFactory = new MessageWriterFactory();
@@ -83,7 +101,8 @@ public final class ProtoMapper {
                 fieldMetadataFactory,
                 messageParserRegistryPopulator,
                 messageWriterRegistryPopulator,
-                serverServiceDefinitionFactory
+                serverServiceDefinitionFactory,
+                ServiceSchemaValidator.createForOptionalSchema(schema, fieldWriterFactory)
         );
     }
 

@@ -1,9 +1,23 @@
 package com.gerardnantel.grpc.spring;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.gerardnantel.grpc.GrpcMethod;
+import com.gerardnantel.grpc.GrpcService;
+import com.gerardnantel.grpc.ProtoField;
+import com.gerardnantel.grpc.ProtoMessage;
+import com.gerardnantel.grpc.protobuf.ProtoSchema;
 import com.gerardnantel.grpc.spring.scanned.ScannedGrpcService;
 import com.gerardnantel.grpc.test.TestService;
+import com.google.protobuf.AnyProto;
+import com.google.protobuf.DescriptorProtos.DescriptorProto;
+import com.google.protobuf.DescriptorProtos.FieldDescriptorProto;
+import com.google.protobuf.DescriptorProtos.FileDescriptorProto;
+import com.google.protobuf.DescriptorProtos.MethodDescriptorProto;
+import com.google.protobuf.DescriptorProtos.ServiceDescriptorProto;
+import com.google.protobuf.Descriptors.FileDescriptor;
+import io.grpc.stub.StreamObserver;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
 import org.springframework.beans.factory.support.ChildBeanDefinition;
@@ -32,6 +46,36 @@ class ProtoMapperAutoConfigurationTest {
             DynamicGrpcServiceDiscoverer discoverer = context.getBean(DynamicGrpcServiceDiscoverer.class);
 
             assertThat(discoverer.findServices()).hasSize(2);
+        });
+    }
+
+    @Test
+    void discoversServicesWithoutSchemaBean() {
+        contextRunner.withUserConfiguration(OneAnnotatedGrpcServiceConfiguration.class).run(context -> {
+            assertThat(context).doesNotHaveBean(ProtoSchema.class);
+
+            DynamicGrpcServiceDiscoverer discoverer = context.getBean(DynamicGrpcServiceDiscoverer.class);
+            assertThat(discoverer.findServices()).hasSize(1);
+        });
+    }
+
+    @Test
+    void validatesServicesWhenSchemaBeanExists() {
+        contextRunner.withUserConfiguration(ValidatedGrpcServiceConfiguration.class).run(context -> {
+            DynamicGrpcServiceDiscoverer discoverer = context.getBean(DynamicGrpcServiceDiscoverer.class);
+
+            assertThat(discoverer.findServices()).hasSize(1);
+        });
+    }
+
+    @Test
+    void rejectsInvalidSchemaBeforeDiscoveringService() {
+        contextRunner.withUserConfiguration(InvalidSchemaGrpcServiceConfiguration.class).run(context -> {
+            DynamicGrpcServiceDiscoverer discoverer = context.getBean(DynamicGrpcServiceDiscoverer.class);
+
+            assertThatThrownBy(discoverer::findServices)
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("schema contains no such service descriptor");
         });
     }
 
@@ -77,6 +121,118 @@ class ProtoMapperAutoConfigurationTest {
         @Bean
         TestService secondService() {
             return new TestService();
+        }
+    }
+
+    /**
+     * Provides one annotated service without schema validation.
+     */
+    @Configuration
+    static class OneAnnotatedGrpcServiceConfiguration {
+        @Bean
+        TestService service() {
+            return new TestService();
+        }
+    }
+
+    /**
+     * Provides one annotated service and its generated protobuf schema.
+     */
+    @Configuration
+    static class ValidatedGrpcServiceConfiguration {
+        @Bean
+        ValidatedService service() {
+            return new ValidatedService();
+        }
+
+        @Bean
+        ProtoSchema protoSchema() throws Exception {
+            return validatedSchema();
+        }
+    }
+
+    /**
+     * Provides one annotated service and a schema that does not define it.
+     */
+    @Configuration
+    static class InvalidSchemaGrpcServiceConfiguration {
+        @Bean
+        ValidatedService service() {
+            return new ValidatedService();
+        }
+
+        @Bean
+        ProtoSchema protoSchema() {
+            return ProtoSchema.from(AnyProto.getDescriptor());
+        }
+    }
+
+    private static ProtoSchema validatedSchema() throws Exception {
+        FileDescriptorProto file = FileDescriptorProto.newBuilder()
+                .setName("spring-validation.proto")
+                .setPackage("example")
+                .addMessageType(message("Request"))
+                .addMessageType(message("Response"))
+                .addService(
+                        ServiceDescriptorProto.newBuilder()
+                                .setName("Validated")
+                                .addMethod(
+                                        MethodDescriptorProto.newBuilder()
+                                                .setName("Call")
+                                                .setInputType(".example.Request")
+                                                .setOutputType(".example.Response")
+                                )
+                )
+                .build();
+        return ProtoSchema.from(FileDescriptor.buildFrom(file, new FileDescriptor[0]));
+    }
+
+    private static DescriptorProto message(String name) {
+        return DescriptorProto.newBuilder()
+                .setName(name)
+                .addField(
+                        FieldDescriptorProto.newBuilder()
+                                .setName("value")
+                                .setNumber(1)
+                                .setType(FieldDescriptorProto.Type.TYPE_INT32)
+                )
+                .build();
+    }
+
+    /**
+     * Provides the schema-compatible service used by Spring validation tests.
+     */
+    @GrpcService(name = "example.Validated")
+    static class ValidatedService {
+        @GrpcMethod(name = "Call")
+        public void call(ValidatedRequest request, StreamObserver<ValidatedResponse> responses) {
+            responses.onCompleted();
+        }
+    }
+
+    /**
+     * Provides the schema-compatible Spring test request.
+     */
+    @ProtoMessage(url = "example.Request")
+    @SuppressWarnings("UnusedVariable")
+    static class ValidatedRequest {
+        @ProtoField(1)
+        private int value;
+
+        public ValidatedRequest() {
+        }
+    }
+
+    /**
+     * Provides the schema-compatible Spring test response.
+     */
+    @ProtoMessage(url = "example.Response")
+    @SuppressWarnings("UnusedVariable")
+    static class ValidatedResponse {
+        @ProtoField(1)
+        private int value;
+
+        public ValidatedResponse() {
         }
     }
 

@@ -45,7 +45,7 @@ final class MessageValidator {
         if (expectedName.equals(protobufMessage.getFullName())) {
             return;
         }
-        validation.report(
+        validation.addMismatch(
                 javaMessageLocation + " has protobuf name " + expectedName + " but protobuf descriptor is "
                         + protobufMessage.getFullName()
         );
@@ -99,7 +99,7 @@ final class MessageValidator {
     }
 
     private void reportMissingProtobufField(MessageFieldValidation fieldValidation) {
-        fieldValidation.report(
+        fieldValidation.addMismatch(
                 "has no field #" + fieldValidation.javaField().getFieldNumber()
                         + " in protobuf descriptor " + protobufMessage.getFullName()
         );
@@ -151,7 +151,7 @@ final class MessageValidator {
     }
 
     private void reportMissingMetadata(Descriptor nestedProtobufMessage, MessageFieldValidation fieldValidation) {
-        fieldValidation.report(
+        fieldValidation.addMismatch(
                 "mapped to protobuf descriptor "
                         + nestedProtobufMessage.getFullName() + " has no discovered metadata for nested Java type "
                         + fieldValidation.javaField().getEffectiveResolvedType().getTypeName()
@@ -177,7 +177,7 @@ final class MessageValidator {
     }
 
     private void reportUnmappedProtobufField(FieldDescriptor protobufField) {
-        validation.report(
+        validation.addMismatch(
                 "Java type " + javaMessage.getRawType().getName() + " has no field mapped to protobuf descriptor "
                         + protobufField.getFullName() + " (#" + protobufField.getNumber() + ")"
         );

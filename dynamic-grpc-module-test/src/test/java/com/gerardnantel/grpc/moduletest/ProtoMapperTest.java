@@ -1,6 +1,8 @@
 package com.gerardnantel.grpc.moduletest;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import com.gerardnantel.grpc.GrpcMethod;
 import com.gerardnantel.grpc.GrpcService;
@@ -8,8 +10,16 @@ import com.gerardnantel.grpc.ProtoField;
 import com.gerardnantel.grpc.ProtoMessage;
 import com.gerardnantel.grpc.mapper.ProtoMapper;
 import com.gerardnantel.grpc.protobuf.Any;
+import com.gerardnantel.grpc.protobuf.ProtoSchema;
 import com.google.protobuf.ByteString;
 import com.google.protobuf.CodedOutputStream;
+import com.google.protobuf.DescriptorProtos.DescriptorProto;
+import com.google.protobuf.DescriptorProtos.FieldDescriptorProto;
+import com.google.protobuf.DescriptorProtos.FileDescriptorProto;
+import com.google.protobuf.DescriptorProtos.MethodDescriptorProto;
+import com.google.protobuf.DescriptorProtos.ServiceDescriptorProto;
+import com.google.protobuf.Descriptors.FileDescriptor;
+import com.google.protobuf.AnyProto;
 import io.grpc.BindableService;
 import io.grpc.CallOptions;
 import io.grpc.ManagedChannel;
@@ -31,7 +41,28 @@ import org.junit.Test;
 public class ProtoMapperTest {
     @Test
     public void bindsAndCallsServiceWithoutSpring() throws Exception {
-        BindableService service = new ProtoMapper().createBindableService(new PlainJavaEchoService());
+        bindAndCall(new ProtoMapper());
+    }
+
+    @Test
+    public void bindsAndCallsSchemaValidatedServiceWithoutSpring() throws Exception {
+        bindAndCall(new ProtoMapper(createCompatibleSchema()));
+    }
+
+    @Test
+    public void rejectsInvalidSchemaBeforeServiceCanBeServed() throws Exception {
+        ProtoSchema schemaWithoutService = ProtoSchema.from(AnyProto.getDescriptor());
+
+        try {
+            new ProtoMapper(schemaWithoutService).createBindableService(new PlainJavaEchoService());
+            fail("Expected schema validation to fail before creating a bindable service");
+        } catch (IllegalArgumentException exception) {
+            assertTrue(exception.getMessage(), exception.getMessage().contains("schema contains no such service descriptor"));
+        }
+    }
+
+    private void bindAndCall(ProtoMapper mapper) throws Exception {
+        BindableService service = mapper.createBindableService(new PlainJavaEchoService());
         MethodDescriptor<PlainJavaEchoMessage, PlainJavaEchoMessage> methodDescriptor = getOnlyMethodDescriptor(service);
         MethodDescriptor<byte[], PlainJavaEchoMessage> rawRequestMethodDescriptor = methodDescriptor.toBuilder(
                 new ByteArrayMarshaller(),
@@ -87,16 +118,68 @@ public class ProtoMapperTest {
 
     private byte[] createAnyBytes(byte[] payloadBytes) {
         return com.google.protobuf.Any.newBuilder()
-                .setTypeUrl("type.googleapis.com/" + PlainJavaAnyPayload.class.getName())
+                .setTypeUrl("type.googleapis.com/test.PlainJavaAnyPayload")
                 .setValue(ByteString.copyFrom(payloadBytes))
                 .build()
                 .toByteArray();
     }
 
+    private ProtoSchema createCompatibleSchema() throws Exception {
+        FileDescriptorProto file = FileDescriptorProto.newBuilder()
+                .setName("plain-java-test.proto")
+                .setPackage("test")
+                .addDependency("google/protobuf/any.proto")
+                .addMessageType(echoMessageDescriptor())
+                .addMessageType(payloadDescriptor())
+                .addService(
+                        ServiceDescriptorProto.newBuilder()
+                                .setName("EchoService")
+                                .addMethod(
+                                        MethodDescriptorProto.newBuilder()
+                                                .setName("Echo")
+                                                .setInputType(".test.PlainJavaEchoMessage")
+                                                .setOutputType(".test.PlainJavaEchoMessage")
+                                )
+                )
+                .build();
+        return ProtoSchema.from(FileDescriptor.buildFrom(file, new FileDescriptor[] {AnyProto.getDescriptor()}));
+    }
+
+    private DescriptorProto echoMessageDescriptor() {
+        return DescriptorProto.newBuilder()
+                .setName("PlainJavaEchoMessage")
+                .addField(field("text", 1, FieldDescriptorProto.Type.TYPE_STRING))
+                .addField(messageField("any", 2, ".google.protobuf.Any"))
+                .addField(messageField("registered_payload", 3, ".test.PlainJavaAnyPayload"))
+                .build();
+    }
+
+    private DescriptorProto payloadDescriptor() {
+        return DescriptorProto.newBuilder()
+                .setName("PlainJavaAnyPayload")
+                .addField(field("text", 1, FieldDescriptorProto.Type.TYPE_STRING))
+                .build();
+    }
+
+    private FieldDescriptorProto field(String name, int number, FieldDescriptorProto.Type type) {
+        return FieldDescriptorProto.newBuilder()
+                .setName(name)
+                .setNumber(number)
+                .setType(type)
+                .build();
+    }
+
+    private FieldDescriptorProto messageField(String name, int number, String typeName) {
+        return field(name, number, FieldDescriptorProto.Type.TYPE_MESSAGE)
+                .toBuilder()
+                .setTypeName(typeName)
+                .build();
+    }
+
     /**
      * Provides the mapped request and response used by the plain-Java test service.
      */
-    @ProtoMessage
+    @ProtoMessage(url = "test.PlainJavaEchoMessage")
     public static class PlainJavaEchoMessage {
         @ProtoField(1)
         private String text;
@@ -116,7 +199,7 @@ public class ProtoMapperTest {
     /**
      * Provides the mapped payload decoded from the protobuf Any value.
      */
-    @ProtoMessage
+    @ProtoMessage(url = "test.PlainJavaAnyPayload")
     public static class PlainJavaAnyPayload {
         @ProtoField(1)
         private String text;

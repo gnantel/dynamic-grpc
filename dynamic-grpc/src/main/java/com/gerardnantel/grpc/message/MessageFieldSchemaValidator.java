@@ -66,7 +66,7 @@ final class MessageFieldSchemaValidator {
     }
 
     private void reportUnsupportedCollection(TypeToken<?> resolvedFieldType) {
-        fieldValidation.report(
+        fieldValidation.addMismatch(
                 "has unsupported Java collection type "
                         + resolvedFieldType.getType().getTypeName()
                         + "; repeated fields require java.util.List and maps require java.util.Map"
@@ -81,7 +81,7 @@ final class MessageFieldSchemaValidator {
         if (resolvedFieldType.getRawType().isAssignableFrom(parserCollectionType)) {
             return;
         }
-        fieldValidation.report(
+        fieldValidation.addMismatch(
                 "declares " + collectionKind() + " Java type "
                         + resolvedFieldType.getType().getTypeName() + " which cannot accept parser-created "
                         + parserCollectionType.getName() + "; declare a compatible " + supportedDeclarationType.getName() + " type"
@@ -98,7 +98,7 @@ final class MessageFieldSchemaValidator {
         if (!isCollectionValued(elementType.getRawType())) {
             return;
         }
-        fieldValidation.report(
+        fieldValidation.addMismatch(
                 "has unsupported repeated element type "
                         + elementType.getType().getTypeName() + "; repeated field elements cannot be collection-valued"
         );
@@ -124,14 +124,14 @@ final class MessageFieldSchemaValidator {
         if (!isCollectionValued(componentType.getRawType())) {
             return;
         }
-        fieldValidation.report(
+        fieldValidation.addMismatch(
                 "has unsupported map " + componentName + " type "
                         + componentType.getType().getTypeName() + "; protobuf map keys and values cannot be collection-valued"
         );
     }
 
     private void reportSingularCollection(TypeToken<?> resolvedFieldType) {
-        fieldValidation.report(
+        fieldValidation.addMismatch(
                 "resolves to Java collection type "
                         + resolvedFieldType.getType().getTypeName()
                         + " but field metadata is singular; repeated fields require a declared java.util.List and maps require a declared"
@@ -147,7 +147,7 @@ final class MessageFieldSchemaValidator {
         String expected = javaField().isMap()
                 ? "a protobuf map"
                 : javaField().isRepeated() ? "a repeated non-map field" : "a singular field";
-        fieldValidation.report(
+        fieldValidation.addMismatch(
                 "mapped to protobuf descriptor " + protobufField.getFullName()
                         + " expects " + expected + " but descriptor cardinality is " + describeCardinality()
         );
@@ -172,7 +172,7 @@ final class MessageFieldSchemaValidator {
 
     private void validateRequiredField() {
         if (protobufField.isRequired()) {
-            fieldValidation.report(
+            fieldValidation.addMismatch(
                     "mapped to required protobuf descriptor "
                             + protobufField.getFullName()
                             + "; proto2 required fields are unsupported because Java default values may be omitted during serialization"
@@ -185,7 +185,7 @@ final class MessageFieldSchemaValidator {
         if (protobufField.getType() == expectedType) {
             return true;
         }
-        fieldValidation.report(
+        fieldValidation.addMismatch(
                 "mapped to protobuf descriptor " + protobufField.getFullName()
                         + " expects protobuf type " + expectedType + " but descriptor type is " + protobufField.getType()
         );
@@ -202,7 +202,7 @@ final class MessageFieldSchemaValidator {
 
         String expected = javaField().isOneOf() ? "oneof '" + javaField().getOneOfName() + "'" : "no oneof";
         String actual = protobufOneOfName == null ? "no oneof" : "oneof '" + protobufOneOfName + "'";
-        fieldValidation.report(
+        fieldValidation.addMismatch(
                 "mapped to protobuf descriptor " + protobufField.getFullName()
                         + " expects membership in " + expected + " but descriptor has " + actual
         );

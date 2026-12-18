@@ -15,6 +15,7 @@ import org.apache.commons.lang3.Validate;
 public class MethodMetadata {
     private final Method method;
     private final String name;
+    private final String rpcName;
     private final MethodType callType;
     private final Type requestType;
     private final Type responseType;
@@ -22,18 +23,14 @@ public class MethodMetadata {
     MethodMetadata(ServiceMetadata serviceMetadata, Method method, GrpcMethod annotation) {
         this.method = method;
         // TODO: Validate method metadata. Ensure that signature matches the expected for the method call callType.
-        name = determineMethodName(serviceMetadata, method, annotation);
+        rpcName = determineRpcName(method, annotation);
+        name = serviceMetadata.getName() + "/" + rpcName;
         callType = annotation.type();
         requestType = determineRequestType(method, callType);
         responseType = determineResponseType(method, callType);
     }
 
-    private static String determineMethodName(ServiceMetadata serviceMetadata, Method method, GrpcMethod annotation) {
-        String shortName = determineShortMethodName(method, annotation);
-        return serviceMetadata.getName() + "/" + shortName;
-    }
-
-    private static String determineShortMethodName(Method method, GrpcMethod annotation) {
+    private static String determineRpcName(Method method, GrpcMethod annotation) {
         if (StringUtils.isNotBlank(annotation.name())) {
             return annotation.name();
         }
@@ -63,6 +60,17 @@ public class MethodMetadata {
         }
     }
 
+    private static Type getStreamObserverTypeArgument(Type type) {
+        Validate.isTrue(type instanceof ParameterizedType, "Expected a parameterized StreamObserver");
+        ParameterizedType parameterizedType = (ParameterizedType) type;
+        Class<?> rawType = (Class<?>) parameterizedType.getRawType();
+        Validate.isTrue(
+                StreamObserver.class.isAssignableFrom(rawType),
+                "First parameter of client or bidi streaming method is expected to be a StreamObserver"
+        );
+        return parameterizedType.getActualTypeArguments()[0];
+    }
+
     private static Type determineResponseType(Method method, MethodType callType) {
         Type[] parameterTypes = method.getGenericParameterTypes();
 
@@ -82,17 +90,6 @@ public class MethodMetadata {
         }
     }
 
-    private static Type getStreamObserverTypeArgument(Type type) {
-        Validate.isTrue(type instanceof ParameterizedType, "Expected a parameterized StreamObserver");
-        ParameterizedType parameterizedType = (ParameterizedType) type;
-        Class<?> rawType = (Class<?>) parameterizedType.getRawType();
-        Validate.isTrue(
-                StreamObserver.class.isAssignableFrom(rawType),
-                "First parameter of client or bidi streaming method is expected to be a StreamObserver"
-        );
-        return parameterizedType.getActualTypeArguments()[0];
-    }
-
     Method getMethod() {
         return method;
     }
@@ -101,8 +98,16 @@ public class MethodMetadata {
         return name;
     }
 
+    String getRpcName() {
+        return rpcName;
+    }
+
     MethodType getCallType() {
         return callType;
+    }
+
+    io.grpc.MethodDescriptor.MethodType getGrpcCallType() {
+        return io.grpc.MethodDescriptor.MethodType.valueOf(callType.name());
     }
 
     public Type getRequestType() {
