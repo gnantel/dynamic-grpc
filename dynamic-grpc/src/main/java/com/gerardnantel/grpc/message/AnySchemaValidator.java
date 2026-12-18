@@ -68,16 +68,6 @@ final class AnySchemaValidator {
         return findPayloadDescriptor();
     }
 
-    private void reportUnsupportedTarget() {
-        validation.reportField(
-                javaMessage,
-                javaField,
-                "annotated with @Any has Java type "
-                        + javaMessage.resolveDeclaredFieldType(javaField).getType().getTypeName()
-                        + "; @Any requires a singular mapped message payload"
-        );
-    }
-
     private boolean isUnsupportedEnvelope() {
         return !PROTOBUF_ANY.equals(protobufField.getMessageType().getFullName());
     }
@@ -105,5 +95,15 @@ final class AnySchemaValidator {
             );
             return null;
         }
+    }
+
+    private void reportUnsupportedTarget() {
+        validation.reportField(
+                javaMessage,
+                javaField,
+                "annotated with @Any has Java type "
+                        + javaMessage.resolveDeclaredFieldType(javaField).getType().getTypeName()
+                        + "; @Any requires a singular mapped message payload"
+        );
     }
 }

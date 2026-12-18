@@ -24,6 +24,10 @@ final class MessageFieldNumberValidator {
         reportUnsupportedDuplicateNumbers(javaMessage, javaFields, validation);
     }
 
+    private static boolean areSupportedAnyAlternatives(MessageMetadata javaMessage, List<FieldMetadata> javaFields) {
+        return javaFields.stream().allMatch(field -> AnySchemaValidator.isSupportedAlternative(javaMessage, field));
+    }
+
     private static void validateAnyAlternatives(
             MessageMetadata javaMessage,
             List<FieldMetadata> javaFields,
@@ -36,16 +40,45 @@ final class MessageFieldNumberValidator {
         reportUnsupportedOneOfAlternatives(javaMessage, javaFields, validation);
     }
 
-    private static boolean areSupportedAnyAlternatives(MessageMetadata javaMessage, List<FieldMetadata> javaFields) {
-        return javaFields.stream().allMatch(field -> AnySchemaValidator.isSupportedAlternative(javaMessage, field));
-    }
-
     private static boolean areOutsideOneOfGroups(List<FieldMetadata> javaFields) {
         return javaFields.stream().allMatch(MessageFieldNumberValidator::isOutsideOneOfGroup);
     }
 
     private static boolean isOutsideOneOfGroup(FieldMetadata javaField) {
         return !javaField.isOneOf();
+    }
+
+    private static void reportDuplicatePayloadTypeUrls(
+            MessageMetadata javaMessage,
+            List<FieldMetadata> javaFields,
+            MessageValidation validation
+    ) {
+        String repeatedPayloads = duplicatePayloadFields(javaFields).entrySet()
+                .stream()
+                .map(entry -> entry.getKey() + " for fields " + fieldNames(entry.getValue()))
+                .collect(Collectors.joining("; "));
+        if (repeatedPayloads.isEmpty()) {
+            return;
+        }
+        validation.report(
+                "Java type " + javaMessage.getRawType().getName() + " maps duplicate protobuf field #"
+                        + javaFields.get(0).getFieldNumber() + " with repeated @Any payload type URLs: " + repeatedPayloads
+                        + "; alternatives sharing a protobuf field number must have distinct payload type URLs"
+        );
+    }
+
+    private static Map<String, List<FieldMetadata>> duplicatePayloadFields(List<FieldMetadata> javaFields) {
+        Map<String, List<FieldMetadata>> fieldsByTypeUrl = javaFields.stream()
+                .collect(Collectors.groupingBy(FieldMetadata::getTypeUrl, LinkedHashMap::new, Collectors.toList()));
+        fieldsByTypeUrl.values().removeIf(fields -> fields.size() < 2);
+        return fieldsByTypeUrl;
+    }
+
+    private static String fieldNames(List<FieldMetadata> javaFields) {
+        return javaFields.stream()
+                .map(field -> "'" + field.getField().getName() + "'")
+                .sorted()
+                .collect(Collectors.joining(", "));
     }
 
     private static void reportUnsupportedOneOfAlternatives(
@@ -76,38 +109,5 @@ final class MessageFieldNumberValidator {
                         + javaFields.get(0).getFieldNumber()
                         + "; duplicate numbers are supported only when every field is a singular message annotated with @Any"
         );
-    }
-
-    private static String fieldNames(List<FieldMetadata> javaFields) {
-        return javaFields.stream()
-                .map(field -> "'" + field.getField().getName() + "'")
-                .sorted()
-                .collect(Collectors.joining(", "));
-    }
-
-    private static void reportDuplicatePayloadTypeUrls(
-            MessageMetadata javaMessage,
-            List<FieldMetadata> javaFields,
-            MessageValidation validation
-    ) {
-        String repeatedPayloads = duplicatePayloadFields(javaFields).entrySet()
-                .stream()
-                .map(entry -> entry.getKey() + " for fields " + fieldNames(entry.getValue()))
-                .collect(Collectors.joining("; "));
-        if (repeatedPayloads.isEmpty()) {
-            return;
-        }
-        validation.report(
-                "Java type " + javaMessage.getRawType().getName() + " maps duplicate protobuf field #"
-                        + javaFields.get(0).getFieldNumber() + " with repeated @Any payload type URLs: " + repeatedPayloads
-                        + "; alternatives sharing a protobuf field number must have distinct payload type URLs"
-        );
-    }
-
-    private static Map<String, List<FieldMetadata>> duplicatePayloadFields(List<FieldMetadata> javaFields) {
-        Map<String, List<FieldMetadata>> fieldsByTypeUrl = javaFields.stream()
-                .collect(Collectors.groupingBy(FieldMetadata::getTypeUrl, LinkedHashMap::new, Collectors.toList()));
-        fieldsByTypeUrl.values().removeIf(fields -> fields.size() < 2);
-        return fieldsByTypeUrl;
     }
 }
