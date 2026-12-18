@@ -60,7 +60,7 @@ final class MessageFieldNumberValidator {
         if (repeatedPayloads.isEmpty()) {
             return;
         }
-        validation.report(
+        validation.addMismatch(
                 "Java type " + javaMessage.getRawType().getName() + " maps duplicate protobuf field #"
                         + javaFields.get(0).getFieldNumber() + " with repeated @Any payload type URLs: " + repeatedPayloads
                         + "; alternatives sharing a protobuf field number must have distinct payload type URLs"
@@ -87,7 +87,7 @@ final class MessageFieldNumberValidator {
             MessageValidation validation
     ) {
         List<FieldMetadata> oneOfFields = javaFields.stream().filter(FieldMetadata::isOneOf).toList();
-        validation.report(
+        validation.addMismatch(
                 "Java type " + javaMessage.getRawType().getName() + " maps @Any alternatives " + fieldNames(javaFields)
                         + " to duplicate protobuf field #"
                         + javaFields.get(0).getFieldNumber()
@@ -103,7 +103,7 @@ final class MessageFieldNumberValidator {
             List<FieldMetadata> javaFields,
             MessageValidation validation
     ) {
-        validation.report(
+        validation.addMismatch(
                 "Java type " + javaMessage.getRawType().getName() + " maps fields " + fieldNames(javaFields)
                         + " to duplicate protobuf field #"
                         + javaFields.get(0).getFieldNumber()

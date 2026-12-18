@@ -21,4 +21,16 @@ public class MessageMetadataRegistry {
     void register(MessageMetadata messageMetadata) {
         messageMetadataByType.put(messageMetadata.getType(), messageMetadata);
     }
+
+    MessageMetadataRegistry copy() {
+        MessageMetadataRegistry copy = new MessageMetadataRegistry();
+        copy.messageMetadataByType.putAll(messageMetadataByType);
+        return copy;
+    }
+
+    void registerMessageTypesFrom(MessageMetadataRegistry source, Iterable<Type> messageTypes) {
+        for (Type messageType : messageTypes) {
+            register(source.getForType(messageType));
+        }
+    }
 }

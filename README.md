@@ -224,6 +224,53 @@ The application owns the gRPC server lifecycle. The core library has no Spring
 runtime dependency, and this call path is verified by an executable test that
 starts and calls a Netty-backed service without a Spring application context.
 
+### Optional schema validation
+
+Pass a `ProtoSchema` to `ProtoMapper` to validate annotated services before a
+`BindableService` is returned:
+
+```java
+ProtoSchema schema = ProtoSchema.loadResource(
+        GreetingService.class,
+        "/META-INF/protobuf/application.binpb");
+ProtoMapper mapper = new ProtoMapper(schema);
+BindableService bindableService = mapper.createBindableService(
+        new GreetingService());
+```
+
+`new ProtoMapper()` retains schema-free mapping.
+
+The ascopes protobuf Maven plugin can produce a descriptor set without
+generating Java sources:
+
+```xml
+<plugin>
+    <groupId>io.github.ascopes</groupId>
+    <artifactId>protobuf-maven-plugin</artifactId>
+    <version>${protobuf-maven-plugin.version}</version>
+    <configuration>
+        <javaEnabled>false</javaEnabled>
+        <protoc kind="binary-maven">
+            <version>${protobuf.version}</version>
+        </protoc>
+        <outputDescriptorFile>${project.build.outputDirectory}/META-INF/protobuf/application.binpb</outputDescriptorFile>
+        <outputDescriptorIncludeImports>true</outputDescriptorIncludeImports>
+    </configuration>
+    <executions>
+        <execution>
+            <goals>
+                <goal>generate</goal>
+            </goals>
+        </execution>
+    </executions>
+</plugin>
+```
+
+`${project.build.outputDirectory}` is Maven's packaged classes directory, so
+the descriptor is included in the application JAR at
+`META-INF/protobuf/application.binpb`. Including imports is required because
+`ProtoSchema` resolves every imported descriptor in the set.
+
 ### Java modules
 
 Classpath consumers and applications in the unnamed module need no JPMS
@@ -270,6 +317,33 @@ class GreetingConfiguration {
 
 No separate mapper bean or manual `BindableService` registration is required.
 
+To enable validation, declare a `ProtoSchema` bean. The adapter uses it while
+discovering annotated services, before Spring gRPC exposes them:
+
+```java
+@Configuration
+class ProtobufSchemaConfiguration {
+    @Bean
+    ProtoSchema protoSchema() throws IOException,
+            Descriptors.DescriptorValidationException {
+        return ProtoSchema.loadResource(
+                ProtobufSchemaConfiguration.class,
+                "/META-INF/protobuf/application.binpb");
+    }
+}
+```
+
+Without a `ProtoSchema` bean, Spring retains schema-free discovery.
+
+Schema validation checks the full protobuf service name, methods in both
+directions, duplicate Java RPC mappings, client/server streaming flags, and
+the complete request and response message graphs. One failure reports all
+mismatches that can be evaluated for the resolved service. A missing service
+descriptor stops validation because no RPC descriptors are available.
+Validation checks enum field shape but does not map Java enum constants by
+protobuf descriptor number; descriptor-number mapping remains tracked by
+[#16](https://github.com/gnantel/dynamic-grpc/issues/16).
+
 ## Current limitations
 
 The current code and executable tests establish these limitations:
@@ -284,8 +358,6 @@ The current code and executable tests establish these limitations:
 - Enum wire numbers currently follow Java enum ordinals rather than protobuf
   descriptors. Descriptor-driven mapping is tracked by
   [#16](https://github.com/gnantel/dynamic-grpc/issues/16).
-- Java mappings are not yet validated against protobuf schemas. See
-  [#20](https://github.com/gnantel/dynamic-grpc/issues/20).
 - Dynamic client creation is not implemented. See
   [#59](https://github.com/gnantel/dynamic-grpc/issues/59).
 - Protobuf `bytes` fields currently map to `byte[]`, not `ByteString` or

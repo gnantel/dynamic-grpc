@@ -30,7 +30,7 @@ final class ProtobufDefaultSchemaValidator {
         if (defaultsEqual(protobufField.getDefaultValue(), mappingDefault)) {
             return;
         }
-        fieldValidation.report(
+        fieldValidation.addMismatch(
                 "mapped to protobuf descriptor " + protobufField.getFullName()
                         + " declares explicit default " + describeValue(protobufField.getDefaultValue())
                         + " but Java mapping uses " + describeMappingDefault(mappingDefault, protobufField)

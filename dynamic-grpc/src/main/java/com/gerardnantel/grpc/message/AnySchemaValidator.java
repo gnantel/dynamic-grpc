@@ -67,7 +67,7 @@ final class AnySchemaValidator {
     }
 
     private void reportEnvelopeMismatch() {
-        fieldValidation.report(
+        fieldValidation.addMismatch(
                 "annotated with @Any maps to protobuf descriptor "
                         + protobufField.getFullName() + " whose message type is " + protobufField.getMessageType().getFullName()
                         + "; expected " + PROTOBUF_ANY
@@ -78,7 +78,7 @@ final class AnySchemaValidator {
         try {
             return schema.getMessageDescriptor(protobufNameFromTypeUrl(javaField().getTypeUrl()));
         } catch (IllegalArgumentException exception) {
-            fieldValidation.report(
+            fieldValidation.addMismatch(
                     "annotated with @Any targets " + javaField().getTypeUrl()
                             + " through protobuf descriptor " + protobufField.getFullName()
                             + " but that payload is absent from the protobuf schema"
@@ -88,7 +88,7 @@ final class AnySchemaValidator {
     }
 
     private void reportUnsupportedTarget() {
-        fieldValidation.report(
+        fieldValidation.addMismatch(
                 "annotated with @Any has Java type "
                         + javaMessage().resolveDeclaredFieldType(javaField()).getType().getTypeName()
                         + "; @Any requires a singular mapped message payload"

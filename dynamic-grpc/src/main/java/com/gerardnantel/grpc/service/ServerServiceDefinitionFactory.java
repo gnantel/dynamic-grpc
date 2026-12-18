@@ -43,9 +43,9 @@ public class ServerServiceDefinitionFactory {
     }
 
     private <RequestType, ResponseType> MethodDescriptor<RequestType, ResponseType> createMethodDescriptor(MethodMetadata methodMetadata) {
-        MethodDescriptor.MethodType methodType = MethodDescriptor.MethodType.valueOf(methodMetadata.getCallType().toString());
+        MethodDescriptor.MethodType callType = methodMetadata.getGrpcCallType();
         return MethodDescriptor.<RequestType, ResponseType>newBuilder()
-                .setType(methodType)
+                .setType(callType)
                 .setFullMethodName(methodMetadata.getName())
                 .setSampledToLocalTracing(true)
                 .setRequestMarshaller(createMarshaller(methodMetadata.getRequestType()))

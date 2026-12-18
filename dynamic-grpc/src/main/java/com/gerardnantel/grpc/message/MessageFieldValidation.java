@@ -24,8 +24,8 @@ final class MessageFieldValidation {
         return javaField;
     }
 
-    void report(String detail) {
-        parent.report(location() + " " + detail);
+    void addMismatch(String detail) {
+        parent.addMismatch(location() + " " + detail);
     }
 
     String location() {
