@@ -21,11 +21,36 @@ final class MessageFieldNumberValidator {
             reportUnsupportedDuplicateNumbers(javaMessage, javaFields, mismatches);
             return;
         }
+        if (!areOutsideOneOfGroups(javaFields)) {
+            reportUnsupportedOneOfAlternatives(javaMessage, javaFields, mismatches);
+            return;
+        }
         reportDuplicatePayloadTypeUrls(javaMessage, javaFields, mismatches);
     }
 
     private static boolean areSupportedAnyAlternatives(MessageMetadata javaMessage, List<FieldMetadata> javaFields) {
         return javaFields.stream().noneMatch(field -> AnySchemaValidator.isUnsupportedAlternative(javaMessage, field));
+    }
+
+    private static boolean areOutsideOneOfGroups(List<FieldMetadata> javaFields) {
+        return javaFields.stream().noneMatch(FieldMetadata::isOneOf);
+    }
+
+    private static void reportUnsupportedOneOfAlternatives(
+            MessageMetadata javaMessage,
+            List<FieldMetadata> javaFields,
+            List<String> mismatches
+    ) {
+        List<FieldMetadata> oneOfFields = javaFields.stream().filter(FieldMetadata::isOneOf).toList();
+        mismatches.add(
+                "Java type " + javaMessage.getRawType().getName() + " maps @Any alternatives " + fieldNames(javaFields)
+                        + " to duplicate protobuf field #"
+                        + javaFields.get(0).getFieldNumber()
+                        + " while @OneOf marks "
+                        + fieldNames(oneOfFields)
+                        + "; duplicate-number @Any alternatives cannot use @OneOf because parsing retains only the first alternative's"
+                        + " clearing wrapper; remove @OneOf or map each alternative to a distinct protobuf field number"
+        );
     }
 
     private static void reportUnsupportedDuplicateNumbers(

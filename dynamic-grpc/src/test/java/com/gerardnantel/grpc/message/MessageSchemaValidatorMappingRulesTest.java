@@ -1,5 +1,8 @@
 package com.gerardnantel.grpc.message;
 
+import static com.gerardnantel.grpc.message.MessageSchemaAnyOneOfFixture.OneOfAnyAlternativesMessage;
+import static com.gerardnantel.grpc.message.MessageSchemaAnyOneOfFixture.PartialOneOfAnyAlternativesMessage;
+import static com.gerardnantel.grpc.message.MessageSchemaAnyOneOfFixture.duplicateAnyOneOfFieldsFile;
 import static com.gerardnantel.grpc.message.MessageSchemaValidatorFixture.AllShapesMessage;
 import static com.gerardnantel.grpc.message.MessageSchemaValidatorFixture.AnyAlternativesMessage;
 import static com.gerardnantel.grpc.message.MessageSchemaValidatorFixture.DuplicateAnyPayloadMessage;
@@ -202,5 +205,31 @@ public class MessageSchemaValidatorMappingRulesTest {
         );
 
         fixture.validator().validate(fixture.javaMessageMetadata(), fixture.protobufMessageDescriptor());
+    }
+
+    @Test
+    public void reportsDuplicateAnyAlternativesAllMarkedOneOf() throws Exception {
+        assertMismatch(
+                duplicateAnyOneOfFieldsFile("OneOfAnyAlternativesMessage"),
+                OneOfAnyAlternativesMessage.class,
+                "example.OneOfAnyAlternativesMessage",
+                "maps @Any alternatives 'first', 'second' to duplicate protobuf field #1",
+                "@OneOf marks 'first', 'second'",
+                "duplicate-number @Any alternatives cannot use @OneOf because parsing retains only the first alternative's clearing wrapper",
+                "remove @OneOf or map each alternative to a distinct protobuf field number"
+        );
+    }
+
+    @Test
+    public void reportsDuplicateAnyAlternativesPartiallyMarkedOneOf() throws Exception {
+        assertMismatch(
+                duplicateAnyOneOfFieldsFile("PartialOneOfAnyAlternativesMessage"),
+                PartialOneOfAnyAlternativesMessage.class,
+                "example.PartialOneOfAnyAlternativesMessage",
+                "maps @Any alternatives 'first', 'second' to duplicate protobuf field #1",
+                "@OneOf marks 'first'",
+                "duplicate-number @Any alternatives cannot use @OneOf because parsing retains only the first alternative's clearing wrapper",
+                "remove @OneOf or map each alternative to a distinct protobuf field number"
+        );
     }
 }

@@ -71,7 +71,7 @@ final class MessageSchemaValidatorFixture {
                 .build();
     }
 
-    private static DescriptorProto anyPayloadMessageDescriptor() {
+    static DescriptorProto anyPayloadMessageDescriptor() {
         return DescriptorProto.newBuilder()
                 .setName("AnyPayloadMessage")
                 .addField(field("id", 1, FieldDescriptorProto.Type.TYPE_INT64))
@@ -126,7 +126,7 @@ final class MessageSchemaValidatorFixture {
                 .build();
     }
 
-    private static DescriptorProto secondAnyPayloadMessageDescriptor() {
+    static DescriptorProto secondAnyPayloadMessageDescriptor() {
         return DescriptorProto.newBuilder()
                 .setName("SecondAnyPayloadMessage")
                 .addField(field("name", 1, FieldDescriptorProto.Type.TYPE_STRING))
