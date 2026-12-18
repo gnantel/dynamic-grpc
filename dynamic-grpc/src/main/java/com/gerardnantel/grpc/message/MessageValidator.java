@@ -17,17 +17,20 @@ import java.util.Map;
  */
 final class MessageValidator {
     private final MessageValidatorFactory validatorFactory;
+    private final MessageValidatorDependencies dependencies;
     private final MessageMetadata javaMessage;
     private final Descriptor protobufMessage;
     private final MessageValidation validation;
 
     MessageValidator(
             MessageValidatorFactory validatorFactory,
+            MessageValidatorDependencies dependencies,
             MessageMetadata javaMessage,
             Descriptor protobufMessage,
             MessageValidation validation
     ) {
         this.validatorFactory = validatorFactory;
+        this.dependencies = dependencies;
         this.javaMessage = javaMessage;
         this.protobufMessage = protobufMessage;
         this.validation = validation;
@@ -79,7 +82,7 @@ final class MessageValidator {
     }
 
     private void validateJavaFieldsSharingNumber(List<FieldMetadata> javaFieldsWithNumber) {
-        validatorFactory.validateFieldsSharingNumber(javaMessage, javaFieldsWithNumber, validation);
+        MessageFieldNumberValidator.validate(javaMessage, javaFieldsWithNumber, validation.mismatches());
         for (FieldMetadata javaField : javaFieldsWithNumber) {
             validateJavaField(javaField);
         }
@@ -91,7 +94,7 @@ final class MessageValidator {
             reportMissingProtobufField(javaField);
             return;
         }
-        validatorFactory.validateField(javaMessage, javaField, protobufField, validation);
+        dependencies.fieldValidator().validate(javaMessage, javaField, protobufField, validation.mismatches());
         validateNestedMessage(javaField, protobufField);
     }
 
@@ -107,14 +110,15 @@ final class MessageValidator {
             validateAny(javaField, protobufField);
             return;
         }
-        if (cannotValidateNestedMessage(javaField, protobufField)) {
-            return;
+        if (canValidateNestedMessage(javaField, protobufField)) {
+            validateRegisteredMessage(javaField, protobufField.getMessageType(), !protobufField.isMapField());
         }
-        validateRegisteredMessage(javaField, protobufField.getMessageType(), !protobufField.isMapField());
     }
 
     private void validateAny(FieldMetadata javaField, FieldDescriptor protobufField) {
-        Descriptor payloadDescriptor = validatorFactory.validateAny(javaMessage, javaField, protobufField, validation);
+        Descriptor payloadDescriptor = dependencies
+                .anyValidator()
+                .validate(javaMessage, javaField, protobufField, validation.mismatches());
         if (payloadDescriptor == null) {
             return;
         }
@@ -126,7 +130,9 @@ final class MessageValidator {
             Descriptor nestedProtobufMessage,
             boolean shouldValidateMessageName
     ) {
-        MessageMetadata nestedMetadata = validatorFactory.findMetadata(javaField);
+        MessageMetadata nestedMetadata = dependencies
+                .metadataRegistry()
+                .getForType(javaField.getEffectiveResolvedType());
         if (nestedMetadata == null) {
             reportMissingMetadata(javaField, nestedProtobufMessage);
             return;
@@ -158,10 +164,10 @@ final class MessageValidator {
         );
     }
 
-    private static boolean cannotValidateNestedMessage(FieldMetadata javaField, FieldDescriptor protobufField) {
-        return javaField.getProtoBufType() != ProtoBufType.Message
-                || protobufField.getType() != FieldDescriptor.Type.MESSAGE
-                || (javaField.isMap() && !protobufField.isMapField());
+    private static boolean canValidateNestedMessage(FieldMetadata javaField, FieldDescriptor protobufField) {
+        return javaField.getProtoBufType() == ProtoBufType.Message
+                && protobufField.getType() == FieldDescriptor.Type.MESSAGE
+                && (!javaField.isMap() || protobufField.isMapField());
     }
 
     private void reportUnmappedProtobufFields(Map<Integer, List<FieldMetadata>> javaFieldsByNumber) {
