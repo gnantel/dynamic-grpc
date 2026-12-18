@@ -1,6 +1,7 @@
 package com.gerardnantel.grpc.message;
 
 import com.gerardnantel.grpc.field.FieldMetadata;
+import com.google.common.reflect.TypeToken;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -34,6 +35,11 @@ public final class MessageMetadata {
 
     public Type getType() {
         return type;
+    }
+
+    @SuppressWarnings("UnstableApiUsage")
+    TypeToken<?> resolveDeclaredFieldType(FieldMetadata field) {
+        return TypeToken.of(type).resolveType(field.getField().getGenericType());
     }
 
     String getTypeUrl() {
