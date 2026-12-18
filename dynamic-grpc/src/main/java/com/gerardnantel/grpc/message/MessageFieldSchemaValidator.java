@@ -61,7 +61,7 @@ final class MessageFieldSchemaValidator {
         }
     }
 
-    private boolean isUnsupportedCollectionType(Class<?> resolvedRawType) {
+    private static boolean isUnsupportedCollectionType(Class<?> resolvedRawType) {
         return Collection.class.isAssignableFrom(resolvedRawType) && !List.class.isAssignableFrom(resolvedRawType);
     }
 
@@ -104,7 +104,7 @@ final class MessageFieldSchemaValidator {
         );
     }
 
-    private boolean isCollectionValued(Class<?> type) {
+    private static boolean isCollectionValued(Class<?> type) {
         return Collection.class.isAssignableFrom(type) || Map.class.isAssignableFrom(type);
     }
 

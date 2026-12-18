@@ -158,7 +158,7 @@ final class MessageValidator {
         );
     }
 
-    private String nestedMessageLocation(MessageMetadata nestedMetadata, MessageFieldValidation fieldValidation) {
+    private static String nestedMessageLocation(MessageMetadata nestedMetadata, MessageFieldValidation fieldValidation) {
         return fieldValidation.location() + " targets Java message " + nestedMetadata.getRawType().getName();
     }
 
