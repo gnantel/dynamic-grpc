@@ -1,6 +1,5 @@
 package com.gerardnantel.grpc.message;
 
-import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.protobuf.ProtoSchema;
 import com.google.protobuf.Descriptors.FieldDescriptor;
 
@@ -15,11 +14,9 @@ final class AnySchemaValidatorFactory {
     }
 
     AnySchemaValidator create(
-            MessageMetadata javaMessage,
-            FieldMetadata javaField,
             FieldDescriptor protobufField,
-            MessageValidation validation
+            MessageFieldValidation fieldValidation
     ) {
-        return new AnySchemaValidator(schema, javaMessage, javaField, protobufField, validation);
+        return new AnySchemaValidator(schema, protobufField, fieldValidation);
     }
 }

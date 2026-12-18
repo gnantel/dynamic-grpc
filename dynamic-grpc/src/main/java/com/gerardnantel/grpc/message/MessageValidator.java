@@ -1,6 +1,5 @@
 package com.gerardnantel.grpc.message;
 
-import static com.gerardnantel.grpc.message.MessageValidationDiagnostics.formatJavaFieldLocation;
 import static com.gerardnantel.grpc.message.MessageSchemaValidator.protobufNameFromTypeUrl;
 
 import com.gerardnantel.grpc.field.FieldMetadata;
@@ -53,10 +52,12 @@ final class MessageValidator {
     }
 
     private void validate() {
-        if (!validation.markMessagePairValidated(javaMessage, protobufMessage)) {
-            return;
+        if (validation.startValidatingMessagePair(javaMessage, protobufMessage)) {
+            validateFields();
         }
+    }
 
+    private void validateFields() {
         Map<Integer, List<FieldMetadata>> javaFieldsByNumber = indexJavaFieldsByNumber();
         validateJavaFields(javaFieldsByNumber);
         reportUnmappedProtobufFields(javaFieldsByNumber);
@@ -84,79 +85,81 @@ final class MessageValidator {
     }
 
     private void validateJavaField(FieldMetadata javaField) {
+        MessageFieldValidation fieldValidation = validation.forField(javaMessage, javaField);
         FieldDescriptor protobufField = protobufMessage.findFieldByNumber(javaField.getFieldNumber());
         if (protobufField == null) {
-            reportMissingProtobufField(javaField);
+            reportMissingProtobufField(fieldValidation);
             return;
         }
         dependencies
                 .fieldValidatorFactory()
-                .create(javaMessage, javaField, protobufField, validation)
+                .create(protobufField, fieldValidation)
                 .validate();
-        validateNestedMessage(javaField, protobufField);
+        validateNestedMessage(protobufField, fieldValidation);
     }
 
-    private void reportMissingProtobufField(FieldMetadata javaField) {
-        validation.reportField(
-                javaMessage,
-                javaField,
-                "has no field #" + javaField.getFieldNumber()
+    private void reportMissingProtobufField(MessageFieldValidation fieldValidation) {
+        fieldValidation.report(
+                "has no field #" + fieldValidation.javaField().getFieldNumber()
                         + " in protobuf descriptor " + protobufMessage.getFullName()
         );
     }
 
-    private void validateNestedMessage(FieldMetadata javaField, FieldDescriptor protobufField) {
+    private void validateNestedMessage(FieldDescriptor protobufField, MessageFieldValidation fieldValidation) {
+        FieldMetadata javaField = fieldValidation.javaField();
         if (javaField.isAny()) {
-            validateAny(javaField, protobufField);
+            validateAny(protobufField, fieldValidation);
             return;
         }
         if (canValidateNestedMessage(javaField, protobufField)) {
-            validateRegisteredMessage(javaField, protobufField.getMessageType(), !protobufField.isMapField());
+            validateRegisteredMessage(
+                    protobufField.getMessageType(),
+                    !protobufField.isMapField(),
+                    fieldValidation
+            );
         }
     }
 
-    private void validateAny(FieldMetadata javaField, FieldDescriptor protobufField) {
+    private void validateAny(FieldDescriptor protobufField, MessageFieldValidation fieldValidation) {
         Descriptor payloadDescriptor = dependencies
                 .anyValidatorFactory()
-                .create(javaMessage, javaField, protobufField, validation)
+                .create(protobufField, fieldValidation)
                 .validate();
-        if (payloadDescriptor == null) {
-            return;
+        if (payloadDescriptor != null) {
+            validateRegisteredMessage(payloadDescriptor, true, fieldValidation);
         }
-        validateRegisteredMessage(javaField, payloadDescriptor, true);
     }
 
     private void validateRegisteredMessage(
-            FieldMetadata javaField,
             Descriptor nestedProtobufMessage,
-            boolean shouldValidateMessageName
+            boolean shouldValidateMessageName,
+            MessageFieldValidation fieldValidation
     ) {
+        FieldMetadata javaField = fieldValidation.javaField();
         MessageMetadata nestedMetadata = dependencies
                 .metadataRegistry()
                 .getForType(javaField.getEffectiveResolvedType());
         if (nestedMetadata == null) {
-            reportMissingMetadata(javaField, nestedProtobufMessage);
+            reportMissingMetadata(nestedProtobufMessage, fieldValidation);
             return;
         }
         MessageValidator nestedValidator = validatorFactory.create(nestedMetadata, nestedProtobufMessage, validation);
         if (shouldValidateMessageName) {
-            nestedValidator.validateMessageName(nestedMessageLocation(javaField, nestedMetadata));
+            nestedValidator.validateMessageName(nestedMessageLocation(nestedMetadata, fieldValidation));
         }
         nestedValidator.validate();
     }
 
-    private void reportMissingMetadata(FieldMetadata javaField, Descriptor nestedProtobufMessage) {
-        validation.reportField(
-                javaMessage,
-                javaField,
+    private void reportMissingMetadata(Descriptor nestedProtobufMessage, MessageFieldValidation fieldValidation) {
+        fieldValidation.report(
                 "mapped to protobuf descriptor "
                         + nestedProtobufMessage.getFullName() + " has no discovered metadata for nested Java type "
-                        + javaField.getEffectiveResolvedType().getTypeName()
+                        + fieldValidation.javaField().getEffectiveResolvedType().getTypeName()
         );
     }
 
-    private String nestedMessageLocation(FieldMetadata javaField, MessageMetadata nestedMetadata) {
-        return formatJavaFieldLocation(javaMessage, javaField) + " targets Java message " + nestedMetadata.getRawType().getName();
+    private String nestedMessageLocation(MessageMetadata nestedMetadata, MessageFieldValidation fieldValidation) {
+        return fieldValidation.location() + " targets Java message " + nestedMetadata.getRawType().getName();
     }
 
     private static boolean canValidateNestedMessage(FieldMetadata javaField, FieldDescriptor protobufField) {

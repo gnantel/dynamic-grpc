@@ -19,22 +19,18 @@ final class ProtobufDefaultSchemaValidator {
         this.fieldWriterFactory = fieldWriterFactory;
     }
 
-    void validate(
-            MessageMetadata javaMessage,
-            FieldMetadata javaField,
-            FieldDescriptor protobufField,
-            MessageValidation validation
-    ) {
-        if (!protobufField.hasDefaultValue()) {
-            return;
+    void validate(FieldDescriptor protobufField, MessageFieldValidation fieldValidation) {
+        if (protobufField.hasDefaultValue()) {
+            validateExplicitDefault(protobufField, fieldValidation);
         }
-        Object mappingDefault = mappingDefault(javaField);
+    }
+
+    private void validateExplicitDefault(FieldDescriptor protobufField, MessageFieldValidation fieldValidation) {
+        Object mappingDefault = mappingDefault(fieldValidation.javaField());
         if (defaultsEqual(protobufField.getDefaultValue(), mappingDefault)) {
             return;
         }
-        validation.reportField(
-                javaMessage,
-                javaField,
+        fieldValidation.report(
                 "mapped to protobuf descriptor " + protobufField.getFullName()
                         + " declares explicit default " + describeValue(protobufField.getDefaultValue())
                         + " but Java mapping uses " + describeMappingDefault(mappingDefault, protobufField)

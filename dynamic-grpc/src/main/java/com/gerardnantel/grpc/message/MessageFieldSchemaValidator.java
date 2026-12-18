@@ -15,23 +15,17 @@ import java.util.Map;
  */
 final class MessageFieldSchemaValidator {
     private final ProtobufDefaultSchemaValidator defaultValidator;
-    private final MessageMetadata javaMessage;
-    private final FieldMetadata javaField;
     private final FieldDescriptor protobufField;
-    private final MessageValidation validation;
+    private final MessageFieldValidation fieldValidation;
 
     MessageFieldSchemaValidator(
             ProtobufDefaultSchemaValidator defaultValidator,
-            MessageMetadata javaMessage,
-            FieldMetadata javaField,
             FieldDescriptor protobufField,
-            MessageValidation validation
+            MessageFieldValidation fieldValidation
     ) {
         this.defaultValidator = defaultValidator;
-        this.javaMessage = javaMessage;
-        this.javaField = javaField;
         this.protobufField = protobufField;
-        this.validation = validation;
+        this.fieldValidation = fieldValidation;
     }
 
     void validate() {
@@ -39,40 +33,32 @@ final class MessageFieldSchemaValidator {
         validateCardinality();
         validateRequiredField();
         if (validateType()) {
-            defaultValidator.validate(javaMessage, javaField, protobufField, validation);
+            defaultValidator.validate(protobufField, fieldValidation);
         }
         validateOneOf();
     }
 
     @SuppressWarnings("UnstableApiUsage")
     private void validateCollectionShape() {
-        TypeToken<?> resolvedFieldType = javaMessage.resolveDeclaredFieldType(javaField);
+        TypeToken<?> resolvedFieldType = javaMessage().resolveDeclaredFieldType(javaField());
         Class<?> resolvedRawType = resolvedFieldType.getRawType();
         if (isUnsupportedCollectionType(resolvedRawType)) {
             reportUnsupportedCollection(resolvedFieldType);
             return;
         }
-        if (javaField.isRepeated()) {
+        if (javaField().isRepeated()) {
             validateParserCollectionAssignment(resolvedFieldType, ArrayList.class, List.class);
             validateRepeatedElementType(resolvedFieldType);
             return;
         }
-        if (javaField.isMap()) {
+        if (javaField().isMap()) {
             validateParserCollectionAssignment(resolvedFieldType, HashMap.class, Map.class);
             validateMapComponentTypes(resolvedFieldType);
             return;
         }
-        if (!isCollectionValued(resolvedRawType)) {
-            return;
+        if (isCollectionValued(resolvedRawType)) {
+            reportSingularCollection(resolvedFieldType);
         }
-        validation.reportField(
-                javaMessage,
-                javaField,
-                "resolves to Java collection type "
-                        + resolvedFieldType.getType().getTypeName()
-                        + " but field metadata is singular; repeated fields require a declared java.util.List and maps require a declared"
-                        + " java.util.Map"
-        );
     }
 
     private boolean isUnsupportedCollectionType(Class<?> resolvedRawType) {
@@ -80,9 +66,7 @@ final class MessageFieldSchemaValidator {
     }
 
     private void reportUnsupportedCollection(TypeToken<?> resolvedFieldType) {
-        validation.reportField(
-                javaMessage,
-                javaField,
+        fieldValidation.report(
                 "has unsupported Java collection type "
                         + resolvedFieldType.getType().getTypeName()
                         + "; repeated fields require java.util.List and maps require java.util.Map"
@@ -97,9 +81,7 @@ final class MessageFieldSchemaValidator {
         if (resolvedFieldType.getRawType().isAssignableFrom(parserCollectionType)) {
             return;
         }
-        validation.reportField(
-                javaMessage,
-                javaField,
+        fieldValidation.report(
                 "declares " + collectionKind() + " Java type "
                         + resolvedFieldType.getType().getTypeName() + " which cannot accept parser-created "
                         + parserCollectionType.getName() + "; declare a compatible " + supportedDeclarationType.getName() + " type"
@@ -107,7 +89,7 @@ final class MessageFieldSchemaValidator {
     }
 
     private String collectionKind() {
-        return javaField.isRepeated() ? "repeated" : "map";
+        return javaField().isRepeated() ? "repeated" : "map";
     }
 
     @SuppressWarnings("UnstableApiUsage")
@@ -116,9 +98,7 @@ final class MessageFieldSchemaValidator {
         if (!isCollectionValued(elementType.getRawType())) {
             return;
         }
-        validation.reportField(
-                javaMessage,
-                javaField,
+        fieldValidation.report(
                 "has unsupported repeated element type "
                         + elementType.getType().getTypeName() + "; repeated field elements cannot be collection-valued"
         );
@@ -144,11 +124,18 @@ final class MessageFieldSchemaValidator {
         if (!isCollectionValued(componentType.getRawType())) {
             return;
         }
-        validation.reportField(
-                javaMessage,
-                javaField,
+        fieldValidation.report(
                 "has unsupported map " + componentName + " type "
                         + componentType.getType().getTypeName() + "; protobuf map keys and values cannot be collection-valued"
+        );
+    }
+
+    private void reportSingularCollection(TypeToken<?> resolvedFieldType) {
+        fieldValidation.report(
+                "resolves to Java collection type "
+                        + resolvedFieldType.getType().getTypeName()
+                        + " but field metadata is singular; repeated fields require a declared java.util.List and maps require a declared"
+                        + " java.util.Map"
         );
     }
 
@@ -157,22 +144,20 @@ final class MessageFieldSchemaValidator {
             return;
         }
 
-        String expected = javaField.isMap()
+        String expected = javaField().isMap()
                 ? "a protobuf map"
-                : javaField.isRepeated() ? "a repeated non-map field" : "a singular field";
-        validation.reportField(
-                javaMessage,
-                javaField,
+                : javaField().isRepeated() ? "a repeated non-map field" : "a singular field";
+        fieldValidation.report(
                 "mapped to protobuf descriptor " + protobufField.getFullName()
                         + " expects " + expected + " but descriptor cardinality is " + describeCardinality()
         );
     }
 
     private boolean hasMatchingCardinality() {
-        if (javaField.isMap()) {
+        if (javaField().isMap()) {
             return protobufField.isMapField();
         }
-        if (javaField.isRepeated()) {
+        if (javaField().isRepeated()) {
             return protobufField.isRepeated() && !protobufField.isMapField();
         }
         return !protobufField.isRepeated();
@@ -186,26 +171,21 @@ final class MessageFieldSchemaValidator {
     }
 
     private void validateRequiredField() {
-        if (!protobufField.isRequired()) {
-            return;
+        if (protobufField.isRequired()) {
+            fieldValidation.report(
+                    "mapped to required protobuf descriptor "
+                            + protobufField.getFullName()
+                            + "; proto2 required fields are unsupported because Java default values may be omitted during serialization"
+            );
         }
-        validation.reportField(
-                javaMessage,
-                javaField,
-                "mapped to required protobuf descriptor "
-                        + protobufField.getFullName()
-                        + "; proto2 required fields are unsupported because Java default values may be omitted during serialization"
-        );
     }
 
     private boolean validateType() {
-        FieldDescriptor.Type expectedType = FieldDescriptor.Type.valueOf(Ascii.toUpperCase(javaField.getProtoBufType().name()));
+        FieldDescriptor.Type expectedType = FieldDescriptor.Type.valueOf(Ascii.toUpperCase(javaField().getProtoBufType().name()));
         if (protobufField.getType() == expectedType) {
             return true;
         }
-        validation.reportField(
-                javaMessage,
-                javaField,
+        fieldValidation.report(
                 "mapped to protobuf descriptor " + protobufField.getFullName()
                         + " expects protobuf type " + expectedType + " but descriptor type is " + protobufField.getType()
         );
@@ -216,21 +196,31 @@ final class MessageFieldSchemaValidator {
         String protobufOneOfName = protobufField.getRealContainingOneof() == null
                 ? null
                 : protobufField.getRealContainingOneof().getName();
-        if (javaField.isOneOf() && javaField.getOneOfName().equals(protobufOneOfName)) {
-            return;
-        }
-        if (!javaField.isOneOf() && protobufOneOfName == null) {
+        if (hasMatchingOneOf(protobufOneOfName)) {
             return;
         }
 
-        String expected = javaField.isOneOf() ? "oneof '" + javaField.getOneOfName() + "'" : "no oneof";
+        String expected = javaField().isOneOf() ? "oneof '" + javaField().getOneOfName() + "'" : "no oneof";
         String actual = protobufOneOfName == null ? "no oneof" : "oneof '" + protobufOneOfName + "'";
-        validation.reportField(
-                javaMessage,
-                javaField,
+        fieldValidation.report(
                 "mapped to protobuf descriptor " + protobufField.getFullName()
                         + " expects membership in " + expected + " but descriptor has " + actual
         );
+    }
+
+    private boolean hasMatchingOneOf(String protobufOneOfName) {
+        if (javaField().isOneOf()) {
+            return javaField().getOneOfName().equals(protobufOneOfName);
+        }
+        return protobufOneOfName == null;
+    }
+
+    private MessageMetadata javaMessage() {
+        return fieldValidation.javaMessage();
+    }
+
+    private FieldMetadata javaField() {
+        return fieldValidation.javaField();
     }
 
 }

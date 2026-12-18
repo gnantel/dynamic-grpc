@@ -22,27 +22,21 @@ final class AnySchemaValidator {
     private static final String PROTOBUF_ANY = com.google.protobuf.Any.getDescriptor().getFullName();
 
     private final ProtoSchema schema;
-    private final MessageMetadata javaMessage;
-    private final FieldMetadata javaField;
     private final FieldDescriptor protobufField;
-    private final MessageValidation validation;
+    private final MessageFieldValidation fieldValidation;
 
     AnySchemaValidator(
             ProtoSchema schema,
-            MessageMetadata javaMessage,
-            FieldMetadata javaField,
             FieldDescriptor protobufField,
-            MessageValidation validation
+            MessageFieldValidation fieldValidation
     ) {
         this.schema = schema;
-        this.javaMessage = javaMessage;
-        this.javaField = javaField;
         this.protobufField = protobufField;
-        this.validation = validation;
+        this.fieldValidation = fieldValidation;
     }
 
     Descriptor validate() {
-        if (isSupportedAlternative(javaMessage, javaField)) {
+        if (isSupportedAlternative(javaMessage(), javaField())) {
             return validateSupportedAlternative();
         }
         reportUnsupportedTarget();
@@ -61,21 +55,19 @@ final class AnySchemaValidator {
         if (protobufField.getType() != FieldDescriptor.Type.MESSAGE) {
             return null;
         }
-        if (isUnsupportedEnvelope()) {
-            reportEnvelopeMismatch();
-            return null;
+        if (hasAnyEnvelope()) {
+            return findPayloadDescriptor();
         }
-        return findPayloadDescriptor();
+        reportEnvelopeMismatch();
+        return null;
     }
 
-    private boolean isUnsupportedEnvelope() {
-        return !PROTOBUF_ANY.equals(protobufField.getMessageType().getFullName());
+    private boolean hasAnyEnvelope() {
+        return PROTOBUF_ANY.equals(protobufField.getMessageType().getFullName());
     }
 
     private void reportEnvelopeMismatch() {
-        validation.reportField(
-                javaMessage,
-                javaField,
+        fieldValidation.report(
                 "annotated with @Any maps to protobuf descriptor "
                         + protobufField.getFullName() + " whose message type is " + protobufField.getMessageType().getFullName()
                         + "; expected " + PROTOBUF_ANY
@@ -84,12 +76,10 @@ final class AnySchemaValidator {
 
     private Descriptor findPayloadDescriptor() {
         try {
-            return schema.getMessageDescriptor(protobufNameFromTypeUrl(javaField.getTypeUrl()));
+            return schema.getMessageDescriptor(protobufNameFromTypeUrl(javaField().getTypeUrl()));
         } catch (IllegalArgumentException exception) {
-            validation.reportField(
-                    javaMessage,
-                    javaField,
-                    "annotated with @Any targets " + javaField.getTypeUrl()
+            fieldValidation.report(
+                    "annotated with @Any targets " + javaField().getTypeUrl()
                             + " through protobuf descriptor " + protobufField.getFullName()
                             + " but that payload is absent from the protobuf schema"
             );
@@ -98,12 +88,18 @@ final class AnySchemaValidator {
     }
 
     private void reportUnsupportedTarget() {
-        validation.reportField(
-                javaMessage,
-                javaField,
+        fieldValidation.report(
                 "annotated with @Any has Java type "
-                        + javaMessage.resolveDeclaredFieldType(javaField).getType().getTypeName()
+                        + javaMessage().resolveDeclaredFieldType(javaField()).getType().getTypeName()
                         + "; @Any requires a singular mapped message payload"
         );
+    }
+
+    private MessageMetadata javaMessage() {
+        return fieldValidation.javaMessage();
+    }
+
+    private FieldMetadata javaField() {
+        return fieldValidation.javaField();
     }
 }
