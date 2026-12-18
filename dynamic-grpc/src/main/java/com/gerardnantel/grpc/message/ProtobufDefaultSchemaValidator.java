@@ -19,7 +19,7 @@ final class ProtobufDefaultSchemaValidator {
         }
     }
 
-    private void validateExplicitDefault(FieldDescriptor protobufField, MessageFieldValidation fieldValidation) {
+    private static void validateExplicitDefault(FieldDescriptor protobufField, MessageFieldValidation fieldValidation) {
         Object mappingDefault = mappingDefault(fieldValidation.javaField());
         if (defaultsEqual(protobufField.getDefaultValue(), mappingDefault)) {
             return;
@@ -32,15 +32,15 @@ final class ProtobufDefaultSchemaValidator {
         );
     }
 
-    private Object mappingDefault(FieldMetadata javaField) {
+    private static Object mappingDefault(FieldMetadata javaField) {
         return FieldMappingDefaults.getDefaultValue(javaField);
     }
 
-    private boolean defaultsEqual(Object descriptorDefault, Object mappingDefault) {
+    private static boolean defaultsEqual(Object descriptorDefault, Object mappingDefault) {
         return Objects.equals(normalizeDefault(descriptorDefault), normalizeDefault(mappingDefault));
     }
 
-    private Object normalizeDefault(Object value) {
+    private static Object normalizeDefault(Object value) {
         if (value instanceof ByteString bytes) {
             return bytes;
         }
@@ -56,7 +56,7 @@ final class ProtobufDefaultSchemaValidator {
         return value;
     }
 
-    private String describeValue(Object value) {
+    private static String describeValue(Object value) {
         if (value instanceof String string) {
             return "'" + string + "'";
         }
@@ -72,7 +72,7 @@ final class ProtobufDefaultSchemaValidator {
         return String.valueOf(value);
     }
 
-    private String describeMappingDefault(Object value, FieldDescriptor protobufField) {
+    private static String describeMappingDefault(Object value, FieldDescriptor protobufField) {
         if (value instanceof Enum<?> enumValue) {
             EnumValueDescriptor descriptorValue = protobufField.getEnumType().findValueByNumber(enumValue.ordinal());
             return descriptorValue == null ? String.valueOf(enumValue.ordinal()) : descriptorValue.getFullName();
