@@ -13,10 +13,14 @@ class UntaggedFieldSerializer<FieldType> implements IFieldSerializer {
     private final IFieldWriter<FieldType> writer;
     private final FieldType defaultValue;
 
-    UntaggedFieldSerializer(FieldValueReader<FieldType> fieldReader, IFieldWriter<FieldType> writer) {
+    UntaggedFieldSerializer(
+            FieldValueReader<FieldType> fieldReader,
+            IFieldWriter<FieldType> writer,
+            FieldType defaultValue
+    ) {
         this.fieldReader = fieldReader;
         this.writer = writer;
-        this.defaultValue = writer.getDefaultValue();
+        this.defaultValue = defaultValue;
     }
 
     @Override

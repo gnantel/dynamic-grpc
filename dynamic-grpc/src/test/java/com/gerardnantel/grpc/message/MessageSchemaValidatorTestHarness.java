@@ -7,7 +7,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.gerardnantel.grpc.field.FieldMetadataFactory;
-import com.gerardnantel.grpc.field.writer.FieldWriterFactory;
 import com.gerardnantel.grpc.protobuf.ProtoSchema;
 import com.gerardnantel.grpc.service.MethodMetadata;
 import com.gerardnantel.grpc.service.ServiceMetadata;
@@ -100,7 +99,7 @@ final class MessageSchemaValidatorTestHarness {
     ) {
         MessageMetadataRegistry registry = discoverMetadata(javaMessageType);
         return new ValidationFixture(
-                new MessageSchemaValidator(registry, schema, new FieldWriterFactory(new MessageWriterRegistry())),
+                new MessageSchemaValidator(registry, schema),
                 registry.getForType(javaMessageType),
                 protobufMessageDescriptor,
                 schema

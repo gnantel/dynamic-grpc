@@ -8,11 +8,6 @@ import java.io.IOException;
  */
 class Int32FieldWriter implements IFieldWriter<Integer> {
     @Override
-    public Integer getDefaultValue() {
-        return 0;
-    }
-
-    @Override
     public void write(Integer value, CodedOutputStream output) throws IOException {
         output.writeInt32NoTag(value);
     }

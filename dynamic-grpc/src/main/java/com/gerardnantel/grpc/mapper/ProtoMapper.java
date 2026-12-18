@@ -102,7 +102,7 @@ public final class ProtoMapper {
                 messageParserRegistryPopulator,
                 messageWriterRegistryPopulator,
                 serverServiceDefinitionFactory,
-                ServiceSchemaValidator.createForOptionalSchema(schema, fieldWriterFactory)
+                ServiceSchemaValidator.createForOptionalSchema(schema)
         );
     }
 

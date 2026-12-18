@@ -1,6 +1,7 @@
 package com.gerardnantel.grpc.field.serializer;
 
 import com.gerardnantel.grpc.field.FieldMetadata;
+import com.gerardnantel.grpc.field.FieldMappingDefaults;
 import com.gerardnantel.grpc.field.writer.FieldWriterFactory;
 import com.gerardnantel.grpc.field.writer.IFieldWriter;
 import com.gerardnantel.grpc.message.MessageMetadata;
@@ -45,12 +46,21 @@ public class FieldSerializerFactory {
         return anyFieldSerializer;
     }
 
+    @SuppressWarnings("unchecked")
     private <FieldType> ConfigurableFieldSerializer<FieldType> createFieldSerializer(FieldMetadata fieldMetadata) {
         IFieldWriter<FieldType> fieldWriter = fieldWriterFactory.create(fieldMetadata);
         FieldValueReader<FieldType> fieldReader = createEffectiveRawTypeFieldReader(fieldMetadata);
         boolean writeDefaults = fieldMetadata.isOneOf();
         boolean writeTags = !fieldMetadata.isAny();
-        return new ConfigurableFieldSerializer<>(fieldReader, fieldMetadata.getTag(), fieldWriter, writeDefaults, writeTags);
+        FieldType mappingDefault = (FieldType) FieldMappingDefaults.getDefaultValue(fieldMetadata);
+        return new ConfigurableFieldSerializer<>(
+                fieldReader,
+                fieldMetadata.getTag(),
+                fieldWriter,
+                mappingDefault,
+                writeDefaults,
+                writeTags
+        );
     }
 
     private <FieldType> FieldValueReader<FieldType> createEffectiveRawTypeFieldReader(FieldMetadata fieldMetadata) {
@@ -69,10 +79,12 @@ public class FieldSerializerFactory {
         return createPackedVariableListFieldSerializer(fieldMetadata);
     }
 
+    @SuppressWarnings("unchecked")
     private <ElementType> PackedFixedListFieldSerializer<ElementType> createPackedFixedListFieldSerializer(FieldMetadata fieldMetadata) {
         IFieldWriter<ElementType> fieldWriter = fieldWriterFactory.create(fieldMetadata);
         FieldValueReader<List<ElementType>> fieldReader = createListFieldReader(fieldMetadata);
-        return new PackedFixedListFieldSerializer<>(fieldReader, fieldMetadata.getFieldNumber(), fieldWriter);
+        ElementType mappingDefault = (ElementType) FieldMappingDefaults.getDefaultValue(fieldMetadata);
+        return new PackedFixedListFieldSerializer<>(fieldReader, fieldMetadata.getFieldNumber(), fieldWriter, mappingDefault);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

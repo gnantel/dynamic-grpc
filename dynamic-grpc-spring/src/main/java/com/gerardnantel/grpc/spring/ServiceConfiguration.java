@@ -1,7 +1,6 @@
 package com.gerardnantel.grpc.spring;
 
 import com.gerardnantel.grpc.field.FieldMetadataFactory;
-import com.gerardnantel.grpc.field.writer.FieldWriterFactory;
 import com.gerardnantel.grpc.message.MessageMarshallerFactory;
 import com.gerardnantel.grpc.message.MessageMetadataRegistry;
 import com.gerardnantel.grpc.message.MessageParserRegistryPopulator;
@@ -26,7 +25,6 @@ class ServiceConfiguration {
             MessageParserRegistryPopulator messageParserRegistryPopulator,
             MessageWriterRegistryPopulator messageWriterRegistryPopulator,
             ServerServiceDefinitionFactory serverServiceDefinitionFactory,
-            FieldWriterFactory fieldWriterFactory,
             ObjectProvider<ProtoSchema> schemaProvider
     ) {
         return new RpcServiceFactory(
@@ -35,7 +33,7 @@ class ServiceConfiguration {
                 messageParserRegistryPopulator,
                 messageWriterRegistryPopulator,
                 serverServiceDefinitionFactory,
-                ServiceSchemaValidator.createForOptionalSchema(schemaProvider.getIfAvailable(), fieldWriterFactory)
+                ServiceSchemaValidator.createForOptionalSchema(schemaProvider.getIfAvailable())
         );
     }
 

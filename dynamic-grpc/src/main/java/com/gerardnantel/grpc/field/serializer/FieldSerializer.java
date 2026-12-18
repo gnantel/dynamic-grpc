@@ -16,12 +16,17 @@ class FieldSerializer<FieldType> implements IFieldSerializer {
     private final FieldType defaultValue;
     private final int tagSize;
 
-    FieldSerializer(FieldValueReader<FieldType> fieldReader, int tag, IFieldWriter<FieldType> writer) {
+    FieldSerializer(
+            FieldValueReader<FieldType> fieldReader,
+            int tag,
+            IFieldWriter<FieldType> writer,
+            FieldType defaultValue
+    ) {
         this.fieldReader = fieldReader;
         this.tag = tag;
         this.writer = writer;
+        this.defaultValue = defaultValue;
 
-        this.defaultValue = writer.getDefaultValue();
         this.tagSize = CodedOutputStream.computeUInt32SizeNoTag(tag);
     }
 
