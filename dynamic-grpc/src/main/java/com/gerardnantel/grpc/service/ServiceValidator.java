@@ -1,7 +1,5 @@
 package com.gerardnantel.grpc.service;
 
-import com.gerardnantel.grpc.message.MessageMetadataRegistry;
-import com.gerardnantel.grpc.message.MessageSchemaValidator;
 import com.google.protobuf.Descriptors.MethodDescriptor;
 import com.google.protobuf.Descriptors.ServiceDescriptor;
 import java.util.ArrayList;
@@ -15,19 +13,16 @@ import java.util.stream.Collectors;
  */
 final class ServiceValidator {
     private final ServiceMetadata javaService;
-    private final MessageMetadataRegistry messageMetadataRegistry;
-    private final MessageSchemaValidator messageSchemaValidator;
+    private final RpcMethodSchemaValidatorFactory methodValidatorFactory;
     private final ServiceValidation validation;
 
     ServiceValidator(
             ServiceMetadata javaService,
             ServiceDescriptor protobufService,
-            MessageMetadataRegistry messageMetadataRegistry,
-            MessageSchemaValidator messageSchemaValidator
+            RpcMethodSchemaValidatorFactory methodValidatorFactory
     ) {
         this.javaService = javaService;
-        this.messageMetadataRegistry = messageMetadataRegistry;
-        this.messageSchemaValidator = messageSchemaValidator;
+        this.methodValidatorFactory = methodValidatorFactory;
         validation = new ServiceValidation(javaService, protobufService);
     }
 
@@ -79,13 +74,7 @@ final class ServiceValidator {
     private void validateJavaMethod(MethodMetadata javaMethod) {
         MethodDescriptor protobufMethod = validation.protobufService().findMethodByName(javaMethod.getRpcName());
         if (hasProtobufMethod(protobufMethod)) {
-            new RpcMethodSchemaValidator(
-                    javaMethod,
-                    protobufMethod,
-                    messageMetadataRegistry,
-                    messageSchemaValidator,
-                    validation
-            ).validate();
+            methodValidatorFactory.create(javaMethod, protobufMethod, validation).validate();
         } else {
             reportMissingProtobufMethod(javaMethod);
         }
