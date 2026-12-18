@@ -8,7 +8,6 @@ import com.google.protobuf.ByteString;
 import com.google.protobuf.Descriptors.EnumValueDescriptor;
 import com.google.protobuf.Descriptors.FieldDescriptor;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Objects;
 
 /**
@@ -26,7 +25,7 @@ final class ProtobufDefaultSchemaValidator {
             MessageMetadata javaMessage,
             FieldMetadata javaField,
             FieldDescriptor protobufField,
-            List<String> mismatches
+            MessageValidation validation
     ) {
         if (!protobufField.hasDefaultValue()) {
             return;
@@ -35,7 +34,7 @@ final class ProtobufDefaultSchemaValidator {
         if (defaultsEqual(protobufField.getDefaultValue(), mappingDefault)) {
             return;
         }
-        mismatches.add(
+        validation.report(
                 formatJavaFieldLocation(javaMessage, javaField) + " mapped to protobuf descriptor " + protobufField.getFullName()
                         + " declares explicit default " + describeValue(protobufField.getDefaultValue())
                         + " but Java mapping uses " + describeMappingDefault(mappingDefault, protobufField)

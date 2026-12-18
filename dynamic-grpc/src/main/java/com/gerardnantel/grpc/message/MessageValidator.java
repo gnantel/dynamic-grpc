@@ -37,16 +37,11 @@ final class MessageValidator {
     }
 
     void validateRoot() {
-        validateMessageName("Java type " + javaMessage.getRawType().getName(), javaMessage, protobufMessage, validation);
+        validateMessageName("Java type " + javaMessage.getRawType().getName());
         validate();
     }
 
-    private static void validateMessageName(
-            String javaMessageLocation,
-            MessageMetadata javaMessage,
-            Descriptor protobufMessage,
-            MessageValidation validation
-    ) {
+    private void validateMessageName(String javaMessageLocation) {
         String expectedName = protobufNameFromTypeUrl(javaMessage.getTypeUrl());
         if (expectedName.equals(protobufMessage.getFullName())) {
             return;
@@ -82,7 +77,7 @@ final class MessageValidator {
     }
 
     private void validateJavaFieldsSharingNumber(List<FieldMetadata> javaFieldsWithNumber) {
-        MessageFieldNumberValidator.validate(javaMessage, javaFieldsWithNumber, validation.mismatches());
+        MessageFieldNumberValidator.validate(javaMessage, javaFieldsWithNumber, validation);
         for (FieldMetadata javaField : javaFieldsWithNumber) {
             validateJavaField(javaField);
         }
@@ -94,7 +89,10 @@ final class MessageValidator {
             reportMissingProtobufField(javaField);
             return;
         }
-        dependencies.fieldValidator().validate(javaMessage, javaField, protobufField, validation.mismatches());
+        dependencies
+                .fieldValidatorFactory()
+                .create(javaMessage, javaField, protobufField, validation)
+                .validate();
         validateNestedMessage(javaField, protobufField);
     }
 
@@ -117,8 +115,9 @@ final class MessageValidator {
 
     private void validateAny(FieldMetadata javaField, FieldDescriptor protobufField) {
         Descriptor payloadDescriptor = dependencies
-                .anyValidator()
-                .validate(javaMessage, javaField, protobufField, validation.mismatches());
+                .anyValidatorFactory()
+                .create(javaMessage, javaField, protobufField, validation)
+                .validate();
         if (payloadDescriptor == null) {
             return;
         }
@@ -137,10 +136,11 @@ final class MessageValidator {
             reportMissingMetadata(javaField, nestedProtobufMessage);
             return;
         }
+        MessageValidator nestedValidator = validatorFactory.create(nestedMetadata, nestedProtobufMessage, validation);
         if (shouldValidateMessageName) {
-            validateNestedMessageName(javaField, nestedMetadata, nestedProtobufMessage);
+            nestedValidator.validateMessageName(nestedMessageLocation(javaField, nestedMetadata));
         }
-        validatorFactory.create(nestedMetadata, nestedProtobufMessage, validation).validate();
+        nestedValidator.validate();
     }
 
     private void reportMissingMetadata(FieldMetadata javaField, Descriptor nestedProtobufMessage) {
@@ -151,17 +151,8 @@ final class MessageValidator {
         );
     }
 
-    private void validateNestedMessageName(
-            FieldMetadata javaField,
-            MessageMetadata nestedMetadata,
-            Descriptor nestedProtobufMessage
-    ) {
-        validateMessageName(
-                formatJavaFieldLocation(javaMessage, javaField) + " targets Java message " + nestedMetadata.getRawType().getName(),
-                nestedMetadata,
-                nestedProtobufMessage,
-                validation
-        );
+    private String nestedMessageLocation(FieldMetadata javaField, MessageMetadata nestedMetadata) {
+        return formatJavaFieldLocation(javaMessage, javaField) + " targets Java message " + nestedMetadata.getRawType().getName();
     }
 
     private static boolean canValidateNestedMessage(FieldMetadata javaField, FieldDescriptor protobufField) {

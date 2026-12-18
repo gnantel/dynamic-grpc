@@ -9,7 +9,6 @@ import com.gerardnantel.grpc.protobuf.ProtoSchema;
 import com.google.protobuf.Descriptors.Descriptor;
 import com.google.protobuf.Descriptors.FieldDescriptor;
 import java.util.Collection;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -24,78 +23,77 @@ final class AnySchemaValidator {
     private static final String PROTOBUF_ANY = com.google.protobuf.Any.getDescriptor().getFullName();
 
     private final ProtoSchema schema;
+    private final MessageMetadata javaMessage;
+    private final FieldMetadata javaField;
+    private final FieldDescriptor protobufField;
+    private final MessageValidation validation;
 
-    AnySchemaValidator(ProtoSchema schema) {
-        this.schema = schema;
-    }
-
-    Descriptor validate(
+    AnySchemaValidator(
+            ProtoSchema schema,
             MessageMetadata javaMessage,
             FieldMetadata javaField,
             FieldDescriptor protobufField,
-            List<String> mismatches
+            MessageValidation validation
     ) {
-        if (isUnsupportedAlternative(javaMessage, javaField)) {
-            reportUnsupportedTarget(javaMessage, javaField, mismatches);
-            return null;
+        this.schema = schema;
+        this.javaMessage = javaMessage;
+        this.javaField = javaField;
+        this.protobufField = protobufField;
+        this.validation = validation;
+    }
+
+    static boolean isSupportedAlternative(MessageMetadata javaMessage, FieldMetadata javaField) {
+        Class<?> declaredType = javaMessage.resolveDeclaredFieldType(javaField).getRawType();
+        return javaField.isAny()
+                && javaField.getProtoBufType() == ProtoBufType.Message
+                && !Collection.class.isAssignableFrom(declaredType)
+                && !Map.class.isAssignableFrom(declaredType);
+    }
+
+    Descriptor validate() {
+        if (isSupportedAlternative(javaMessage, javaField)) {
+            return validateSupportedAlternative();
         }
+        reportUnsupportedTarget();
+        return null;
+    }
+
+    private Descriptor validateSupportedAlternative() {
         if (protobufField.getType() != FieldDescriptor.Type.MESSAGE) {
             return null;
         }
-        if (isUnsupportedEnvelope(protobufField)) {
-            reportEnvelopeMismatch(javaMessage, javaField, protobufField, mismatches);
+        if (isUnsupportedEnvelope()) {
+            reportEnvelopeMismatch();
             return null;
         }
-        return findPayloadDescriptor(javaMessage, javaField, protobufField, mismatches);
+        return findPayloadDescriptor();
     }
 
-    static boolean isUnsupportedAlternative(MessageMetadata javaMessage, FieldMetadata javaField) {
-        Class<?> declaredType = javaMessage.resolveDeclaredFieldType(javaField).getRawType();
-        return !javaField.isAny()
-                || javaField.getProtoBufType() != ProtoBufType.Message
-                || Collection.class.isAssignableFrom(declaredType)
-                || Map.class.isAssignableFrom(declaredType);
-    }
-
-    private static void reportUnsupportedTarget(
-            MessageMetadata javaMessage,
-            FieldMetadata javaField,
-            List<String> mismatches
-    ) {
-        mismatches.add(
+    private void reportUnsupportedTarget() {
+        validation.report(
                 formatJavaFieldLocation(javaMessage, javaField) + " annotated with @Any has Java type "
                         + javaMessage.resolveDeclaredFieldType(javaField).getType().getTypeName()
                         + "; @Any requires a singular mapped message payload"
         );
     }
 
-    private static boolean isUnsupportedEnvelope(FieldDescriptor protobufField) {
+    private boolean isUnsupportedEnvelope() {
         return !PROTOBUF_ANY.equals(protobufField.getMessageType().getFullName());
     }
 
-    private static void reportEnvelopeMismatch(
-            MessageMetadata javaMessage,
-            FieldMetadata javaField,
-            FieldDescriptor protobufField,
-            List<String> mismatches
-    ) {
-        mismatches.add(
+    private void reportEnvelopeMismatch() {
+        validation.report(
                 formatJavaFieldLocation(javaMessage, javaField) + " annotated with @Any maps to protobuf descriptor "
                         + protobufField.getFullName() + " whose message type is " + protobufField.getMessageType().getFullName()
                         + "; expected " + PROTOBUF_ANY
         );
     }
 
-    private Descriptor findPayloadDescriptor(
-            MessageMetadata javaMessage,
-            FieldMetadata javaField,
-            FieldDescriptor protobufField,
-            List<String> mismatches
-    ) {
+    private Descriptor findPayloadDescriptor() {
         try {
             return schema.getMessageDescriptor(protobufNameFromTypeUrl(javaField.getTypeUrl()));
         } catch (IllegalArgumentException exception) {
-            mismatches.add(
+            validation.report(
                     formatJavaFieldLocation(javaMessage, javaField) + " annotated with @Any targets " + javaField.getTypeUrl()
                             + " through protobuf descriptor " + protobufField.getFullName()
                             + " but that payload is absent from the protobuf schema"

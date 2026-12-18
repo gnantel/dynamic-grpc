@@ -22,10 +22,6 @@ final class MessageValidation {
         mismatches.add(mismatch);
     }
 
-    List<String> mismatches() {
-        return mismatches;
-    }
-
     void throwIfInvalid() {
         if (mismatches.isEmpty()) {
             return;

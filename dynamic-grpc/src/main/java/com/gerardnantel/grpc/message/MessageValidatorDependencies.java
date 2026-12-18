@@ -5,7 +5,7 @@ package com.gerardnantel.grpc.message;
  */
 record MessageValidatorDependencies(
         MessageMetadataRegistry metadataRegistry,
-        AnySchemaValidator anyValidator,
-        MessageFieldSchemaValidator fieldValidator
+        AnySchemaValidatorFactory anyValidatorFactory,
+        MessageFieldSchemaValidatorFactory fieldValidatorFactory
 ) {
 }

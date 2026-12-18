@@ -13,36 +13,48 @@ final class MessageFieldNumberValidator {
     private MessageFieldNumberValidator() {
     }
 
-    static void validate(MessageMetadata javaMessage, List<FieldMetadata> javaFields, List<String> mismatches) {
+    static void validate(MessageMetadata javaMessage, List<FieldMetadata> javaFields, MessageValidation validation) {
         if (javaFields.size() < 2) {
             return;
         }
-        if (!areSupportedAnyAlternatives(javaMessage, javaFields)) {
-            reportUnsupportedDuplicateNumbers(javaMessage, javaFields, mismatches);
+        if (areSupportedAnyAlternatives(javaMessage, javaFields)) {
+            validateAnyAlternatives(javaMessage, javaFields, validation);
             return;
         }
-        if (!areOutsideOneOfGroups(javaFields)) {
-            reportUnsupportedOneOfAlternatives(javaMessage, javaFields, mismatches);
+        reportUnsupportedDuplicateNumbers(javaMessage, javaFields, validation);
+    }
+
+    private static void validateAnyAlternatives(
+            MessageMetadata javaMessage,
+            List<FieldMetadata> javaFields,
+            MessageValidation validation
+    ) {
+        if (areOutsideOneOfGroups(javaFields)) {
+            reportDuplicatePayloadTypeUrls(javaMessage, javaFields, validation);
             return;
         }
-        reportDuplicatePayloadTypeUrls(javaMessage, javaFields, mismatches);
+        reportUnsupportedOneOfAlternatives(javaMessage, javaFields, validation);
     }
 
     private static boolean areSupportedAnyAlternatives(MessageMetadata javaMessage, List<FieldMetadata> javaFields) {
-        return javaFields.stream().noneMatch(field -> AnySchemaValidator.isUnsupportedAlternative(javaMessage, field));
+        return javaFields.stream().allMatch(field -> AnySchemaValidator.isSupportedAlternative(javaMessage, field));
     }
 
     private static boolean areOutsideOneOfGroups(List<FieldMetadata> javaFields) {
-        return javaFields.stream().noneMatch(FieldMetadata::isOneOf);
+        return javaFields.stream().allMatch(MessageFieldNumberValidator::isOutsideOneOfGroup);
+    }
+
+    private static boolean isOutsideOneOfGroup(FieldMetadata javaField) {
+        return !javaField.isOneOf();
     }
 
     private static void reportUnsupportedOneOfAlternatives(
             MessageMetadata javaMessage,
             List<FieldMetadata> javaFields,
-            List<String> mismatches
+            MessageValidation validation
     ) {
         List<FieldMetadata> oneOfFields = javaFields.stream().filter(FieldMetadata::isOneOf).toList();
-        mismatches.add(
+        validation.report(
                 "Java type " + javaMessage.getRawType().getName() + " maps @Any alternatives " + fieldNames(javaFields)
                         + " to duplicate protobuf field #"
                         + javaFields.get(0).getFieldNumber()
@@ -56,9 +68,9 @@ final class MessageFieldNumberValidator {
     private static void reportUnsupportedDuplicateNumbers(
             MessageMetadata javaMessage,
             List<FieldMetadata> javaFields,
-            List<String> mismatches
+            MessageValidation validation
     ) {
-        mismatches.add(
+        validation.report(
                 "Java type " + javaMessage.getRawType().getName() + " maps fields " + fieldNames(javaFields)
                         + " to duplicate protobuf field #"
                         + javaFields.get(0).getFieldNumber()
@@ -76,7 +88,7 @@ final class MessageFieldNumberValidator {
     private static void reportDuplicatePayloadTypeUrls(
             MessageMetadata javaMessage,
             List<FieldMetadata> javaFields,
-            List<String> mismatches
+            MessageValidation validation
     ) {
         String repeatedPayloads = duplicatePayloadFields(javaFields).entrySet()
                 .stream()
@@ -85,7 +97,7 @@ final class MessageFieldNumberValidator {
         if (repeatedPayloads.isEmpty()) {
             return;
         }
-        mismatches.add(
+        validation.report(
                 "Java type " + javaMessage.getRawType().getName() + " maps duplicate protobuf field #"
                         + javaFields.get(0).getFieldNumber() + " with repeated @Any payload type URLs: " + repeatedPayloads
                         + "; alternatives sharing a protobuf field number must have distinct payload type URLs"

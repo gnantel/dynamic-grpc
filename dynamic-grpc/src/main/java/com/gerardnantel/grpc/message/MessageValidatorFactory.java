@@ -17,8 +17,8 @@ final class MessageValidatorFactory {
     ) {
         dependencies = new MessageValidatorDependencies(
                 metadataRegistry,
-                new AnySchemaValidator(schema),
-                new MessageFieldSchemaValidator(fieldWriterFactory)
+                new AnySchemaValidatorFactory(schema),
+                new MessageFieldSchemaValidatorFactory(fieldWriterFactory)
         );
     }
 
