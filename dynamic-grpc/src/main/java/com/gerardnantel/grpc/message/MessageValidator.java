@@ -97,8 +97,10 @@ final class MessageValidator {
     }
 
     private void reportMissingProtobufField(FieldMetadata javaField) {
-        validation.report(
-                formatJavaFieldLocation(javaMessage, javaField) + " has no field #" + javaField.getFieldNumber()
+        validation.reportField(
+                javaMessage,
+                javaField,
+                "has no field #" + javaField.getFieldNumber()
                         + " in protobuf descriptor " + protobufMessage.getFullName()
         );
     }
@@ -144,8 +146,10 @@ final class MessageValidator {
     }
 
     private void reportMissingMetadata(FieldMetadata javaField, Descriptor nestedProtobufMessage) {
-        validation.report(
-                formatJavaFieldLocation(javaMessage, javaField) + " mapped to protobuf descriptor "
+        validation.reportField(
+                javaMessage,
+                javaField,
+                "mapped to protobuf descriptor "
                         + nestedProtobufMessage.getFullName() + " has no discovered metadata for nested Java type "
                         + javaField.getEffectiveResolvedType().getTypeName()
         );

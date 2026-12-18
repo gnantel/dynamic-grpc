@@ -1,7 +1,6 @@
 package com.gerardnantel.grpc.message;
 
 import static com.gerardnantel.grpc.message.MessageSchemaValidator.protobufNameFromTypeUrl;
-import static com.gerardnantel.grpc.message.MessageValidationDiagnostics.formatJavaFieldLocation;
 
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.field.ProtoBufType;
@@ -70,8 +69,10 @@ final class AnySchemaValidator {
     }
 
     private void reportUnsupportedTarget() {
-        validation.report(
-                formatJavaFieldLocation(javaMessage, javaField) + " annotated with @Any has Java type "
+        validation.reportField(
+                javaMessage,
+                javaField,
+                "annotated with @Any has Java type "
                         + javaMessage.resolveDeclaredFieldType(javaField).getType().getTypeName()
                         + "; @Any requires a singular mapped message payload"
         );
@@ -82,8 +83,10 @@ final class AnySchemaValidator {
     }
 
     private void reportEnvelopeMismatch() {
-        validation.report(
-                formatJavaFieldLocation(javaMessage, javaField) + " annotated with @Any maps to protobuf descriptor "
+        validation.reportField(
+                javaMessage,
+                javaField,
+                "annotated with @Any maps to protobuf descriptor "
                         + protobufField.getFullName() + " whose message type is " + protobufField.getMessageType().getFullName()
                         + "; expected " + PROTOBUF_ANY
         );
@@ -93,8 +96,10 @@ final class AnySchemaValidator {
         try {
             return schema.getMessageDescriptor(protobufNameFromTypeUrl(javaField.getTypeUrl()));
         } catch (IllegalArgumentException exception) {
-            validation.report(
-                    formatJavaFieldLocation(javaMessage, javaField) + " annotated with @Any targets " + javaField.getTypeUrl()
+            validation.reportField(
+                    javaMessage,
+                    javaField,
+                    "annotated with @Any targets " + javaField.getTypeUrl()
                             + " through protobuf descriptor " + protobufField.getFullName()
                             + " but that payload is absent from the protobuf schema"
             );

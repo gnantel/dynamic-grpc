@@ -1,5 +1,8 @@
 package com.gerardnantel.grpc.message;
 
+import static com.gerardnantel.grpc.message.MessageValidationDiagnostics.formatJavaFieldLocation;
+
+import com.gerardnantel.grpc.field.FieldMetadata;
 import com.google.protobuf.Descriptors.Descriptor;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
@@ -20,6 +23,10 @@ final class MessageValidation {
 
     void report(String mismatch) {
         mismatches.add(mismatch);
+    }
+
+    void reportField(MessageMetadata javaMessage, FieldMetadata javaField, String detail) {
+        report(formatJavaFieldLocation(javaMessage, javaField) + " " + detail);
     }
 
     void throwIfInvalid() {

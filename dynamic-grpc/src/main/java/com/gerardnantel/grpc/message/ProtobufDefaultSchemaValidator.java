@@ -1,7 +1,5 @@
 package com.gerardnantel.grpc.message;
 
-import static com.gerardnantel.grpc.message.MessageValidationDiagnostics.formatJavaFieldLocation;
-
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.field.writer.FieldWriterFactory;
 import com.google.protobuf.ByteString;
@@ -34,8 +32,10 @@ final class ProtobufDefaultSchemaValidator {
         if (defaultsEqual(protobufField.getDefaultValue(), mappingDefault)) {
             return;
         }
-        validation.report(
-                formatJavaFieldLocation(javaMessage, javaField) + " mapped to protobuf descriptor " + protobufField.getFullName()
+        validation.reportField(
+                javaMessage,
+                javaField,
+                "mapped to protobuf descriptor " + protobufField.getFullName()
                         + " declares explicit default " + describeValue(protobufField.getDefaultValue())
                         + " but Java mapping uses " + describeMappingDefault(mappingDefault, protobufField)
                         + "; remove the protobuf default or use the Java mapping default"
