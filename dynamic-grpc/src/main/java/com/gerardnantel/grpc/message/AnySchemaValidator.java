@@ -14,6 +14,11 @@ import java.util.Map;
 
 /**
  * Validates Java protobuf {@code Any} alternatives and resolves their payload descriptors.
+ *
+ * <p>
+ * A supported alternative is an {@code @Any}-annotated, singular mapped message payload whose declared type is not a collection or map. Its
+ * protobuf field uses the {@code google.protobuf.Any} envelope, its payload URL is present in the schema, and alternatives sharing an
+ * envelope field number use distinct payload URLs.
  */
 final class AnySchemaValidator {
     private static final String PROTOBUF_ANY = com.google.protobuf.Any.getDescriptor().getFullName();
@@ -30,29 +35,29 @@ final class AnySchemaValidator {
             FieldDescriptor protobufField,
             List<String> mismatches
     ) {
-        if (!isSupportedAlternative(javaMessage, javaField)) {
+        if (isUnsupportedAlternative(javaMessage, javaField)) {
             reportUnsupportedTarget(javaMessage, javaField, mismatches);
             return null;
         }
         if (protobufField.getType() != FieldDescriptor.Type.MESSAGE) {
             return null;
         }
-        if (!isProtobufAny(protobufField)) {
+        if (isUnsupportedEnvelope(protobufField)) {
             reportEnvelopeMismatch(javaMessage, javaField, protobufField, mismatches);
             return null;
         }
         return findPayloadDescriptor(javaMessage, javaField, protobufField, mismatches);
     }
 
-    static boolean isSupportedAlternative(MessageMetadata javaMessage, FieldMetadata javaField) {
+    static boolean isUnsupportedAlternative(MessageMetadata javaMessage, FieldMetadata javaField) {
         Class<?> declaredType = javaMessage.resolveDeclaredFieldType(javaField).getRawType();
-        return javaField.isAny()
-                && javaField.getProtoBufType() == ProtoBufType.Message
-                && !Collection.class.isAssignableFrom(declaredType)
-                && !Map.class.isAssignableFrom(declaredType);
+        return !javaField.isAny()
+                || javaField.getProtoBufType() != ProtoBufType.Message
+                || Collection.class.isAssignableFrom(declaredType)
+                || Map.class.isAssignableFrom(declaredType);
     }
 
-    private void reportUnsupportedTarget(
+    private static void reportUnsupportedTarget(
             MessageMetadata javaMessage,
             FieldMetadata javaField,
             List<String> mismatches
@@ -64,11 +69,11 @@ final class AnySchemaValidator {
         );
     }
 
-    private boolean isProtobufAny(FieldDescriptor protobufField) {
-        return PROTOBUF_ANY.equals(protobufField.getMessageType().getFullName());
+    private static boolean isUnsupportedEnvelope(FieldDescriptor protobufField) {
+        return !PROTOBUF_ANY.equals(protobufField.getMessageType().getFullName());
     }
 
-    private void reportEnvelopeMismatch(
+    private static void reportEnvelopeMismatch(
             MessageMetadata javaMessage,
             FieldMetadata javaField,
             FieldDescriptor protobufField,

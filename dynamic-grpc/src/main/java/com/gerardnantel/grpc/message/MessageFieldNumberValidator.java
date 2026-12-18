@@ -10,7 +10,10 @@ import java.util.stream.Collectors;
  * Validates groups of Java fields mapped to the same protobuf field number.
  */
 final class MessageFieldNumberValidator {
-    void validate(MessageMetadata javaMessage, List<FieldMetadata> javaFields, List<String> mismatches) {
+    private MessageFieldNumberValidator() {
+    }
+
+    static void validate(MessageMetadata javaMessage, List<FieldMetadata> javaFields, List<String> mismatches) {
         if (javaFields.size() < 2) {
             return;
         }
@@ -21,11 +24,11 @@ final class MessageFieldNumberValidator {
         reportDuplicatePayloadTypeUrls(javaMessage, javaFields, mismatches);
     }
 
-    private boolean areSupportedAnyAlternatives(MessageMetadata javaMessage, List<FieldMetadata> javaFields) {
-        return javaFields.stream().allMatch(field -> AnySchemaValidator.isSupportedAlternative(javaMessage, field));
+    private static boolean areSupportedAnyAlternatives(MessageMetadata javaMessage, List<FieldMetadata> javaFields) {
+        return javaFields.stream().noneMatch(field -> AnySchemaValidator.isUnsupportedAlternative(javaMessage, field));
     }
 
-    private void reportUnsupportedDuplicateNumbers(
+    private static void reportUnsupportedDuplicateNumbers(
             MessageMetadata javaMessage,
             List<FieldMetadata> javaFields,
             List<String> mismatches
@@ -38,14 +41,14 @@ final class MessageFieldNumberValidator {
         );
     }
 
-    private String fieldNames(List<FieldMetadata> javaFields) {
+    private static String fieldNames(List<FieldMetadata> javaFields) {
         return javaFields.stream()
                 .map(field -> "'" + field.getField().getName() + "'")
                 .sorted()
                 .collect(Collectors.joining(", "));
     }
 
-    private void reportDuplicatePayloadTypeUrls(
+    private static void reportDuplicatePayloadTypeUrls(
             MessageMetadata javaMessage,
             List<FieldMetadata> javaFields,
             List<String> mismatches
@@ -64,7 +67,7 @@ final class MessageFieldNumberValidator {
         );
     }
 
-    private Map<String, List<FieldMetadata>> duplicatePayloadFields(List<FieldMetadata> javaFields) {
+    private static Map<String, List<FieldMetadata>> duplicatePayloadFields(List<FieldMetadata> javaFields) {
         Map<String, List<FieldMetadata>> fieldsByTypeUrl = javaFields.stream()
                 .collect(Collectors.groupingBy(FieldMetadata::getTypeUrl, LinkedHashMap::new, Collectors.toList()));
         fieldsByTypeUrl.values().removeIf(fields -> fields.size() < 2);
