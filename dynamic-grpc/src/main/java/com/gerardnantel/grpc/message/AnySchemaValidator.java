@@ -42,20 +42,20 @@ final class AnySchemaValidator {
         this.validation = validation;
     }
 
-    static boolean isSupportedAlternative(MessageMetadata javaMessage, FieldMetadata javaField) {
-        Class<?> declaredType = javaMessage.resolveDeclaredFieldType(javaField).getRawType();
-        return javaField.isAny()
-                && javaField.getProtoBufType() == ProtoBufType.Message
-                && !Collection.class.isAssignableFrom(declaredType)
-                && !Map.class.isAssignableFrom(declaredType);
-    }
-
     Descriptor validate() {
         if (isSupportedAlternative(javaMessage, javaField)) {
             return validateSupportedAlternative();
         }
         reportUnsupportedTarget();
         return null;
+    }
+
+    static boolean isSupportedAlternative(MessageMetadata javaMessage, FieldMetadata javaField) {
+        Class<?> declaredType = javaMessage.resolveDeclaredFieldType(javaField).getRawType();
+        return javaField.isAny()
+                && javaField.getProtoBufType() == ProtoBufType.Message
+                && !Collection.class.isAssignableFrom(declaredType)
+                && !Map.class.isAssignableFrom(declaredType);
     }
 
     private Descriptor validateSupportedAlternative() {
