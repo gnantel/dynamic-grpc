@@ -8,11 +8,6 @@ import java.io.IOException;
  */
 class BoolFieldWriter implements IFieldWriter<Boolean> {
     @Override
-    public Boolean getDefaultValue() {
-        return false;
-    }
-
-    @Override
     public void write(Boolean value, CodedOutputStream output) throws IOException {
         output.writeBoolNoTag(value);
     }

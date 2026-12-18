@@ -1,7 +1,7 @@
 package com.gerardnantel.grpc.message;
 
 import com.gerardnantel.grpc.field.FieldMetadata;
-import com.gerardnantel.grpc.field.writer.FieldWriterFactory;
+import com.gerardnantel.grpc.field.FieldMappingDefaults;
 import com.google.protobuf.ByteString;
 import com.google.protobuf.Descriptors.EnumValueDescriptor;
 import com.google.protobuf.Descriptors.FieldDescriptor;
@@ -13,12 +13,6 @@ import java.util.Objects;
  */
 @SuppressWarnings("EnumOrdinal")
 final class ProtobufDefaultSchemaValidator {
-    private final FieldWriterFactory fieldWriterFactory;
-
-    ProtobufDefaultSchemaValidator(FieldWriterFactory fieldWriterFactory) {
-        this.fieldWriterFactory = fieldWriterFactory;
-    }
-
     void validate(FieldDescriptor protobufField, MessageFieldValidation fieldValidation) {
         if (protobufField.hasDefaultValue()) {
             validateExplicitDefault(protobufField, fieldValidation);
@@ -39,7 +33,7 @@ final class ProtobufDefaultSchemaValidator {
     }
 
     private Object mappingDefault(FieldMetadata javaField) {
-        return fieldWriterFactory.create(javaField).getDefaultValue();
+        return FieldMappingDefaults.getDefaultValue(javaField);
     }
 
     private boolean defaultsEqual(Object descriptorDefault, Object mappingDefault) {

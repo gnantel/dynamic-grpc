@@ -8,11 +8,6 @@ import java.io.IOException;
  */
 class UInt64FieldWriter implements IFieldWriter<Long> {
     @Override
-    public Long getDefaultValue() {
-        return 0L;
-    }
-
-    @Override
     public void write(Long value, CodedOutputStream output) throws IOException {
         output.writeUInt64NoTag(value);
     }

@@ -20,14 +20,15 @@ class PackedFixedListFieldSerializer<ElementType> implements IFieldSerializer {
     PackedFixedListFieldSerializer(
             FieldValueReader<List<ElementType>> fieldReader,
             int fieldNumber,
-            IFieldWriter<ElementType> elementWriter
+            IFieldWriter<ElementType> elementWriter,
+            ElementType mappingDefault
     ) {
         this.fieldReader = fieldReader;
         this.fieldNumber = fieldNumber;
         this.elementWriter = elementWriter;
 
         tagSize = CodedOutputStream.computeTagSize(fieldNumber);
-        elementSize = elementWriter.getSerializedSize(elementWriter.getDefaultValue());
+        elementSize = elementWriter.getSerializedSize(mappingDefault);
     }
 
     @Override

@@ -12,26 +12,27 @@ class ConfigurableFieldSerializer<FieldType> implements IFieldSerializer {
     private final FieldValueReader<FieldType> fieldReader;
     private final int tag;
     private final IFieldWriter<FieldType> writer;
+    private final FieldType defaultValue;
     private final boolean writeDefaults;
     private final boolean writeTags;
 
-    private final FieldType defaultValue;
     private int tagSize;
 
     ConfigurableFieldSerializer(
             FieldValueReader<FieldType> fieldReader,
             int tag,
             IFieldWriter<FieldType> writer,
+            FieldType defaultValue,
             boolean writeDefaults,
             boolean writeTags
     ) {
         this.fieldReader = fieldReader;
         this.tag = tag;
         this.writer = writer;
+        this.defaultValue = defaultValue;
         this.writeDefaults = writeDefaults;
         this.writeTags = writeTags;
 
-        this.defaultValue = writer.getDefaultValue();
         this.tagSize = CodedOutputStream.computeUInt32SizeNoTag(tag);
     }
 

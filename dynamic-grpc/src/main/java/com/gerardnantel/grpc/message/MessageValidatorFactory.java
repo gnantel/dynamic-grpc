@@ -1,6 +1,5 @@
 package com.gerardnantel.grpc.message;
 
-import com.gerardnantel.grpc.field.writer.FieldWriterFactory;
 import com.gerardnantel.grpc.protobuf.ProtoSchema;
 import com.google.protobuf.Descriptors.Descriptor;
 
@@ -10,15 +9,11 @@ import com.google.protobuf.Descriptors.Descriptor;
 final class MessageValidatorFactory {
     private final MessageValidatorDependencies dependencies;
 
-    MessageValidatorFactory(
-            MessageMetadataRegistry metadataRegistry,
-            ProtoSchema schema,
-            FieldWriterFactory fieldWriterFactory
-    ) {
+    MessageValidatorFactory(MessageMetadataRegistry metadataRegistry, ProtoSchema schema) {
         dependencies = new MessageValidatorDependencies(
                 metadataRegistry,
                 new AnySchemaValidatorFactory(schema),
-                new MessageFieldSchemaValidatorFactory(fieldWriterFactory)
+                new MessageFieldSchemaValidatorFactory()
         );
     }
 

@@ -8,11 +8,6 @@ import java.io.IOException;
  */
 class FloatFieldWriter implements IFieldWriter<Float> {
     @Override
-    public Float getDefaultValue() {
-        return 0.0f;
-    }
-
-    @Override
     public void write(Float value, CodedOutputStream output) throws IOException {
         output.writeFloatNoTag(value);
     }

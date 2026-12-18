@@ -8,11 +8,6 @@ import java.io.IOException;
  */
 class DoubleFieldWriter implements IFieldWriter<Double> {
     @Override
-    public Double getDefaultValue() {
-        return 0.0;
-    }
-
-    @Override
     public void write(Double value, CodedOutputStream output) throws IOException {
         output.writeDoubleNoTag(value);
     }

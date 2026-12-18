@@ -1,6 +1,5 @@
 package com.gerardnantel.grpc.service;
 
-import com.gerardnantel.grpc.field.writer.FieldWriterFactory;
 import com.gerardnantel.grpc.message.MessageMetadataRegistry;
 import com.gerardnantel.grpc.message.MessageSchemaValidator;
 import com.gerardnantel.grpc.protobuf.ProtoSchema;
@@ -13,18 +12,13 @@ import java.util.Objects;
  */
 public final class ServiceSchemaValidator {
     private final ProtoSchema schema;
-    private final FieldWriterFactory fieldWriterFactory;
 
-    private ServiceSchemaValidator(ProtoSchema schema, FieldWriterFactory fieldWriterFactory) {
+    private ServiceSchemaValidator(ProtoSchema schema) {
         this.schema = schema;
-        this.fieldWriterFactory = Objects.requireNonNull(fieldWriterFactory, "fieldWriterFactory");
     }
 
-    public static ServiceSchemaValidator createForOptionalSchema(
-            ProtoSchema schema,
-            FieldWriterFactory fieldWriterFactory
-    ) {
-        return schema == null ? null : new ServiceSchemaValidator(schema, fieldWriterFactory);
+    public static ServiceSchemaValidator createForOptionalSchema(ProtoSchema schema) {
+        return schema == null ? null : new ServiceSchemaValidator(schema);
     }
 
     void validateServiceMappings(ServiceMetadata javaService, MessageMetadataRegistry messageMetadataRegistry) {
@@ -34,7 +28,7 @@ public final class ServiceSchemaValidator {
                 javaService,
                 protobufService,
                 messageMetadataRegistry,
-                new MessageSchemaValidator(messageMetadataRegistry, schema, fieldWriterFactory)
+                new MessageSchemaValidator(messageMetadataRegistry, schema)
         ).validate();
     }
 

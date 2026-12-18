@@ -15,11 +15,6 @@ class MessageFieldWriter<MessageType> implements IFieldWriter<MessageType> {
     }
 
     @Override
-    public MessageType getDefaultValue() {
-        return null;
-    }
-
-    @Override
     public void write(MessageType message, CodedOutputStream output) throws IOException {
         // Here we write the size of the serialized message, without including the size it takes to write the size value
         // itself
