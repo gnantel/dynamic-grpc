@@ -29,6 +29,16 @@ public final class MessageMetadata {
         this.typeUrl = typeUrl;
     }
 
+    MessageMetadata copy() {
+        MessageMetadata copy = new MessageMetadata(rawType, type, typeUrl);
+        fields.stream().map(FieldMetadata::copy).forEach(copy::addField);
+        return copy;
+    }
+
+    void addField(FieldMetadata field) {
+        fields.add(field);
+    }
+
     Class<?> getRawType() {
         return rawType;
     }
@@ -44,10 +54,6 @@ public final class MessageMetadata {
 
     String getTypeUrl() {
         return typeUrl;
-    }
-
-    void addField(FieldMetadata field) {
-        fields.add(field);
     }
 
     public List<FieldMetadata> getFields() {

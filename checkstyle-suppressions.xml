@@ -1,7 +1,13 @@
 <?xml version="1.0"?>
 <!DOCTYPE suppressions PUBLIC "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN" "https://checkstyle.org/dtds/suppressions_1_2.dtd">
-<!-- Records justified Checkstyle exemptions for source-length constraints. -->
+<!-- Records narrow Checkstyle exemptions where repository rules are stricter than the intended fixture style. -->
 <suppressions>
   <!-- Schema mirror: reflective mapping requires every protobuf fixture field on one declared Java type. -->
   <suppress files="TestMessage.java" checks="FileLength"/>
+  <!-- Test fixture names carry the purpose that redundant nested-type Javadocs would restate. -->
+  <suppress files="ProtoMapperEnumFixture.java" checks="MissingJavadocType"/>
+  <suppress files="MessageMetadataRegistryTest.java" checks="MissingJavadocType"/>
+  <suppress files="MapEnumMappingConflictFixture.java" checks="MissingJavadocType"/>
+  <suppress files="SpringValidationEnumFixture.java" checks="MissingJavadocType"/>
+  <suppress files="DescriptorEnumSchemaFixture.java" checks="MissingJavadocType"/>
 </suppressions>

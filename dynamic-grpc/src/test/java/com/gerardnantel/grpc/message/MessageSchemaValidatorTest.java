@@ -1,6 +1,11 @@
 package com.gerardnantel.grpc.message;
 
 import static com.gerardnantel.grpc.message.MessageSchemaValidatorFixture.AnyPayloadMessage;
+import static com.gerardnantel.grpc.message.DescriptorEnumSchemaFixture.enumMappingFile;
+import static com.gerardnantel.grpc.message.DescriptorEnumSchemaFixture.AutomaticEnumNameMissingMessage;
+import static com.gerardnantel.grpc.message.DescriptorEnumSchemaFixture.BlankEnumOverrideMessage;
+import static com.gerardnantel.grpc.message.DescriptorEnumSchemaFixture.MissingEnumOverrideTargetMessage;
+import static com.gerardnantel.grpc.message.DescriptorEnumSchemaFixture.enumFileWithMismatchedLaterField;
 import static com.gerardnantel.grpc.message.MessageSchemaValidatorFixture.NestedMessage;
 import static com.gerardnantel.grpc.message.MessageSchemaValidatorFixture.compatibleFile;
 import static com.gerardnantel.grpc.message.MessageSchemaValidatorFixture.field;
@@ -59,6 +64,83 @@ public class MessageSchemaValidatorTest {
                 file.build(),
                 "field 'count' (#1) mapped to protobuf descriptor example.AllShapesMessage.count expects protobuf type INT32",
                 "field 'status' (#7) mapped to protobuf descriptor example.AllShapesMessage.status expects protobuf type ENUM"
+        );
+    }
+
+    @Test
+    public void acceptsDescriptorEnumNumbersAliasesAndNameOverrides() throws Exception {
+        MessageSchemaValidatorTestHarness.ValidationFixture fixture = fixture(
+                enumMappingFile(),
+                DescriptorEnumMessage.class,
+                "example.DescriptorEnumMessage"
+        );
+
+        fixture.validator().validate(fixture.javaMessageMetadata(), fixture.protobufMessageDescriptor());
+    }
+
+    @Test
+    public void acceptsExtraProtobufEnumNumbers() throws Exception {
+        FileDescriptorProto.Builder file = enumMappingFile().toBuilder();
+        file.getEnumTypeBuilder(0)
+                .addValue(
+                        com.google.protobuf.DescriptorProtos.EnumValueDescriptorProto.newBuilder()
+                                .setName("FOURTH")
+                                .setNumber(19)
+                );
+
+        MessageSchemaValidatorTestHarness.ValidationFixture fixture = fixture(
+                file.build(),
+                DescriptorEnumMessage.class,
+                "example.DescriptorEnumMessage"
+        );
+        fixture.validator().validate(fixture.javaMessageMetadata(), fixture.protobufMessageDescriptor());
+    }
+
+    @Test
+    public void reportsMissingAutomaticEnumNameAndLaterFieldMismatch() throws Exception {
+        assertMismatch(
+                enumFileWithMismatchedLaterField(
+                        "AutomaticEnumNameMissingMessage",
+                        "AutomaticNameMissingStatus",
+                        "PRESENT"
+                ),
+                AutomaticEnumNameMissingMessage.class,
+                "example.AutomaticEnumNameMissingMessage",
+                "constant MISSING maps to missing protobuf enum value example.AutomaticNameMissingStatus.MISSING",
+                "field 'later' (#2) mapped to protobuf descriptor example.AutomaticEnumNameMissingMessage.later"
+                        + " expects protobuf type INT32 but descriptor type is STRING"
+        );
+    }
+
+    @Test
+    public void reportsBlankEnumNameOverrideAndLaterFieldMismatch() throws Exception {
+        assertMismatch(
+                enumFileWithMismatchedLaterField(
+                        "BlankEnumOverrideMessage",
+                        "BlankOverrideStatus",
+                        "VALUE"
+                ),
+                BlankEnumOverrideMessage.class,
+                "example.BlankEnumOverrideMessage",
+                "constant VALUE has a blank @ProtoEnumName value",
+                "field 'later' (#2) mapped to protobuf descriptor example.BlankEnumOverrideMessage.later"
+                        + " expects protobuf type INT32 but descriptor type is STRING"
+        );
+    }
+
+    @Test
+    public void reportsMissingEnumOverrideTargetAndLaterFieldMismatch() throws Exception {
+        assertMismatch(
+                enumFileWithMismatchedLaterField(
+                        "MissingEnumOverrideTargetMessage",
+                        "MissingOverrideStatus",
+                        "VALUE"
+                ),
+                MissingEnumOverrideTargetMessage.class,
+                "example.MissingEnumOverrideTargetMessage",
+                "constant VALUE maps to missing protobuf enum value example.MissingOverrideStatus.NOT_PRESENT",
+                "field 'later' (#2) mapped to protobuf descriptor example.MissingEnumOverrideTargetMessage.later"
+                        + " expects protobuf type INT32 but descriptor type is STRING"
         );
     }
 

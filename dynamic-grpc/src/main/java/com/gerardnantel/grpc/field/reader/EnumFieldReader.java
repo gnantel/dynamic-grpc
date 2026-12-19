@@ -1,40 +1,22 @@
 package com.gerardnantel.grpc.field.reader;
 
-import com.gerardnantel.grpc.utils.IIntegerKeyedCollection;
-import com.gerardnantel.grpc.utils.IntegerKeyedCollectionFactory;
+import com.gerardnantel.grpc.field.FieldMetadata;
 import com.google.protobuf.CodedInputStream;
 import java.io.IOException;
-import java.util.Arrays;
 
 /**
- * Reads protobuf enum numbers into Java enum constants by ordinal.
+ * Reads protobuf enum numbers into descriptor-mapped Java enum constants.
  */
-class EnumFieldReader<EnumType extends Enum<EnumType>> implements IFieldReader<EnumType> {
-    private final IIntegerKeyedCollection<EnumType> enumValuesByOrdinal;
+class EnumFieldReader<EnumType> implements IFieldReader<EnumType> {
+    private final FieldMetadata field;
 
-    EnumFieldReader(Class<EnumType> enumType) {
-        enumValuesByOrdinal = getEnumValuesByOrdinal(enumType);
-    }
-
-    @SuppressWarnings("EnumOrdinal")
-    private IIntegerKeyedCollection<EnumType> getEnumValuesByOrdinal(Class<EnumType> enumType) {
-        EnumType[] enumConstants = enumType.getEnumConstants();
-
-        IIntegerKeyedCollection<EnumType> enumValuesByOrdinal = IntegerKeyedCollectionFactory.create(
-                Arrays.asList(enumConstants),
-                Enum::ordinal
-        );
-
-        for (EnumType enumConstant : enumConstants) {
-            enumValuesByOrdinal.add(enumConstant.ordinal(), enumConstant);
-        }
-
-        return enumValuesByOrdinal;
+    EnumFieldReader(FieldMetadata field) {
+        this.field = field;
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public EnumType read(CodedInputStream input) throws IOException {
-        int value = input.readEnum();
-        return enumValuesByOrdinal.get(value);
+        return (EnumType) field.getJavaEnumValue(input.readEnum());
     }
 }

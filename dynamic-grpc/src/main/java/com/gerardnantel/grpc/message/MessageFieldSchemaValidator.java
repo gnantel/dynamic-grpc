@@ -1,6 +1,7 @@
 package com.gerardnantel.grpc.message;
 
 import com.gerardnantel.grpc.field.FieldMetadata;
+import com.gerardnantel.grpc.field.ProtoBufType;
 import com.google.common.base.Ascii;
 import com.google.common.reflect.TypeToken;
 import com.google.protobuf.Descriptors.FieldDescriptor;
@@ -33,7 +34,9 @@ final class MessageFieldSchemaValidator {
         validateCardinality();
         validateRequiredField();
         if (validateType()) {
-            defaultValidator.validate(protobufField, fieldValidation);
+            if (validateEnumMapping()) {
+                defaultValidator.validate(protobufField, fieldValidation);
+            }
         }
         validateOneOf();
     }
@@ -190,6 +193,19 @@ final class MessageFieldSchemaValidator {
                         + " expects protobuf type " + expectedType + " but descriptor type is " + protobufField.getType()
         );
         return false;
+    }
+
+    private boolean validateEnumMapping() {
+        if (javaField().getProtoBufType() != ProtoBufType.Enum) {
+            return true;
+        }
+        try {
+            javaField().validateAndAttachEnumMapping(protobufField.getEnumType());
+            return true;
+        } catch (IllegalArgumentException exception) {
+            fieldValidation.addMismatch(exception.getMessage());
+            return false;
+        }
     }
 
     private void validateOneOf() {

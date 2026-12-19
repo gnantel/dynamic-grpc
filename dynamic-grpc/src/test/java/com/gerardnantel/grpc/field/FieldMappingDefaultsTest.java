@@ -3,7 +3,6 @@ package com.gerardnantel.grpc.field;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
 
 import java.lang.reflect.Field;
 import org.junit.Test;
@@ -46,10 +45,8 @@ public class FieldMappingDefaultsTest {
     }
 
     @Test
-    public void providesFirstEnumConstantDefault() throws Exception {
-        DefaultStatus defaultValue = (DefaultStatus) defaultValue("enumValue", ProtoBufType.Enum);
-
-        assertSame(DefaultStatus.FIRST, defaultValue);
+    public void providesNullEnumDefaultWithoutDescriptorMapping() throws Exception {
+        assertNull(defaultValue("enumValue", ProtoBufType.Enum));
     }
 
     @Test

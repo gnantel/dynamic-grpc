@@ -19,7 +19,6 @@ public class FieldWriterFactory {
     private static final DoubleFieldWriter doubleFieldWriter = new DoubleFieldWriter();
     private static final StringFieldWriter stringFieldWriter = new StringFieldWriter();
     private static final BytesFieldWriter bytesFieldWriter = new BytesFieldWriter();
-    private static final EnumFieldWriter<?> enumFieldWriter = new EnumFieldWriter<>();
     private static final Fixed32FieldWriter fixed32FieldWriter = new Fixed32FieldWriter();
     private static final Fixed64FieldWriter fixed64FieldWriter = new Fixed64FieldWriter();
 
@@ -47,7 +46,7 @@ public class FieldWriterFactory {
             case Bool:
                 return (IFieldWriter<FieldType>) boolFieldWriter;
             case Enum:
-                return (IFieldWriter<FieldType>) enumFieldWriter;
+                return (IFieldWriter<FieldType>) new EnumFieldWriter<>(field);
             case Float:
                 return (IFieldWriter<FieldType>) floatFieldWriter;
             case Double:

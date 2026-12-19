@@ -25,6 +25,9 @@ public final class FieldMappingDefaults {
     }
 
     private static Object getEnumDefaultValue(FieldMetadata fieldMetadata) {
-        return fieldMetadata.getEffectiveRawType().getEnumConstants()[0];
+        if (fieldMetadata.hasEnumMapping()) {
+            return fieldMetadata.getEnumDefaultValue();
+        }
+        return null;
     }
 }

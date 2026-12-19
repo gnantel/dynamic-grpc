@@ -18,7 +18,7 @@ import java.util.Map;
 /**
  * Exercises every supported annotated message field through reflective mapping.
  */
-@ProtoMessage
+@ProtoMessage(url = "com.gerardnantel.TestMessage")
 @SuppressWarnings("UnusedVariable")
 public class TestMessage {
     @ProtoField(1)
@@ -228,88 +228,86 @@ public class TestMessage {
     private Integer optionalInt32Field;
 
     @ProtoField(81)
-    @OneOf(name = "all_values_union")
+    @OneOf(name = "all_fields_union")
     private Integer int32OneOf;
 
     @ProtoField(82)
-    @OneOf(name = "all_values_union")
+    @OneOf(name = "all_fields_union")
     @UInt32
     private Integer unsignedInt32OneOf;
 
     @ProtoField(83)
-    @OneOf(name = "all_values_union")
+    @OneOf(name = "all_fields_union")
     @SInt32
     private Integer signedInt32OneOf;
 
     @ProtoField(84)
-    @OneOf(name = "all_values_union")
+    @OneOf(name = "all_fields_union")
     private Long int64OneOf;
 
     @ProtoField(85)
-    @OneOf(name = "all_values_union")
+    @OneOf(name = "all_fields_union")
     @UInt64
     private Long unsignedInt64OneOf;
 
     @ProtoField(86)
-    @OneOf(name = "all_values_union")
+    @OneOf(name = "all_fields_union")
     @SInt64
     private Long signedInt64OneOf;
 
     @ProtoField(87)
-    @OneOf(name = "all_values_union")
+    @OneOf(name = "all_fields_union")
     private Boolean boolOneOf;
 
     @ProtoField(88)
-    @OneOf(name = "all_values_union")
+    @OneOf(name = "all_fields_union")
     private TestEnum enumOneOf;
 
     @ProtoField(89)
-    @OneOf(name = "all_values_union")
+    @OneOf(name = "all_fields_union")
     @Fixed64
     private Long fixed64OneOf;
 
     @ProtoField(90)
-    @OneOf(name = "all_values_union")
+    @OneOf(name = "all_fields_union")
     @SFixed64
     private Long signedFixed64OneOf;
 
     @ProtoField(91)
-    @OneOf(name = "all_values_union")
+    @OneOf(name = "all_fields_union")
     private Double doubleOneOf;
 
     @ProtoField(92)
-    @OneOf(name = "all_values_union")
+    @OneOf(name = "all_fields_union")
     private String stringOneOf;
 
     @ProtoField(93)
-    @OneOf(name = "all_values_union")
+    @OneOf(name = "all_fields_union")
     private byte[] bytesOneOf;
 
     @ProtoField(94)
-    @OneOf(name = "all_values_union")
+    @OneOf(name = "all_fields_union")
     @Fixed32
     private Integer fixed32OneOf;
 
     @ProtoField(95)
-    @OneOf(name = "all_values_union")
+    @OneOf(name = "all_fields_union")
     @SFixed32
     private Integer signedFixed32OneOf;
 
     @ProtoField(96)
-    @OneOf(name = "all_values_union")
+    @OneOf(name = "all_fields_union")
     private Float floatOneOf;
 
     @ProtoField(97)
-    @OneOf(name = "all_values_union")
+    @OneOf(name = "all_fields_union")
     private TestMessage messageOneOf;
 
     @ProtoField(98)
-    @OneOf(name = "all_values_union")
     @Any
     private FooV1 fooV1OneOf;
 
     @ProtoField(98)
-    @OneOf(name = "all_values_union")
     @Any
     private FooV2 fooV2OneOf;
 }
