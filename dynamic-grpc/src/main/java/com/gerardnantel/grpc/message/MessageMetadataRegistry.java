@@ -18,14 +18,14 @@ public class MessageMetadataRegistry {
         return messageMetadataByType.get(type);
     }
 
-    void register(MessageMetadata messageMetadata) {
-        messageMetadataByType.put(messageMetadata.getType(), messageMetadata);
+    MessageMetadataRegistry copyForValidation() {
+        MessageMetadataRegistry copy = new MessageMetadataRegistry();
+        messageMetadataByType.values().stream().map(MessageMetadata::copyForValidation).forEach(copy::register);
+        return copy;
     }
 
-    MessageMetadataRegistry copy() {
-        MessageMetadataRegistry copy = new MessageMetadataRegistry();
-        copy.messageMetadataByType.putAll(messageMetadataByType);
-        return copy;
+    void register(MessageMetadata messageMetadata) {
+        messageMetadataByType.put(messageMetadata.getType(), messageMetadata);
     }
 
     void registerMessageTypesFrom(MessageMetadataRegistry source, Iterable<Type> messageTypes) {

@@ -39,6 +39,10 @@ public final class ProtoMapper {
 
     /**
      * Creates a mapper without protobuf schema validation.
+     *
+     * <p>
+     * Parsing or serializing Java enum values requires {@link #ProtoMapper(ProtoSchema)} because enum wire numbers come from protobuf
+     * descriptors rather than Java ordinals.
      */
     public ProtoMapper() {
         serviceFactory = createServiceFactory(null);

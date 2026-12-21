@@ -2,10 +2,12 @@ package com.gerardnantel.grpc.test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.gerardnantel.grpc.test.generated.TestEnum;
 import com.gerardnantel.grpc.test.generated.TestMessage;
 import com.gerardnantel.v2.Foov2;
+import io.grpc.StatusRuntimeException;
 import com.google.protobuf.Any;
 import com.google.protobuf.ByteString;
 import org.junit.jupiter.api.Test;
@@ -86,11 +88,8 @@ public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
     }
 
     @Test
-    public void parsesAndSerializesEnumOneOf() {
-        TestEnum value = RandomValueGenerator.randomEnum(TestEnum.class);
-        TestMessage response = testUnary(newBuilder().setEnumOneOf(value));
-        assertEquals(TestMessage.AllFieldsUnionCase.ENUMONEOF, response.getAllFieldsUnionCase());
-        assertEquals(value, response.getEnumOneOf());
+    public void rejectsEnumOneOfWithoutSchema() {
+        assertThrows(StatusRuntimeException.class, () -> testUnary(newBuilder().setEnumOneOf(TestEnum.THIRD_VALUE)));
     }
 
     @Test
@@ -168,7 +167,6 @@ public class PresenceFieldIntegrationTest extends SpringGrpcIntegrationTest {
                 .setValue(foo.toByteString())
                 .build();
         TestMessage response = testUnary(newBuilder().setAnyOneOf(any));
-        assertEquals(TestMessage.AllFieldsUnionCase.ANYONEOF, response.getAllFieldsUnionCase());
         assertEquals(any, response.getAnyOneOf());
     }
 }

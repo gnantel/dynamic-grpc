@@ -2,10 +2,12 @@ package com.gerardnantel.grpc.test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.gerardnantel.grpc.test.generated.TestEnum;
 import com.gerardnantel.grpc.test.generated.TestMessage;
 import com.google.protobuf.ByteString;
+import io.grpc.StatusRuntimeException;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -141,10 +143,11 @@ public class MapFieldIntegrationTest extends SpringGrpcIntegrationTest {
     }
 
     @Test
-    public void parsesAndSerializesEnumValuedMap() {
-        Map<Integer, TestEnum> map = RandomValueGenerator.randomMap(Integer.class, TestEnum.class);
-        TestMessage response = testUnary(newBuilder().putAllEnumsByInt32(map));
-        assertEquals(map, response.getEnumsByInt32Map());
+    public void rejectsEnumValuedMapWithoutSchema() {
+        assertThrows(
+                StatusRuntimeException.class,
+                () -> testUnary(newBuilder().putEnumsByInt32(1, TestEnum.THIRD_VALUE))
+        );
     }
 
     @Test
@@ -214,8 +217,20 @@ public class MapFieldIntegrationTest extends SpringGrpcIntegrationTest {
 
     @Test
     public void parsesAndSerializesMessageValuedMap() {
-        Map<Integer, TestMessage> map = RandomValueGenerator.randomMap(Integer.class, TestMessage.class);
+        Map<Integer, TestMessage> map = Map.of(RandomValueGenerator.randomInt(), enumFreeMessage());
         TestMessage response = testUnary(newBuilder().putAllMessagesByInt32(map));
         assertEquals(map, response.getMessagesByInt32Map());
+    }
+
+    private static TestMessage enumFreeMessage() {
+        return TestMessageFactory.randomClientMessage()
+                .toBuilder()
+                .clearEnumField()
+                .clearEnumList()
+                .clearEnumsByInt32()
+                .clearMessageField()
+                .clearMessageList()
+                .clearMessagesByInt32()
+                .build();
     }
 }

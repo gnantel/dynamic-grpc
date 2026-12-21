@@ -108,12 +108,13 @@ message TestMessage {
         sfixed32 signedFixed32OneOf = 95;
         float floatOneOf = 96;
         TestMessage messageOneOf = 97;
-        google.protobuf.Any anyOneOf = 98;
     }
+
+    google.protobuf.Any anyOneOf = 98;
 }
 
 enum TestEnum {
     FIRST_VALUE = 0;
-    SECOND_VALUE = 1;
-    THIRD_VALUE = 2;
+    SECOND_VALUE = 11;
+    THIRD_VALUE = 7;
 }

@@ -24,6 +24,10 @@ final class MessageFieldValidation {
         return javaField;
     }
 
+    MessageFieldValidation withJavaField(FieldMetadata validatedJavaField) {
+        return new MessageFieldValidation(parent, javaMessage, validatedJavaField);
+    }
+
     void addMismatch(String detail) {
         parent.addMismatch(location() + " " + detail);
     }

@@ -11,7 +11,6 @@ import java.util.Objects;
 /**
  * Validates explicit protobuf field defaults against the defaults used by Java message mapping.
  */
-@SuppressWarnings("EnumOrdinal")
 final class ProtobufDefaultSchemaValidator {
     void validate(FieldDescriptor protobufField, MessageFieldValidation fieldValidation) {
         if (protobufField.hasDefaultValue()) {
@@ -21,13 +20,17 @@ final class ProtobufDefaultSchemaValidator {
 
     private static void validateExplicitDefault(FieldDescriptor protobufField, MessageFieldValidation fieldValidation) {
         Object mappingDefault = mappingDefault(fieldValidation.javaField());
-        if (defaultsEqual(protobufField.getDefaultValue(), mappingDefault)) {
+        if (hasUnmappedEnumDefault(protobufField, mappingDefault)) {
+            return;
+        }
+        if (defaultsEqual(protobufField, mappingDefault, fieldValidation.javaField())) {
             return;
         }
         fieldValidation.addMismatch(
                 "mapped to protobuf descriptor " + protobufField.getFullName()
                         + " declares explicit default " + describeValue(protobufField.getDefaultValue())
-                        + " but Java mapping uses " + describeMappingDefault(mappingDefault, protobufField)
+                        + " but Java mapping uses "
+                        + describeMappingDefault(mappingDefault, protobufField, fieldValidation.javaField())
                         + "; remove the protobuf default or use the Java mapping default"
         );
     }
@@ -36,22 +39,37 @@ final class ProtobufDefaultSchemaValidator {
         return FieldMappingDefaults.getDefaultValue(javaField);
     }
 
-    private static boolean defaultsEqual(Object descriptorDefault, Object mappingDefault) {
-        return Objects.equals(normalizeDefault(descriptorDefault), normalizeDefault(mappingDefault));
+    private static boolean hasUnmappedEnumDefault(FieldDescriptor protobufField, Object mappingDefault) {
+        return protobufField.getType() == FieldDescriptor.Type.ENUM && mappingDefault == null;
     }
 
-    private static Object normalizeDefault(Object value) {
+    private static boolean defaultsEqual(
+            FieldDescriptor protobufField,
+            Object mappingDefault,
+            FieldMetadata javaField
+    ) {
+        return Objects.equals(
+                normalizeDescriptorDefault(protobufField.getDefaultValue()),
+                normalizeMappingDefault(mappingDefault, javaField)
+        );
+    }
+
+    private static Object normalizeDescriptorDefault(Object value) {
         if (value instanceof ByteString bytes) {
             return bytes;
-        }
-        if (value instanceof byte[] bytes) {
-            return ByteString.copyFrom(bytes);
         }
         if (value instanceof EnumValueDescriptor enumValue) {
             return enumValue.getNumber();
         }
+        return value;
+    }
+
+    private static Object normalizeMappingDefault(Object value, FieldMetadata javaField) {
+        if (value instanceof byte[] bytes) {
+            return ByteString.copyFrom(bytes);
+        }
         if (value instanceof Enum<?> enumValue) {
-            return enumValue.ordinal();
+            return javaField.getEnumNumber(enumValue);
         }
         return value;
     }
@@ -72,10 +90,14 @@ final class ProtobufDefaultSchemaValidator {
         return String.valueOf(value);
     }
 
-    private static String describeMappingDefault(Object value, FieldDescriptor protobufField) {
+    private static String describeMappingDefault(
+            Object value,
+            FieldDescriptor protobufField,
+            FieldMetadata javaField
+    ) {
         if (value instanceof Enum<?> enumValue) {
-            EnumValueDescriptor descriptorValue = protobufField.getEnumType().findValueByNumber(enumValue.ordinal());
-            return descriptorValue == null ? String.valueOf(enumValue.ordinal()) : descriptorValue.getFullName();
+            int number = javaField.getEnumNumber(enumValue);
+            return protobufField.getEnumType().findValueByNumber(number).getFullName();
         }
         return describeValue(value);
     }

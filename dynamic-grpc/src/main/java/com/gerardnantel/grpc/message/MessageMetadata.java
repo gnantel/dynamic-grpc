@@ -2,6 +2,7 @@ package com.gerardnantel.grpc.message;
 
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.google.common.reflect.TypeToken;
+import java.lang.reflect.Field;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -29,6 +30,35 @@ public final class MessageMetadata {
         this.typeUrl = typeUrl;
     }
 
+    MessageMetadata copyForValidation() {
+        MessageMetadata copy = new MessageMetadata(rawType, type, typeUrl);
+        fields.forEach(copy::addField);
+        return copy;
+    }
+
+    void addField(FieldMetadata field) {
+        fields.add(field);
+    }
+
+    FieldMetadata getFieldMetadata(Field reflectedField) {
+        return fields
+                .stream()
+                .filter(fieldMetadata -> fieldMetadata.getField().equals(reflectedField))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Message metadata does not contain field " + reflectedField));
+    }
+
+    void replaceValidatedField(FieldMetadata original, FieldMetadata validated) {
+        if (original == validated) {
+            return;
+        }
+        int fieldIndex = fields.indexOf(original);
+        if (fieldIndex < 0) {
+            throw new IllegalStateException("Message metadata does not contain field " + original.getField());
+        }
+        fields.set(fieldIndex, validated);
+    }
+
     Class<?> getRawType() {
         return rawType;
     }
@@ -44,10 +74,6 @@ public final class MessageMetadata {
 
     String getTypeUrl() {
         return typeUrl;
-    }
-
-    void addField(FieldMetadata field) {
-        fields.add(field);
     }
 
     public List<FieldMetadata> getFields() {

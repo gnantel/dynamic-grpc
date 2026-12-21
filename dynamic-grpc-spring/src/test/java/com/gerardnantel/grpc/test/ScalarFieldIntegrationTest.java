@@ -2,12 +2,14 @@ package com.gerardnantel.grpc.test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.gerardnantel.grpc.test.generated.TestEnum;
 import com.gerardnantel.grpc.test.generated.TestMessage;
 import com.gerardnantel.v1.Foov1;
 import com.google.protobuf.Any;
 import com.google.protobuf.ByteString;
+import io.grpc.StatusRuntimeException;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -64,10 +66,8 @@ public class ScalarFieldIntegrationTest extends SpringGrpcIntegrationTest {
     }
 
     @Test
-    public void parsesAndSerializesEnumField() {
-        TestEnum value = RandomValueGenerator.randomEnum(TestEnum.class);
-        TestMessage response = testUnary(newBuilder().setEnumField(value));
-        assertEquals(value, response.getEnumField());
+    public void rejectsEnumFieldWithoutSchema() {
+        assertThrows(StatusRuntimeException.class, () -> testUnary(newBuilder().setEnumField(TestEnum.THIRD_VALUE)));
     }
 
     @Test

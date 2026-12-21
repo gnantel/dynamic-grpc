@@ -35,6 +35,11 @@
             <groupId>com.gerardnantel</groupId>
             <artifactId>dynamic-grpc-test-fixtures</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>

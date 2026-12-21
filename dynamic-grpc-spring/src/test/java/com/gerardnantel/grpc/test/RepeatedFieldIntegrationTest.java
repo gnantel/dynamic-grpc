@@ -2,10 +2,12 @@ package com.gerardnantel.grpc.test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.gerardnantel.grpc.test.generated.TestEnum;
 import com.gerardnantel.grpc.test.generated.TestMessage;
 import com.google.protobuf.ByteString;
+import io.grpc.StatusRuntimeException;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
@@ -64,10 +66,11 @@ public class RepeatedFieldIntegrationTest extends SpringGrpcIntegrationTest {
     }
 
     @Test
-    public void parsesAndSerializesEnumList() {
-        List<TestEnum> list = RandomValueGenerator.randomList(TestEnum.class);
-        TestMessage response = testUnary(newBuilder().addAllEnumList(list));
-        assertEquals(list, response.getEnumListList());
+    public void rejectsEnumListWithoutSchema() {
+        assertThrows(
+                StatusRuntimeException.class,
+                () -> testUnary(newBuilder().addEnumList(TestEnum.THIRD_VALUE))
+        );
     }
 
     @Test

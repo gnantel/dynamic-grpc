@@ -4,10 +4,11 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Type;
 import java.util.List;
 import java.util.Map;
+import com.google.protobuf.Descriptors.EnumDescriptor;
+import com.google.protobuf.InvalidProtocolBufferException;
 
 /**
- * Represents the metadata associated with a {@link Field}. Includes information available in the proto schema such as the field number and
- * the proto type of the field which indicates how it is serialized. Also includes the raw and resolved Java types.
+ * Supplies the reflected Java type and protobuf mapping metadata used to parse, serialize, and validate one message field.
  */
 public class FieldMetadata {
     private final Field field;
@@ -18,6 +19,7 @@ public class FieldMetadata {
     private final String typeUrl;
     private final String oneOfName;
     private final int tag;
+    private final EnumMapping enumMapping;
 
     public FieldMetadata(
             Field field,
@@ -28,6 +30,19 @@ public class FieldMetadata {
             String typeUrl,
             String oneOfName
     ) {
+        this(field, effectiveRawType, effectiveResolvedType, protoBufType, fieldNumber, typeUrl, oneOfName, null);
+    }
+
+    private FieldMetadata(
+            Field field,
+            Class<?> effectiveRawType,
+            Type effectiveResolvedType,
+            ProtoBufType protoBufType,
+            int fieldNumber,
+            String typeUrl,
+            String oneOfName,
+            EnumMapping enumMapping
+    ) {
         this.field = field;
         this.effectiveRawType = effectiveRawType;
         this.effectiveResolvedType = effectiveResolvedType;
@@ -35,6 +50,7 @@ public class FieldMetadata {
         this.fieldNumber = fieldNumber;
         this.typeUrl = typeUrl;
         this.oneOfName = oneOfName;
+        this.enumMapping = enumMapping;
         tag = determineTag(fieldNumber, protoBufType);
     }
 
@@ -89,5 +105,55 @@ public class FieldMetadata {
 
     public String getOneOfName() {
         return oneOfName;
+    }
+
+    public FieldMetadata withValidatedEnumMapping(EnumDescriptor protobufEnum) {
+        EnumMapping candidate = EnumMapping.create(effectiveRawType, protobufEnum);
+        if (enumMapping == null) {
+            return new FieldMetadata(
+                    field,
+                    effectiveRawType,
+                    effectiveResolvedType,
+                    protoBufType,
+                    fieldNumber,
+                    typeUrl,
+                    oneOfName,
+                    candidate
+            );
+        }
+        if (!enumMapping.isEquivalentTo(candidate)) {
+            throw new IllegalArgumentException(
+                    "Java enum field " + field.getDeclaringClass().getName() + "." + field.getName()
+                            + " has conflicting protobuf enum mappings: "
+                            + enumMapping.describe() + " and " + candidate.describe()
+            );
+        }
+        return this;
+    }
+
+    public int getEnumNumber(Enum<?> javaValue) {
+        return getEnumMapping().numberFor(javaValue);
+    }
+
+    public Object getJavaEnumValue(int number) throws InvalidProtocolBufferException {
+        return getEnumMapping().javaValueFor(number);
+    }
+
+    Object getEnumDefaultValue() {
+        return getEnumMapping().defaultJavaValue();
+    }
+
+    private EnumMapping getEnumMapping() {
+        if (enumMapping == null) {
+            throw new IllegalStateException(
+                    "Java enum field " + field.getDeclaringClass().getName() + "." + field.getName()
+                            + " requires a ProtoSchema with its protobuf enum descriptor"
+            );
+        }
+        return enumMapping;
+    }
+
+    boolean hasEnumMapping() {
+        return enumMapping != null;
     }
 }

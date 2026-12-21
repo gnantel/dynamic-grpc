@@ -49,8 +49,7 @@ public class FieldReaderFactory {
             case Bool:
                 return (IFieldReader<FieldType>) boolFieldReader;
             case Enum:
-                return new EnumFieldReader(field.getEffectiveRawType());
-            //                return (IFieldReader<FieldType>) enumFieldReader;
+                return new EnumFieldReader<>(field);
             case Float:
                 return (IFieldReader<FieldType>) floatFieldReader;
             case Double:

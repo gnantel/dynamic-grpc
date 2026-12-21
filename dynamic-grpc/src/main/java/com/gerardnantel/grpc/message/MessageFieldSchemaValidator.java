@@ -1,6 +1,7 @@
 package com.gerardnantel.grpc.message;
 
 import com.gerardnantel.grpc.field.FieldMetadata;
+import com.gerardnantel.grpc.field.ProtoBufType;
 import com.google.common.base.Ascii;
 import com.google.common.reflect.TypeToken;
 import com.google.protobuf.Descriptors.FieldDescriptor;
@@ -28,14 +29,16 @@ final class MessageFieldSchemaValidator {
         this.fieldValidation = fieldValidation;
     }
 
-    void validate() {
+    FieldMetadata validate() {
         validateCollectionShape();
         validateCardinality();
         validateRequiredField();
+        FieldMetadata validatedJavaField = javaField();
         if (validateType()) {
-            defaultValidator.validate(protobufField, fieldValidation);
+            validatedJavaField = validateEnumMappingAndDefault();
         }
         validateOneOf();
+        return validatedJavaField;
     }
 
     @SuppressWarnings("UnstableApiUsage")
@@ -190,6 +193,27 @@ final class MessageFieldSchemaValidator {
                         + " expects protobuf type " + expectedType + " but descriptor type is " + protobufField.getType()
         );
         return false;
+    }
+
+    private FieldMetadata validateEnumMappingAndDefault() {
+        FieldMetadata validatedJavaField = validateEnumMapping();
+        if (validatedJavaField != null) {
+            defaultValidator.validate(protobufField, fieldValidation.withJavaField(validatedJavaField));
+            return validatedJavaField;
+        }
+        return javaField();
+    }
+
+    private FieldMetadata validateEnumMapping() {
+        if (javaField().getProtoBufType() != ProtoBufType.Enum) {
+            return javaField();
+        }
+        try {
+            return javaField().withValidatedEnumMapping(protobufField.getEnumType());
+        } catch (IllegalArgumentException exception) {
+            fieldValidation.addMismatch(exception.getMessage());
+            return null;
+        }
     }
 
     private void validateOneOf() {

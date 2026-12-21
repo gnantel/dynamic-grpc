@@ -1,5 +1,6 @@
 package com.gerardnantel.grpc.spring;
 
+import static com.gerardnantel.grpc.spring.SpringValidationEnumFixture.statusDescriptor;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -60,7 +61,7 @@ class ProtoMapperAutoConfigurationTest {
     }
 
     @Test
-    void validatesServicesWhenSchemaBeanExists() {
+    void validatesServicesAndMapsEnumsWhenSchemaBeanExists() {
         contextRunner.withUserConfiguration(ValidatedGrpcServiceConfiguration.class).run(context -> {
             DynamicGrpcServiceDiscoverer discoverer = context.getBean(DynamicGrpcServiceDiscoverer.class);
 
@@ -151,28 +152,13 @@ class ProtoMapperAutoConfigurationTest {
         }
     }
 
-    /**
-     * Provides one annotated service and a schema that does not define it.
-     */
-    @Configuration
-    static class InvalidSchemaGrpcServiceConfiguration {
-        @Bean
-        ValidatedService service() {
-            return new ValidatedService();
-        }
-
-        @Bean
-        ProtoSchema protoSchema() {
-            return ProtoSchema.from(AnyProto.getDescriptor());
-        }
-    }
-
     private static ProtoSchema validatedSchema() throws Exception {
         FileDescriptorProto file = FileDescriptorProto.newBuilder()
                 .setName("spring-validation.proto")
                 .setPackage("example")
                 .addMessageType(message("Request"))
                 .addMessageType(message("Response"))
+                .addEnumType(statusDescriptor())
                 .addService(
                         ServiceDescriptorProto.newBuilder()
                                 .setName("Validated")
@@ -196,7 +182,30 @@ class ProtoMapperAutoConfigurationTest {
                                 .setNumber(1)
                                 .setType(FieldDescriptorProto.Type.TYPE_INT32)
                 )
+                .addField(
+                        FieldDescriptorProto.newBuilder()
+                                .setName("status")
+                                .setNumber(2)
+                                .setType(FieldDescriptorProto.Type.TYPE_ENUM)
+                                .setTypeName(".example.ValidationStatus")
+                )
                 .build();
+    }
+
+    /**
+     * Provides one annotated service and a schema that does not define it.
+     */
+    @Configuration
+    static class InvalidSchemaGrpcServiceConfiguration {
+        @Bean
+        ValidatedService service() {
+            return new ValidatedService();
+        }
+
+        @Bean
+        ProtoSchema protoSchema() {
+            return ProtoSchema.from(AnyProto.getDescriptor());
+        }
     }
 
     /**
@@ -219,6 +228,9 @@ class ProtoMapperAutoConfigurationTest {
         @ProtoField(1)
         private int value;
 
+        @ProtoField(2)
+        private SpringValidationEnumFixture.ValidationStatus status;
+
         public ValidatedRequest() {
         }
     }
@@ -232,8 +244,12 @@ class ProtoMapperAutoConfigurationTest {
         @ProtoField(1)
         private int value;
 
+        @ProtoField(2)
+        private SpringValidationEnumFixture.ValidationStatus status;
+
         public ValidatedResponse() {
         }
+
     }
 
     /**

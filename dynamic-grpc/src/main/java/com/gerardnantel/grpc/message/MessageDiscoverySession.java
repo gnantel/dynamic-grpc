@@ -25,7 +25,7 @@ public final class MessageDiscoverySession {
         this.sharedMetadataRegistry = sharedMetadataRegistry;
         this.parserRegistryPopulator = parserRegistryPopulator;
         this.writerRegistryPopulator = writerRegistryPopulator;
-        discoveredMetadataRegistry = sharedMetadataRegistry.copy();
+        discoveredMetadataRegistry = sharedMetadataRegistry.copyForValidation();
         newMessageTypes = new MessageMetadataDiscoverer(
                 discoveredMetadataRegistry,
                 fieldMetadataFactory,

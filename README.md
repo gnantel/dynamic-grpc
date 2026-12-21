@@ -96,7 +96,7 @@ The current implementation supports:
 - `int`/`Integer`, `long`/`Long`, `boolean`/`Boolean`, `float`/`Float`,
   `double`/`Double`, and `String`
 - `byte[]` for protobuf `bytes`
-- Java enums
+- Java enums mapped by protobuf descriptor name and number
 - nested `@ProtoMessage` classes
 - repeated fields mapped to `List<T>`
 - protobuf maps mapped to `Map<K, V>`
@@ -122,6 +122,14 @@ private List<@UInt32 Integer> identifiers;
 @ProtoField(3)
 private Map<String, @SInt64 Long> counters;
 ```
+
+Using enum values requires a `ProtoSchema`. Java constant names map directly
+to protobuf enum value names, so ordinary mappings need no enum annotation.
+Apply `@ProtoEnumName("PROTOBUF_NAME")` only when a Java constant intentionally
+uses a different name. Protobuf aliases are supported; when several Java
+constants map to one number, parsing chooses the first Java constant in
+declaration order. A numeric value with no Java mapping fails with
+`InvalidProtocolBufferException`.
 
 ### `oneof`
 
@@ -238,7 +246,9 @@ BindableService bindableService = mapper.createBindableService(
         new GreetingService());
 ```
 
-`new ProtoMapper()` retains schema-free mapping.
+`new ProtoMapper()` can bind services whose messages declare enum fields, but
+parsing or serializing an enum value requires `new ProtoMapper(schema)`.
+Schema-free mapping never falls back to Java ordinals.
 
 The ascopes protobuf Maven plugin can produce a descriptor set without
 generating Java sources:
@@ -333,16 +343,18 @@ class ProtobufSchemaConfiguration {
 }
 ```
 
-Without a `ProtoSchema` bean, Spring retains schema-free discovery.
+Without a `ProtoSchema` bean, Spring retains schema-free discovery. Services can
+start with enum fields, but parsing or serializing an enum value fails because
+schema-free mapping never falls back to Java ordinals.
 
 Schema validation checks the full protobuf service name, methods in both
 directions, duplicate Java RPC mappings, client/server streaming flags, and
 the complete request and response message graphs. One failure reports all
 mismatches that can be evaluated for the resolved service. A missing service
 descriptor stops validation because no RPC descriptors are available.
-Validation checks enum field shape but does not map Java enum constants by
-protobuf descriptor number; descriptor-number mapping remains tracked by
-[#16](https://github.com/gnantel/dynamic-grpc/issues/16).
+Validation checks that Java enum names or `@ProtoEnumName` overrides resolve to
+descriptor values. Protobuf values without Java constants remain valid schema
+values and fail with `InvalidProtocolBufferException` only when parsed.
 
 ## Current limitations
 
@@ -355,9 +367,6 @@ The current code and executable tests establish these limitations:
 - Unknown fields are not skipped safely. An unmapped message field can fail
   parsing, and an unknown field in an `Any` envelope throws an exception. See
   [#57](https://github.com/gnantel/dynamic-grpc/issues/57).
-- Enum wire numbers currently follow Java enum ordinals rather than protobuf
-  descriptors. Descriptor-driven mapping is tracked by
-  [#16](https://github.com/gnantel/dynamic-grpc/issues/16).
 - Dynamic client creation is not implemented. See
   [#59](https://github.com/gnantel/dynamic-grpc/issues/59).
 - Protobuf `bytes` fields currently map to `byte[]`, not `ByteString` or
