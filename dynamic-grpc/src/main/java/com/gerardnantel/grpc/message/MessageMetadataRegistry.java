@@ -18,9 +18,9 @@ public class MessageMetadataRegistry {
         return messageMetadataByType.get(type);
     }
 
-    MessageMetadataRegistry copy() {
+    MessageMetadataRegistry copyForValidation() {
         MessageMetadataRegistry copy = new MessageMetadataRegistry();
-        messageMetadataByType.values().stream().map(MessageMetadata::copy).forEach(copy::register);
+        messageMetadataByType.values().stream().map(MessageMetadata::copyForValidation).forEach(copy::register);
         return copy;
     }
 

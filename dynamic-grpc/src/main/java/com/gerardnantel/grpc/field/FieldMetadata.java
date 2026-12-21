@@ -19,7 +19,7 @@ public class FieldMetadata {
     private final String typeUrl;
     private final String oneOfName;
     private final int tag;
-    private EnumMapping enumMapping;
+    private final EnumMapping enumMapping;
 
     public FieldMetadata(
             Field field,
@@ -30,6 +30,19 @@ public class FieldMetadata {
             String typeUrl,
             String oneOfName
     ) {
+        this(field, effectiveRawType, effectiveResolvedType, protoBufType, fieldNumber, typeUrl, oneOfName, null);
+    }
+
+    private FieldMetadata(
+            Field field,
+            Class<?> effectiveRawType,
+            Type effectiveResolvedType,
+            ProtoBufType protoBufType,
+            int fieldNumber,
+            String typeUrl,
+            String oneOfName,
+            EnumMapping enumMapping
+    ) {
         this.field = field;
         this.effectiveRawType = effectiveRawType;
         this.effectiveResolvedType = effectiveResolvedType;
@@ -37,25 +50,12 @@ public class FieldMetadata {
         this.fieldNumber = fieldNumber;
         this.typeUrl = typeUrl;
         this.oneOfName = oneOfName;
+        this.enumMapping = enumMapping;
         tag = determineTag(fieldNumber, protoBufType);
     }
 
     private static int determineTag(int fieldNumber, ProtoBufType type) {
         return fieldNumber << 3 | type.getWireType();
-    }
-
-    public FieldMetadata copy() {
-        FieldMetadata copy = new FieldMetadata(
-                field,
-                effectiveRawType,
-                effectiveResolvedType,
-                protoBufType,
-                fieldNumber,
-                typeUrl,
-                oneOfName
-        );
-        copy.enumMapping = enumMapping;
-        return copy;
     }
 
     public Field getField() {
@@ -107,11 +107,19 @@ public class FieldMetadata {
         return oneOfName;
     }
 
-    public void validateAndAttachEnumMapping(EnumDescriptor protobufEnum) {
+    public FieldMetadata withValidatedEnumMapping(EnumDescriptor protobufEnum) {
         EnumMapping candidate = EnumMapping.create(effectiveRawType, protobufEnum);
         if (enumMapping == null) {
-            enumMapping = candidate;
-            return;
+            return new FieldMetadata(
+                    field,
+                    effectiveRawType,
+                    effectiveResolvedType,
+                    protoBufType,
+                    fieldNumber,
+                    typeUrl,
+                    oneOfName,
+                    candidate
+            );
         }
         if (!enumMapping.isEquivalentTo(candidate)) {
             throw new IllegalArgumentException(
@@ -120,6 +128,7 @@ public class FieldMetadata {
                             + enumMapping.describe() + " and " + candidate.describe()
             );
         }
+        return this;
     }
 
     public int getEnumNumber(Enum<?> javaValue) {

@@ -1,6 +1,7 @@
 package com.gerardnantel.grpc.message;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.fail;
 
 import com.gerardnantel.grpc.field.FieldMetadata;
@@ -29,11 +30,15 @@ public class MessageMetadataRegistryTest {
         MessageMetadataRegistry sharedRegistry = new MessageMetadataRegistry();
         sharedRegistry.register(sharedMessage);
 
-        MessageMetadataRegistry discoveryRegistry = sharedRegistry.copy();
-        FieldMetadata discoveredField = discoveryRegistry.getForType(RegistryCopyMessage.class).getFields().get(0);
-        discoveredField.validateAndAttachEnumMapping(enumDescriptor());
+        MessageMetadataRegistry discoveryRegistry = sharedRegistry.copyForValidation();
+        MessageMetadata discoveredMessage = discoveryRegistry.getForType(RegistryCopyMessage.class);
+        FieldMetadata discoveredField = discoveredMessage.getFields().get(0);
+        assertSame(sharedField, discoveredField);
 
-        assertEquals(0, discoveredField.getEnumNumber(RegistryCopyStatus.FIRST));
+        FieldMetadata mappedField = discoveredField.withValidatedEnumMapping(enumDescriptor());
+        discoveredMessage.replaceValidatedField(discoveredField, mappedField);
+
+        assertEquals(0, discoveredMessage.getFields().get(0).getEnumNumber(RegistryCopyStatus.FIRST));
         assertEnumMappingMissing(sharedField);
     }
 

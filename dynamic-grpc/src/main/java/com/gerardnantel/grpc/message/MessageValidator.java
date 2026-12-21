@@ -91,11 +91,12 @@ final class MessageValidator {
             reportMissingProtobufField(fieldValidation);
             return;
         }
-        dependencies
+        FieldMetadata validatedJavaField = dependencies
                 .fieldValidatorFactory()
                 .create(protobufField, fieldValidation)
                 .validate();
-        validateNestedMessage(protobufField, fieldValidation);
+        javaMessage.replaceValidatedField(javaField, validatedJavaField);
+        validateNestedMessage(protobufField, validation.forField(javaMessage, validatedJavaField));
     }
 
     private void reportMissingProtobufField(MessageFieldValidation fieldValidation) {

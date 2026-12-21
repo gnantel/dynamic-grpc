@@ -1,5 +1,7 @@
 package com.gerardnantel.grpc.message;
 
+import com.gerardnantel.grpc.GrpcMethod;
+import com.gerardnantel.grpc.GrpcService;
 import com.gerardnantel.grpc.ProtoField;
 import com.gerardnantel.grpc.ProtoMessage;
 import com.google.protobuf.DescriptorProtos.DescriptorProto;
@@ -8,6 +10,9 @@ import com.google.protobuf.DescriptorProtos.EnumValueDescriptorProto;
 import com.google.protobuf.DescriptorProtos.FieldDescriptorProto;
 import com.google.protobuf.DescriptorProtos.FileDescriptorProto;
 import com.google.protobuf.DescriptorProtos.MessageOptions;
+import com.google.protobuf.DescriptorProtos.MethodDescriptorProto;
+import com.google.protobuf.DescriptorProtos.ServiceDescriptorProto;
+import io.grpc.stub.StreamObserver;
 import java.util.Map;
 
 /**
@@ -30,8 +35,11 @@ final class MapEnumMappingConflictFixture {
                                 .addField(mapField("first", 1, ".example.MapEnumMessage.FirstEntry"))
                                 .addField(mapField("second", 2, ".example.MapEnumMessage.SecondEntry"))
                 )
+                .addMessageType(compatibleMapMessage())
                 .addEnumType(statusEnum("FirstStatus", 1))
                 .addEnumType(statusEnum("SecondStatus", secondActiveNumber))
+                .addService(service("ConflictingMapService", ".example.MapEnumMessage"))
+                .addService(service("CompatibleMapService", ".example.CompatibleMapEnumMessage"))
                 .build();
     }
 
@@ -60,6 +68,14 @@ final class MapEnumMappingConflictFixture {
                 .build();
     }
 
+    private static DescriptorProto compatibleMapMessage() {
+        return DescriptorProto.newBuilder()
+                .setName("CompatibleMapEnumMessage")
+                .addNestedType(mapEntry("StatusesEntry", ".example.FirstStatus"))
+                .addField(mapField("statuses", 1, ".example.CompatibleMapEnumMessage.StatusesEntry"))
+                .build();
+    }
+
     private static EnumDescriptorProto statusEnum(String name, int activeNumber) {
         return EnumDescriptorProto.newBuilder()
                 .setName(name)
@@ -72,6 +88,18 @@ final class MapEnumMappingConflictFixture {
         return EnumValueDescriptorProto.newBuilder().setName(name).setNumber(number).build();
     }
 
+    private static ServiceDescriptorProto service(String name, String messageType) {
+        return ServiceDescriptorProto.newBuilder()
+                .setName(name)
+                .addMethod(
+                        MethodDescriptorProto.newBuilder()
+                                .setName("Call")
+                                .setInputType(messageType)
+                                .setOutputType(messageType)
+                )
+                .build();
+    }
+
     @ProtoMessage(url = "example.MapEnumMessage")
     @SuppressWarnings("UnusedVariable")
     static final class SharedMapEntryMetadataMessage {
@@ -80,6 +108,37 @@ final class MapEnumMappingConflictFixture {
 
         @ProtoField(2)
         private Map<Integer, Status> second;
+    }
+
+    @ProtoMessage(url = "example.CompatibleMapEnumMessage")
+    @SuppressWarnings("UnusedVariable")
+    static final class CompatibleMapEnumMessage {
+        @ProtoField(1)
+        private Map<Integer, Status> statuses;
+
+        public CompatibleMapEnumMessage() {
+        }
+    }
+
+    @GrpcService(name = "example.ConflictingMapService")
+    static final class ConflictingMapService {
+        @GrpcMethod(name = "Call")
+        public void call(
+                SharedMapEntryMetadataMessage request,
+                StreamObserver<SharedMapEntryMetadataMessage> responses
+        ) {
+            responses.onNext(request);
+            responses.onCompleted();
+        }
+    }
+
+    @GrpcService(name = "example.CompatibleMapService")
+    static final class CompatibleMapService {
+        @GrpcMethod(name = "Call")
+        public void call(CompatibleMapEnumMessage request, StreamObserver<CompatibleMapEnumMessage> responses) {
+            responses.onNext(request);
+            responses.onCompleted();
+        }
     }
 
     private enum Status {

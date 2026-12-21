@@ -29,16 +29,16 @@ final class MessageFieldSchemaValidator {
         this.fieldValidation = fieldValidation;
     }
 
-    void validate() {
+    FieldMetadata validate() {
         validateCollectionShape();
         validateCardinality();
         validateRequiredField();
+        FieldMetadata validatedJavaField = javaField();
         if (validateType()) {
-            if (validateEnumMapping()) {
-                defaultValidator.validate(protobufField, fieldValidation);
-            }
+            validatedJavaField = validateEnumMappingAndDefault();
         }
         validateOneOf();
+        return validatedJavaField;
     }
 
     @SuppressWarnings("UnstableApiUsage")
@@ -195,16 +195,24 @@ final class MessageFieldSchemaValidator {
         return false;
     }
 
-    private boolean validateEnumMapping() {
+    private FieldMetadata validateEnumMappingAndDefault() {
+        FieldMetadata validatedJavaField = validateEnumMapping();
+        if (validatedJavaField != null) {
+            defaultValidator.validate(protobufField, fieldValidation.withJavaField(validatedJavaField));
+            return validatedJavaField;
+        }
+        return javaField();
+    }
+
+    private FieldMetadata validateEnumMapping() {
         if (javaField().getProtoBufType() != ProtoBufType.Enum) {
-            return true;
+            return javaField();
         }
         try {
-            javaField().validateAndAttachEnumMapping(protobufField.getEnumType());
-            return true;
+            return javaField().withValidatedEnumMapping(protobufField.getEnumType());
         } catch (IllegalArgumentException exception) {
             fieldValidation.addMismatch(exception.getMessage());
-            return false;
+            return null;
         }
     }
 

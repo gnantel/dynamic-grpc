@@ -29,14 +29,25 @@ public final class MessageMetadata {
         this.typeUrl = typeUrl;
     }
 
-    MessageMetadata copy() {
+    MessageMetadata copyForValidation() {
         MessageMetadata copy = new MessageMetadata(rawType, type, typeUrl);
-        fields.stream().map(FieldMetadata::copy).forEach(copy::addField);
+        fields.forEach(copy::addField);
         return copy;
     }
 
     void addField(FieldMetadata field) {
         fields.add(field);
+    }
+
+    void replaceValidatedField(FieldMetadata original, FieldMetadata validated) {
+        if (original == validated) {
+            return;
+        }
+        int fieldIndex = fields.indexOf(original);
+        if (fieldIndex < 0) {
+            throw new IllegalStateException("Message metadata does not contain field " + original.getField());
+        }
+        fields.set(fieldIndex, validated);
     }
 
     Class<?> getRawType() {
