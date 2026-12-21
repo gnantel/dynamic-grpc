@@ -84,7 +84,8 @@ final class MessageValidator {
         }
     }
 
-    private void validateJavaField(FieldMetadata javaField) {
+    private void validateJavaField(FieldMetadata discoveredJavaField) {
+        FieldMetadata javaField = javaMessage.getFieldMetadata(discoveredJavaField.getField());
         MessageFieldValidation fieldValidation = validation.forField(javaMessage, javaField);
         FieldDescriptor protobufField = protobufMessage.findFieldByNumber(javaField.getFieldNumber());
         if (protobufField == null) {

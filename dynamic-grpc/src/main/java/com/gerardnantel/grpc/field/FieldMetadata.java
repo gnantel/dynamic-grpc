@@ -135,6 +135,14 @@ public class FieldMetadata {
         return getEnumMapping().numberFor(javaValue);
     }
 
+    public Object getJavaEnumValue(int number) throws InvalidProtocolBufferException {
+        return getEnumMapping().javaValueFor(number);
+    }
+
+    Object getEnumDefaultValue() {
+        return getEnumMapping().defaultJavaValue();
+    }
+
     private EnumMapping getEnumMapping() {
         if (enumMapping == null) {
             throw new IllegalStateException(
@@ -143,14 +151,6 @@ public class FieldMetadata {
             );
         }
         return enumMapping;
-    }
-
-    public Object getJavaEnumValue(int number) throws InvalidProtocolBufferException {
-        return getEnumMapping().javaValueFor(number);
-    }
-
-    Object getEnumDefaultValue() {
-        return getEnumMapping().defaultJavaValue();
     }
 
     boolean hasEnumMapping() {

@@ -15,6 +15,8 @@ import static com.gerardnantel.grpc.message.MessageSchemaValidatorRegressionFixt
 import static com.gerardnantel.grpc.message.MessageSchemaValidatorRegressionFixture.selfReferentialAnyRootFile;
 import static com.gerardnantel.grpc.message.MessageSchemaValidatorTestHarness.assertMismatch;
 import static com.gerardnantel.grpc.message.MessageSchemaValidatorTestHarness.fixture;
+import static com.gerardnantel.grpc.message.RecursiveEnumReplacementFixture.RecursiveNode;
+import static com.gerardnantel.grpc.message.RecursiveEnumReplacementFixture.recursiveAliasFile;
 
 import com.google.protobuf.DescriptorProtos.DescriptorProto;
 import com.google.protobuf.DescriptorProtos.FieldDescriptorProto;
@@ -198,6 +200,19 @@ public class MessageSchemaValidatorTest {
                 file.build(),
                 "field 'child' (#4) targets Java message " + NestedMessage.class.getName(),
                 "has protobuf name example.NestedMessage but protobuf descriptor is example.Alias"
+        );
+    }
+
+    @Test
+    public void retainsRecursiveEnumReplacementWhileReportingLaterMismatches() throws Exception {
+        assertMismatch(
+                recursiveAliasFile(),
+                RecursiveNode.class,
+                "example.Node",
+                "field 'child' (#1) targets Java message " + RecursiveNode.class.getName(),
+                "has protobuf name example.Node but protobuf descriptor is example.Alias",
+                "field 'later' (#3) mapped to protobuf descriptor example.Alias.later expects protobuf type INT32",
+                "field 'later' (#3) mapped to protobuf descriptor example.Node.later expects protobuf type INT32"
         );
     }
 
