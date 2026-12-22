@@ -53,6 +53,10 @@ public class MessageParser<MessageType> extends AbstractParser<ProtoMessageLite<
 
     private void parseField(MessageParsingContext<MessageType> parsingContext) throws IOException {
         IFieldParser fieldParser = fieldParsers.get(parsingContext.getFieldNumber());
+        if (fieldParser == null) {
+            parsingContext.skipUnknownField();
+            return;
+        }
         fieldParser.parse(parsingContext);
     }
 
