@@ -2,7 +2,10 @@ package com.gerardnantel.grpc.field;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Type;
+import java.util.Collection;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import com.google.protobuf.Descriptors.EnumDescriptor;
 import com.google.protobuf.InvalidProtocolBufferException;
 
@@ -82,7 +85,11 @@ public class FieldMetadata {
     }
 
     public boolean isRepeated() {
-        return RepeatedCollectionStorage.isRepeatedCollection(field.getType()) || isRepeatedArray();
+        return isRepeatedCollectionType(field.getType()) || isRepeatedArray();
+    }
+
+    public static boolean isRepeatedCollectionType(Class<?> type) {
+        return List.class.isAssignableFrom(type) || Set.class.isAssignableFrom(type);
     }
 
     public boolean isRepeatedArray() {
@@ -91,6 +98,19 @@ public class FieldMetadata {
 
     public static boolean isRepeatedArrayType(Class<?> type) {
         return type.isArray() && type != byte[].class;
+    }
+
+    public boolean referencesMessage() {
+        return protoBufType == ProtoBufType.Message && !hasNestedRepeatedElement();
+    }
+
+    boolean hasNestedRepeatedElement() {
+        if (!isRepeated()) {
+            return false;
+        }
+        return Collection.class.isAssignableFrom(effectiveRawType)
+                || Map.class.isAssignableFrom(effectiveRawType)
+                || isRepeatedArrayType(effectiveRawType);
     }
 
     public boolean isMap() {

@@ -10,6 +10,7 @@ import static com.gerardnantel.grpc.moduletest.ProtoMapperSetSchema.setDescripto
 import static com.gerardnantel.grpc.moduletest.RepeatedFieldEncoding.encodePackedInts;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import com.gerardnantel.grpc.mapper.ProtoMapper;
@@ -187,19 +188,14 @@ public class ProtoMapperSetTest {
     }
 
     @Test
-    public void normalizesSetsWhenEmptyPackedFieldsArePresent() throws Exception {
+    public void emptyPackedBlocksLeaveSetInitializersUntouched() throws Exception {
         RepeatedSetEchoService service = new RepeatedSetEchoService();
 
         invokeSetEcho(service, emptyPackedRequestBytes());
 
-        assertLinkedHashSet(service.request.initializedEmptyPackedNumbers, List.of(21));
-        assertLinkedHashSet(service.request.emptyPackedNumbers, List.of());
-        DynamicMessage serialized = DynamicMessage.parseFrom(setDescriptor(), serialize(service.request));
-        Descriptor descriptor = serialized.getDescriptorForType();
-        assertEquals(List.of(21), serialized.getField(descriptor.findFieldByNumber(10)));
-        assertEquals(List.of(), serialized.getField(descriptor.findFieldByNumber(11)));
-        assertTrue(service.request.initializedEmptyPackedNumbers.add(22));
-        assertTrue(service.request.emptyPackedNumbers.add(23));
+        assertEquals(Set.of(21), service.request.initializedEmptyPackedNumbers);
+        assertThrows(UnsupportedOperationException.class, () -> service.request.initializedEmptyPackedNumbers.add(22));
+        assertNull(service.request.emptyPackedNumbers);
     }
 
     private static byte[] emptyPackedRequestBytes() throws Exception {

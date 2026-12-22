@@ -2,11 +2,9 @@ package com.gerardnantel.grpc.field.setter;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotSame;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
-import com.gerardnantel.grpc.field.RepeatedCollectionStorage;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -16,7 +14,7 @@ import java.util.Set;
 import org.junit.Test;
 
 /**
- * Verifies collection setters preserve or normalize existing storage according to repeated-field policy.
+ * Verifies that appending decoded elements preserves initializer values and set iteration order.
  */
 public class CollectionFieldSetterTest {
     @Test
@@ -24,7 +22,7 @@ public class CollectionFieldSetterTest {
         TestMessage message = new TestMessage();
         List<String> originalValues = message.values;
 
-        setter("values", RepeatedCollectionStorage.LIST).set(message, "parsed");
+        setter("values").set(message, "parsed");
 
         assertSame(originalValues, message.values);
         assertEquals(List.of("initial", "parsed"), message.values);
@@ -35,7 +33,7 @@ public class CollectionFieldSetterTest {
         TestMessage message = new TestMessage();
         Set<String> originalValues = message.linkedValues;
 
-        setter("linkedValues", RepeatedCollectionStorage.SET).set(message, "parsed");
+        setter("linkedValues").set(message, "parsed");
 
         assertSame(originalValues, message.linkedValues);
         assertEquals(List.of("initial", "parsed"), List.copyOf(message.linkedValues));
@@ -48,7 +46,7 @@ public class CollectionFieldSetterTest {
         List<String> expectedValues = new ArrayList<>(originalValues);
         expectedValues.add("parsed");
 
-        setter("hashValues", RepeatedCollectionStorage.SET).set(message, "parsed");
+        setter("hashValues").set(message, "parsed");
 
         assertNotSame(originalValues, message.hashValues);
         assertTrue(message.hashValues instanceof LinkedHashSet);
@@ -63,7 +61,7 @@ public class CollectionFieldSetterTest {
         List<String> expectedValues = new ArrayList<>(originalValues);
         expectedValues.add("parsed");
 
-        setter("immutableValues", RepeatedCollectionStorage.SET).set(message, "parsed");
+        setter("immutableValues").set(message, "parsed");
 
         assertNotSame(originalValues, message.immutableValues);
         assertTrue(message.immutableValues instanceof LinkedHashSet);
@@ -71,43 +69,10 @@ public class CollectionFieldSetterTest {
         assertTrue(message.immutableValues.add("mutable"));
     }
 
-    @Test
-    public void normalizesImmutableSetWhenFieldIsEncounteredWithoutValues() throws Exception {
-        TestMessage message = new TestMessage();
-        List<String> expectedValues = new ArrayList<>(message.immutableValues);
-
-        setter("immutableValues", RepeatedCollectionStorage.SET).fieldEncountered(message);
-
-        assertTrue(message.immutableValues instanceof LinkedHashSet);
-        assertEquals(expectedValues, new ArrayList<>(message.immutableValues));
-        assertTrue(message.immutableValues.add("mutable"));
-    }
-
-    @Test
-    public void createsEmptySetWhenFieldIsEncounteredWithoutValues() throws Exception {
-        TestMessage message = new TestMessage();
-
-        setter("nullSetValues", RepeatedCollectionStorage.SET).fieldEncountered(message);
-
-        assertTrue(message.nullSetValues instanceof LinkedHashSet);
-        assertTrue(message.nullSetValues.isEmpty());
-        assertTrue(message.nullSetValues.add("mutable"));
-    }
-
-    @Test
-    public void leavesListStorageUnchangedWhenFieldIsEncounteredWithoutValues() throws Exception {
-        TestMessage message = new TestMessage();
-
-        setter("nullListValues", RepeatedCollectionStorage.LIST).fieldEncountered(message);
-
-        assertNull(message.nullListValues);
-    }
-
-    private static CollectionFieldSetter<String> setter(String fieldName, RepeatedCollectionStorage storage)
-            throws Exception {
+    private static CollectionFieldSetter<String> setter(String fieldName) throws Exception {
         Field field = TestMessage.class.getDeclaredField(fieldName);
         field.setAccessible(true);
-        return new CollectionFieldSetter<>(field, storage);
+        return new CollectionFieldSetter<>(field);
     }
 
     private static final class TestMessage {
@@ -115,8 +80,6 @@ public class CollectionFieldSetterTest {
         private Set<String> linkedValues = new LinkedHashSet<>(List.of("initial"));
         private Set<String> hashValues = new HashSet<>(List.of("first", "second"));
         private Set<String> immutableValues = Set.of("first", "second");
-        private Set<String> nullSetValues;
-        private List<String> nullListValues;
     }
 
     private static final class ExistingList extends ArrayList<String> {

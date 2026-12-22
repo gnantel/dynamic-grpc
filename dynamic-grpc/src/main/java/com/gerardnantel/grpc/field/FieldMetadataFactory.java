@@ -50,8 +50,8 @@ public class FieldMetadataFactory {
         TypeToken resolvedType = TypeToken.of(parentMessageType).resolveType(field.getGenericType());
 
         Class<?> rawType = resolvedType.getRawType();
-        if (RepeatedCollectionStorage.isRepeatedCollection(rawType)) {
-            validateResolvableCollectionDeclaration(field, resolvedType);
+        if (FieldMetadata.isRepeatedCollectionType(rawType)) {
+            RepeatedFieldValidator.requireElementType(field, resolvedType);
             return getResolvedCollectionElementType(resolvedType.getType());
         }
         if (FieldMetadata.isRepeatedArrayType(field.getType())) {
@@ -61,23 +61,6 @@ public class FieldMetadataFactory {
             return getResolvedParameterizedType(field, resolvedType);
         }
         return resolvedType;
-    }
-
-    private static void validateResolvableCollectionDeclaration(Field field, TypeToken resolvedType) {
-        if (resolvedType.getType() instanceof ParameterizedType) {
-            return;
-        }
-        RepeatedCollectionStorage storage = RepeatedCollectionStorage.forDeclaredType(resolvedType.getRawType());
-        if (!storage.isCompatibleDeclaration(resolvedType.getRawType())) {
-            throw new IllegalArgumentException(
-                    RepeatedCollectionStorage.javaField(field) + " " + storage.incompatibleDeclarationMessage(field.getGenericType())
-            );
-        }
-        throw new IllegalArgumentException(
-                RepeatedCollectionStorage.javaField(field) + " declares raw repeated Java type "
-                        + field.getGenericType().getTypeName() + " whose element type cannot be determined; declare a parameterized "
-                        + storage.supportedDeclarationType().getName() + "<T> type"
-        );
     }
 
     private static TypeToken getResolvedCollectionElementType(Type resolvedType) {
@@ -94,7 +77,7 @@ public class FieldMetadataFactory {
     }
 
     private static ProtoBufType getFieldProtoBufType(Field field, Class<?> fieldClass) {
-        if (RepeatedCollectionStorage.isRepeatedCollection(field.getType())) {
+        if (FieldMetadata.isRepeatedCollectionType(field.getType())) {
             return getRepeatedCollectionElementProtoBufType(field, fieldClass);
         }
         if (FieldMetadata.isRepeatedArrayType(field.getType())) {

@@ -4,8 +4,6 @@ import com.gerardnantel.grpc.ProtoField;
 import com.gerardnantel.grpc.ProtoMessage;
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.field.FieldMetadataFactory;
-import com.gerardnantel.grpc.field.ProtoBufType;
-import com.gerardnantel.grpc.field.RepeatedElementPolicy;
 import com.gerardnantel.grpc.service.MethodMetadata;
 import com.gerardnantel.grpc.service.ServiceMetadata;
 import com.gerardnantel.grpc.utils.ReflectionUtils;
@@ -101,15 +99,10 @@ public class MessageMetadataDiscoverer {
 
     private void discoverAdditionalMessagesFromFields(MessageMetadata messageMetadata) {
         for (FieldMetadata field : messageMetadata.getFields()) {
-            if (isDiscoverableMessage(field)) {
+            if (field.referencesMessage()) {
                 addMessageTypeToProcess(field);
             }
         }
-    }
-
-    private static boolean isDiscoverableMessage(FieldMetadata field) {
-        return field.getProtoBufType() == ProtoBufType.Message
-                && !RepeatedElementPolicy.isUnsupportedNestedSetElement(field);
     }
 
     private void addMessageTypeToProcess(FieldMetadata field) {

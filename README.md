@@ -146,14 +146,10 @@ subtypes that can accept an assigned `LinkedHashSet`. Sorted, concurrent,
 immutable, and incompatible custom declaration types fail during mapper
 construction, including when no `ProtoSchema` is configured.
 
-Existing set values are copied in their iteration order before parsed values are
-appended, so initialized mutable, sorted, or immutable values also become a
-mutable `LinkedHashSet` when the field is present on the wire. An absent repeated
-set remains at its Java default, normally `null`; `null` and empty sets serialize
-without field values. A present empty packed block still normalizes the field:
-initializer values are preserved in a mutable `LinkedHashSet`, while a `null`
-field becomes an empty mutable `LinkedHashSet`. Empty packed lists retain their
-existing list behavior and do not allocate storage.
+On the first decoded element, the parser reuses an existing `LinkedHashSet` or
+copies the initial values into one in iteration order. An absent field or an
+empty packed block leaves the Java initializer untouched, just as for lists
+and arrays. `null` and empty sets serialize without field values.
 
 `Set<byte[]>` is unsupported because Java arrays use identity equality and
 therefore cannot collapse equal protobuf `bytes` values. Use `List<byte[]>` or

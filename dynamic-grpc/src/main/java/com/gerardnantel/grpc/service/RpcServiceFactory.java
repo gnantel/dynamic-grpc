@@ -58,8 +58,7 @@ public class RpcServiceFactory {
         ServiceMetadata serviceMetadata = new ServiceMetadata(service.getClass());
         discoverMethods(serviceMetadata);
         MessageDiscoverySession discoverySession = discoverMessages(serviceMetadata);
-        validateServiceAgainstSchema(serviceMetadata, discoverySession.discoveredMetadataRegistry());
-        validateParserStorageWithoutSchema(discoverySession);
+        validateMappings(serviceMetadata, discoverySession);
         discoverySession.commit();
         return new RpcService(serverServiceDefinitionFactory.create(service, serviceMetadata));
     }
@@ -85,22 +84,11 @@ public class RpcServiceFactory {
         );
     }
 
-    private void validateServiceAgainstSchema(
-            ServiceMetadata serviceMetadata,
-            MessageMetadataRegistry discoveredMetadataRegistry
-    ) {
-        if (hasServiceSchemaValidator()) {
-            serviceSchemaValidator.validateServiceMappings(serviceMetadata, discoveredMetadataRegistry);
-        }
-    }
-
-    private boolean hasServiceSchemaValidator() {
-        return serviceSchemaValidator != null;
-    }
-
-    private void validateParserStorageWithoutSchema(MessageDiscoverySession discoverySession) {
-        if (!hasServiceSchemaValidator()) {
-            discoverySession.validateParserStorage();
+    private void validateMappings(ServiceMetadata serviceMetadata, MessageDiscoverySession discoverySession) {
+        if (serviceSchemaValidator == null) {
+            discoverySession.validateRepeatedFields();
+        } else {
+            serviceSchemaValidator.validateServiceMappings(serviceMetadata, discoverySession.discoveredMetadataRegistry());
         }
     }
 }

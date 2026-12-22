@@ -18,7 +18,6 @@ final class PackedRepeatedFieldParser implements IFieldParser {
             elementParser.parse(parsingContext);
             return;
         }
-        elementParser.fieldEncountered(parsingContext);
         parsePackedValues(parsingContext);
     }
 
