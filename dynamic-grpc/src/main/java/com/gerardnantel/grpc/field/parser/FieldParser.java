@@ -5,7 +5,18 @@ import com.gerardnantel.grpc.field.setter.IFieldSetter;
 import com.google.protobuf.CodedInputStream;
 import java.io.IOException;
 
-/** Parses one protobuf value by pairing its wire reader with Java field assignment. */
+/**
+ * Reads a serialized field value from a {@link CodedInputStream} and updates a corresponding Java object instance field.
+ *
+ * Uses an {@link IFieldReader} to read the protobuf field value and an {@link IFieldSetter} to set the Java object field value. The
+ * separate reader and setter concepts allow the necessary combinations; for example, a repeated message field pairs a message reader with a
+ * list setter.
+ *
+ * @param <FieldType>
+ *            the Java type of the field
+ * @see IFieldReader
+ * @see IFieldSetter
+ */
 class FieldParser<FieldType> implements IFieldParser {
     private final IFieldReader<FieldType> fieldReader;
     private final IFieldSetter<FieldType> fieldSetter;
@@ -16,13 +27,8 @@ class FieldParser<FieldType> implements IFieldParser {
     }
 
     @Override
-    public <MessageType> void parse(
-            int tag,
-            MessageType message,
-            CodedInputStream input,
-            RepeatedFieldParsingContext arrayParsingContext
-    ) throws IOException {
-        FieldType fieldValue = fieldReader.read(input);
-        fieldSetter.set(message, fieldValue);
+    public <MessageType> void parse(MessageParsingContext<MessageType> parsingContext) throws IOException {
+        FieldType fieldValue = fieldReader.read(parsingContext.input());
+        fieldSetter.set(parsingContext.message(), fieldValue);
     }
 }

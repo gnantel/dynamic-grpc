@@ -6,11 +6,11 @@ import java.util.Map;
 /**
  * Tracks selected fields while parsing a protobuf oneof group.
  */
-public class OneOfParsingContext {
+final class OneOfParsingContext {
     private final Map<String, OneOfFieldParser<?>> lastOneOfFieldParsersUsed = new HashMap<>();
 
     @SuppressWarnings("unchecked")
-    public <MessageType, FieldType> void reportOneOfFieldParser(MessageType message, OneOfFieldParser<FieldType> fieldParser) {
+    <MessageType, FieldType> void reportOneOfFieldParser(MessageType message, OneOfFieldParser<FieldType> fieldParser) {
         OneOfFieldParser<FieldType> lastFieldParserUsed = (OneOfFieldParser<FieldType>) lastOneOfFieldParsersUsed.get(
                 fieldParser.getOneOfName()
         );

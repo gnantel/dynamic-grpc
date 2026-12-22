@@ -1,7 +1,6 @@
 package com.gerardnantel.grpc.field.serializer;
 
 import com.gerardnantel.grpc.field.writer.IFieldWriter;
-import com.gerardnantel.grpc.field.serializer.RepeatedFieldValueReader.IndexedRepeatedValues;
 import com.google.protobuf.CodedOutputStream;
 import java.io.IOException;
 
@@ -27,27 +26,27 @@ class RepeatedFieldSerializer<ElementType> implements IFieldSerializer {
 
     @Override
     public <MessageType> void serialize(MessageType message, CodedOutputStream output) throws IOException {
-        IndexedRepeatedValues<ElementType> values = fieldReader.read(message);
+        RepeatedFieldValues<ElementType> values = fieldReader.read(message);
         if (values == null) {
             return;
         }
 
-        for (int index = 0; index < values.size(); index++) {
+        for (ElementType element : values) {
             output.writeUInt32NoTag(tag);
-            elementWriter.write(values.get(index), output);
+            elementWriter.write(element, output);
         }
     }
 
     @Override
     public <MessageType> int getSerializedSize(MessageType message) {
-        IndexedRepeatedValues<ElementType> values = fieldReader.read(message);
+        RepeatedFieldValues<ElementType> values = fieldReader.read(message);
         if (values == null) {
             return 0;
         }
 
         int serializedSize = tagSize * values.size();
-        for (int index = 0; index < values.size(); index++) {
-            serializedSize += elementWriter.getSerializedSize(values.get(index));
+        for (ElementType element : values) {
+            serializedSize += elementWriter.getSerializedSize(element);
         }
         return serializedSize;
     }

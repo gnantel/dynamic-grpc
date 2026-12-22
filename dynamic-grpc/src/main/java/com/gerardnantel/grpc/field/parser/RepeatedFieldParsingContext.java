@@ -10,7 +10,7 @@ import java.util.Map;
 /**
  * Accumulates fixed-length repeated field targets while one protobuf message is parsed.
  */
-public final class RepeatedFieldParsingContext {
+final class RepeatedFieldParsingContext {
     private final Map<Field, ArrayAccumulator> arrayAccumulatorsByField = new LinkedHashMap<>();
 
     void append(Field field, Object message, Class<?> componentType, Object value) {
@@ -19,7 +19,7 @@ public final class RepeatedFieldParsingContext {
                 .add(value);
     }
 
-    public void assignArrays() {
+    void assignArrays() {
         arrayAccumulatorsByField.values().forEach(ArrayAccumulator::assign);
     }
 

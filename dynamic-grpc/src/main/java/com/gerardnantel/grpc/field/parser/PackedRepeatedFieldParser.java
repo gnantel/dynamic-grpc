@@ -13,29 +13,20 @@ final class PackedRepeatedFieldParser implements IFieldParser {
     }
 
     @Override
-    public <MessageType> void parse(
-            int tag,
-            MessageType message,
-            CodedInputStream input,
-            RepeatedFieldParsingContext arrayParsingContext
-    ) throws IOException {
-        if (WireFormat.getTagWireType(tag) != WireFormat.WIRETYPE_LENGTH_DELIMITED) {
-            elementParser.parse(tag, message, input, arrayParsingContext);
+    public <MessageType> void parse(MessageParsingContext<MessageType> parsingContext) throws IOException {
+        if (WireFormat.getTagWireType(parsingContext.tag()) != WireFormat.WIRETYPE_LENGTH_DELIMITED) {
+            elementParser.parse(parsingContext);
             return;
         }
-        parsePackedValues(tag, message, input, arrayParsingContext);
+        parsePackedValues(parsingContext);
     }
 
-    private <MessageType> void parsePackedValues(
-            int tag,
-            MessageType message,
-            CodedInputStream input,
-            RepeatedFieldParsingContext arrayParsingContext
-    ) throws IOException {
+    private <MessageType> void parsePackedValues(MessageParsingContext<MessageType> parsingContext) throws IOException {
+        CodedInputStream input = parsingContext.input();
         int length = input.readRawVarint32();
         int oldLimit = input.pushLimit(length);
         while (input.getBytesUntilLimit() > 0) {
-            elementParser.parse(tag, message, input, arrayParsingContext);
+            elementParser.parse(parsingContext);
         }
         input.popLimit(oldLimit);
     }

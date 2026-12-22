@@ -21,7 +21,7 @@ final class ArrayElementTypeResolver {
         if (!(annotatedElementType instanceof AnnotatedParameterizedType)) {
             return resolvedElementType;
         }
-        return ScalarAnnotationParameterizedType.resolve(
+        return ParameterizedTypeResolver.resolve(
                 TypeToken.of(parentMessageType),
                 resolvedElementType.getRawType(),
                 (AnnotatedParameterizedType) annotatedElementType

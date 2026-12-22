@@ -1,7 +1,6 @@
 package com.gerardnantel.grpc.field.serializer;
 
 import com.gerardnantel.grpc.field.writer.IFieldWriter;
-import com.gerardnantel.grpc.field.serializer.RepeatedFieldValueReader.IndexedRepeatedValues;
 import com.google.protobuf.CodedOutputStream;
 import com.google.protobuf.WireFormat;
 import java.io.IOException;
@@ -30,7 +29,7 @@ class PackedVariableRepeatedFieldSerializer<ElementType> implements IFieldSerial
 
     @Override
     public <MessageType> void serialize(MessageType message, CodedOutputStream output) throws IOException {
-        IndexedRepeatedValues<ElementType> values = fieldReader.read(message);
+        RepeatedFieldValues<ElementType> values = fieldReader.read(message);
         if (values == null || values.isEmpty()) {
             return;
         }
@@ -40,26 +39,26 @@ class PackedVariableRepeatedFieldSerializer<ElementType> implements IFieldSerial
         // TODO: Remember data size from getSerializedSize()?
         // Can't memoize if instance used by more than one thread simultaneously
         int dataSize = 0;
-        for (int index = 0; index < values.size(); index++) {
-            dataSize += elementWriter.getSerializedSize(values.get(index));
+        for (ElementType element : values) {
+            dataSize += elementWriter.getSerializedSize(element);
         }
         output.writeUInt32NoTag(dataSize);
 
-        for (int index = 0; index < values.size(); index++) {
-            elementWriter.write(values.get(index), output);
+        for (ElementType element : values) {
+            elementWriter.write(element, output);
         }
     }
 
     @Override
     public <MessageType> int getSerializedSize(MessageType message) {
-        IndexedRepeatedValues<ElementType> values = fieldReader.read(message);
+        RepeatedFieldValues<ElementType> values = fieldReader.read(message);
         if (values == null || values.isEmpty()) {
             return 0;
         }
 
         int dataSize = 0;
-        for (int index = 0; index < values.size(); index++) {
-            dataSize += elementWriter.getSerializedSize(values.get(index));
+        for (ElementType element : values) {
+            dataSize += elementWriter.getSerializedSize(element);
         }
         return tagSize + CodedOutputStream.computeUInt32SizeNoTag(dataSize) + dataSize;
     }

@@ -1,9 +1,7 @@
 package com.gerardnantel.grpc.field.serializer;
 
-import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.util.List;
-import java.util.RandomAccess;
 import org.apache.commons.lang3.ClassUtils;
 
 /**
@@ -23,39 +21,14 @@ final class RepeatedFieldValueReader<ElementType> {
         return (Class<ElementType>) ClassUtils.primitiveToWrapper(elementType);
     }
 
-    IndexedRepeatedValues<ElementType> read(Object message) {
+    RepeatedFieldValues<ElementType> read(Object message) {
         Object value = fieldReader.read(message);
-        return value == null ? null : new IndexedRepeatedValues<>(indexedValues(value), elementType);
-    }
-
-    private static Object indexedValues(Object value) {
-        if (value instanceof List && !(value instanceof RandomAccess)) {
-            return ((List<?>) value).toArray();
+        if (value == null) {
+            return null;
         }
-        return value;
-    }
-
-    static final class IndexedRepeatedValues<ElementType> {
-        private final Object values;
-        private final Class<ElementType> elementType;
-
-        private IndexedRepeatedValues(Object values, Class<ElementType> elementType) {
-            this.values = values;
-            this.elementType = elementType;
+        if (value instanceof List) {
+            return new ListRepeatedFieldValues<>((List<?>) value, elementType);
         }
-
-        boolean isEmpty() {
-            return size() == 0;
-        }
-
-        int size() {
-            return values.getClass().isArray() ? Array.getLength(values) : ((List<?>) values).size();
-        }
-
-        ElementType get(int index) {
-            Object value = values.getClass().isArray() ? Array.get(values, index) : ((List<?>) values).get(index);
-            return elementType.cast(value);
-        }
-
+        return new ArrayRepeatedFieldValues<>(value, elementType);
     }
 }

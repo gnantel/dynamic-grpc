@@ -1,7 +1,6 @@
 package com.gerardnantel.grpc.field.parser;
 
 import com.gerardnantel.grpc.field.reader.IFieldReader;
-import com.google.protobuf.CodedInputStream;
 import java.io.IOException;
 import java.lang.reflect.Field;
 
@@ -20,12 +19,7 @@ final class ArrayFieldParser<ElementType> implements IFieldParser {
     }
 
     @Override
-    public <MessageType> void parse(
-            int tag,
-            MessageType message,
-            CodedInputStream input,
-            RepeatedFieldParsingContext arrayParsingContext
-    ) throws IOException {
-        arrayParsingContext.append(field, message, componentType, elementReader.read(input));
+    public <MessageType> void parse(MessageParsingContext<MessageType> parsingContext) throws IOException {
+        parsingContext.appendArray(field, componentType, elementReader.read(parsingContext.input()));
     }
 }

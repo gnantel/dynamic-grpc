@@ -13,12 +13,8 @@ public class AnyFieldParser implements IFieldParser {
     private final Map<String, IFieldParser> parsersByTypeUrl = new HashMap<>();
 
     @Override
-    public <MessageType> void parse(
-            int tag,
-            MessageType message,
-            CodedInputStream input,
-            RepeatedFieldParsingContext arrayParsingContext
-    ) throws IOException {
+    public <MessageType> void parse(MessageParsingContext<MessageType> parsingContext) throws IOException {
+        CodedInputStream input = parsingContext.input();
         int length = input.readRawVarint32();
         int oldLimit = input.pushLimit(length);
         // TODO: Recursion depth
@@ -41,7 +37,7 @@ public class AnyFieldParser implements IFieldParser {
 
         IFieldParser fieldParser = parsersByTypeUrl.get(typeUrl);
         if ((fieldParser != null) && (bytes != null)) {
-            fieldParser.parse(tag, message, bytes.newCodedInput(), arrayParsingContext);
+            parsingContext.parseWithInput(fieldParser, bytes.newCodedInput());
         }
 
         input.popLimit(oldLimit);

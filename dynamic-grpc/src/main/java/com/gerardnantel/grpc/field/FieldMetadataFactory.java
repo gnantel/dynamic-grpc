@@ -81,7 +81,7 @@ public class FieldMetadataFactory {
             rawType = MapEntry.class;
         }
         AnnotatedParameterizedType annotatedType = (AnnotatedParameterizedType) field.getAnnotatedType();
-        return ScalarAnnotationParameterizedType.resolve(resolvedType, rawType, annotatedType);
+        return ParameterizedTypeResolver.resolve(resolvedType, rawType, annotatedType);
     }
 
     private static ProtoBufType getFieldProtoBufType(Field field, Class<?> fieldClass) {
@@ -215,14 +215,14 @@ public class FieldMetadataFactory {
 
     private static ProtoBufType getArrayElementProtoBufType(Field field, Class<?> fieldClass) {
         AnnotatedType componentType = ArrayElementTypeResolver.annotatedElementType(field);
-        if (componentType != null && ScalarAnnotationParameterizedType.getScalarAnnotationType(componentType) != null) {
+        if (componentType != null && ScalarAnnotationTypeResolver.hasScalarAnnotation(componentType)) {
             return getFieldProtoBufType(componentType, fieldClass);
         }
         return getFieldProtoBufType((AnnotatedElement) field, fieldClass);
     }
 
     private TypeToken adjustResolvedTypeForSpecializedTypes(TypeToken resolvedType) {
-        Type runtimeType = ScalarAnnotationParameterizedType.getScalarRuntimeType(resolvedType.getRawType());
+        Type runtimeType = ScalarAnnotationTypeResolver.runtimeType(resolvedType.getRawType());
         if (runtimeType != resolvedType.getRawType()) {
             return TypeToken.of(runtimeType);
         }
