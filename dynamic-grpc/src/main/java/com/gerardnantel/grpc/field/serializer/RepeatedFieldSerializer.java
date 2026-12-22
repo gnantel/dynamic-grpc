@@ -3,32 +3,35 @@ package com.gerardnantel.grpc.field.serializer;
 import com.gerardnantel.grpc.field.writer.IFieldWriter;
 import com.google.protobuf.CodedOutputStream;
 import java.io.IOException;
-import java.util.List;
 
 /**
- * Serializes repeated protobuf fields from Java lists.
+ * Serializes unpacked repeated protobuf fields from Java lists or arrays.
  */
-class ListFieldSerializer<ElementType> implements IFieldSerializer {
-    private final FieldValueReader<List<ElementType>> fieldReader;
+class RepeatedFieldSerializer<ElementType> implements IFieldSerializer {
+    private final RepeatedFieldValueReader<ElementType> fieldReader;
     private final int tag;
     private final IFieldWriter<ElementType> elementWriter;
     private final int tagSize;
 
-    ListFieldSerializer(FieldValueReader<List<ElementType>> fieldReader, int tag, IFieldWriter<ElementType> elementWriter) {
+    RepeatedFieldSerializer(
+            RepeatedFieldValueReader<ElementType> fieldReader,
+            int tag,
+            IFieldWriter<ElementType> elementWriter
+    ) {
         this.fieldReader = fieldReader;
         this.tag = tag;
         this.elementWriter = elementWriter;
-        tagSize = CodedOutputStream.computeTagSize(tag);
+        tagSize = CodedOutputStream.computeUInt32SizeNoTag(tag);
     }
 
     @Override
     public <MessageType> void serialize(MessageType message, CodedOutputStream output) throws IOException {
-        List<ElementType> list = fieldReader.read(message);
-        if (list == null) {
+        RepeatedFieldValues<ElementType> values = fieldReader.read(message);
+        if (values == null) {
             return;
         }
 
-        for (ElementType element : list) {
+        for (ElementType element : values) {
             output.writeUInt32NoTag(tag);
             elementWriter.write(element, output);
         }
@@ -36,13 +39,13 @@ class ListFieldSerializer<ElementType> implements IFieldSerializer {
 
     @Override
     public <MessageType> int getSerializedSize(MessageType message) {
-        List<ElementType> list = fieldReader.read(message);
-        if (list == null) {
+        RepeatedFieldValues<ElementType> values = fieldReader.read(message);
+        if (values == null) {
             return 0;
         }
 
-        int serializedSize = tagSize * list.size();
-        for (ElementType element : list) {
+        int serializedSize = tagSize * values.size();
+        for (ElementType element : values) {
             serializedSize += elementWriter.getSerializedSize(element);
         }
         return serializedSize;

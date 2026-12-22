@@ -148,7 +148,7 @@ final class MessageSchemaValidatorFixture {
         return typeField(name, number, FieldDescriptorProto.Type.TYPE_MESSAGE, typeName);
     }
 
-    private static FieldDescriptorProto repeatedMessageField(String name, int number, String typeName) {
+    static FieldDescriptorProto repeatedMessageField(String name, int number, String typeName) {
         return messageField(name, number, typeName)
                 .toBuilder()
                 .setLabel(FieldDescriptorProto.Label.LABEL_REPEATED)

@@ -3,8 +3,8 @@ package com.gerardnantel.grpc.message;
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.field.parser.AnyFieldParser;
 import com.gerardnantel.grpc.field.parser.IFieldParser;
+import com.gerardnantel.grpc.field.parser.MessageParsingContext;
 import com.gerardnantel.grpc.field.parser.OneOfFieldParser;
-import com.gerardnantel.grpc.field.parser.OneOfParsingContext;
 import com.gerardnantel.grpc.utils.IIntegerKeyedCollection;
 import com.google.protobuf.AbstractParser;
 import com.google.protobuf.CodedInputStream;
@@ -30,18 +30,10 @@ public class MessageParser<MessageType> extends AbstractParser<ProtoMessageLite<
     public ProtoMessageLite<MessageType> parsePartialFrom(CodedInputStream input, ExtensionRegistryLite extensionRegistry)
             throws InvalidProtocolBufferException {
         MessageType message = newDefaultInstance();
-
-        OneOfParsingContext context = null;
-        boolean doneParsing = false;
+        MessageParsingContext<MessageType> parsingContext = new MessageParsingContext<>(message, input);
         try {
-            while (!doneParsing) {
-                int tag = input.readTag();
-                if (tag == 0) {
-                    doneParsing = true;
-                } else {
-                    context = parseField(message, tag, input, context);
-                }
-            }
+            parseFields(parsingContext);
+            parsingContext.finishArrayFields();
         } catch (IOException e) {
             throw new InvalidProtocolBufferException(e);
         }
@@ -49,29 +41,19 @@ public class MessageParser<MessageType> extends AbstractParser<ProtoMessageLite<
         return new ProtoMessageLite<>(message);
     }
 
-    private OneOfParsingContext parseField(MessageType message, int tag, CodedInputStream input, OneOfParsingContext context)
-            throws IOException {
-        IFieldParser fieldParser = fieldParsers.get(tag >> 3);
-
-        if (fieldParser instanceof OneOfFieldParser) {
-            context = getOrCreateParsingContext(context);
-            context.reportOneOfFieldParser(message, (OneOfFieldParser<?>) fieldParser);
-        }
-
-        fieldParser.parse(tag, message, input);
-
-        return context;
-    }
-
     private MessageType newDefaultInstance() {
         return messageFactory.createDefaultInstance(messageType);
     }
 
-    private OneOfParsingContext getOrCreateParsingContext(OneOfParsingContext context) {
-        if (context != null) {
-            return context;
+    private void parseFields(MessageParsingContext<MessageType> parsingContext) throws IOException {
+        while (parsingContext.readNextField()) {
+            parseField(parsingContext);
         }
-        return new OneOfParsingContext();
+    }
+
+    private void parseField(MessageParsingContext<MessageType> parsingContext) throws IOException {
+        IFieldParser fieldParser = fieldParsers.get(parsingContext.getFieldNumber());
+        fieldParser.parse(parsingContext);
     }
 
     void addFieldParser(FieldMetadata fieldMetadata, IFieldParser fieldParser) {

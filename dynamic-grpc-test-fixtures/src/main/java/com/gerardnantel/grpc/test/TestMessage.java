@@ -139,6 +139,18 @@ public class TestMessage {
     @ProtoField(37)
     private List<TestMessage> messageList;
 
+    @ProtoField(101)
+    private int[] int32Array;
+
+    @ProtoField(102)
+    private String[] stringArray;
+
+    @ProtoField(103)
+    private TestMessage[] messageArray;
+
+    @ProtoField(104)
+    private byte[][] bytesArray;
+
     @ProtoField(41)
     private Map<Integer, Integer> int32ByInt32;
 

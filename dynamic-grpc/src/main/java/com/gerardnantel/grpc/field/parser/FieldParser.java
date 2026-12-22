@@ -8,9 +8,9 @@ import java.io.IOException;
 /**
  * Reads a serialized field value from a {@link CodedInputStream} and updates a corresponding Java object instance field.
  *
- * Uses a {@link IFieldReader} to read the proto field values and a {@link IFieldSetter} to set the Java object field values. The separate
- * field reader and field setter concepts allow for the various necessary combinations of ways to read fields vs. ways to write them. For
- * example, a repeated message field will have a MessageFieldReader and a ListFieldSetter (or perhaps another collection field setter).
+ * Uses an {@link IFieldReader} to read the protobuf field value and an {@link IFieldSetter} to set the Java object field value. The
+ * separate reader and setter concepts allow the necessary combinations; for example, a repeated message field pairs a message reader with a
+ * list setter.
  *
  * @param <FieldType>
  *            the Java type of the field
@@ -27,8 +27,8 @@ class FieldParser<FieldType> implements IFieldParser {
     }
 
     @Override
-    public <MessageType> void parse(int tag, MessageType message, CodedInputStream input) throws IOException {
-        FieldType fieldValue = fieldReader.read(input);
-        fieldSetter.set(message, fieldValue);
+    public <MessageType> void parse(MessageParsingContext<MessageType> parsingContext) throws IOException {
+        FieldType fieldValue = fieldReader.read(parsingContext.input());
+        fieldSetter.set(parsingContext.message(), fieldValue);
     }
 }

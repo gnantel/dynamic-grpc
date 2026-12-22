@@ -4,21 +4,20 @@ import com.gerardnantel.grpc.field.writer.IFieldWriter;
 import com.google.protobuf.CodedOutputStream;
 import com.google.protobuf.WireFormat;
 import java.io.IOException;
-import java.util.List;
 
 /**
- * Serializes fixed-width repeated values using packed protobuf encoding.
+ * Serializes fixed-width repeated list or array values using packed protobuf encoding.
  */
-class PackedFixedListFieldSerializer<ElementType> implements IFieldSerializer {
-    private final FieldValueReader<List<ElementType>> fieldReader;
+class PackedFixedRepeatedFieldSerializer<ElementType> implements IFieldSerializer {
+    private final RepeatedFieldValueReader<ElementType> fieldReader;
     private final int fieldNumber;
     private final IFieldWriter<ElementType> elementWriter;
 
     private final int tagSize;
     private final int elementSize;
 
-    PackedFixedListFieldSerializer(
-            FieldValueReader<List<ElementType>> fieldReader,
+    PackedFixedRepeatedFieldSerializer(
+            RepeatedFieldValueReader<ElementType> fieldReader,
             int fieldNumber,
             IFieldWriter<ElementType> elementWriter,
             ElementType mappingDefault
@@ -33,26 +32,26 @@ class PackedFixedListFieldSerializer<ElementType> implements IFieldSerializer {
 
     @Override
     public <MessageType> void serialize(MessageType message, CodedOutputStream output) throws IOException {
-        List<ElementType> list = fieldReader.read(message);
-        if (list == null || list.isEmpty()) {
+        RepeatedFieldValues<ElementType> values = fieldReader.read(message);
+        if (values == null || values.isEmpty()) {
             return;
         }
 
         output.writeTag(fieldNumber, WireFormat.WIRETYPE_LENGTH_DELIMITED);
-        output.writeUInt32NoTag(elementSize * list.size());
-        for (ElementType element : list) {
+        output.writeUInt32NoTag(elementSize * values.size());
+        for (ElementType element : values) {
             elementWriter.write(element, output);
         }
     }
 
     @Override
     public <MessageType> int getSerializedSize(MessageType message) {
-        List<ElementType> list = fieldReader.read(message);
-        if (list == null || list.isEmpty()) {
+        RepeatedFieldValues<ElementType> values = fieldReader.read(message);
+        if (values == null || values.isEmpty()) {
             return 0;
         }
 
-        int dataSize = elementSize * list.size();
+        int dataSize = elementSize * values.size();
         return tagSize + CodedOutputStream.computeInt32SizeNoTag(dataSize) + dataSize;
     }
 }

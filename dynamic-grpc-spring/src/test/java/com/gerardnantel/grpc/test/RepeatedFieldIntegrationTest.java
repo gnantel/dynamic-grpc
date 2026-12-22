@@ -132,4 +132,35 @@ public class RepeatedFieldIntegrationTest extends SpringGrpcIntegrationTest {
         TestMessage response = testUnary(newBuilder().addAllFloatList(list));
         assertEquals(list, response.getFloatListList());
     }
+
+    @Test
+    public void parsesAndSerializesPrimitiveArray() {
+        TestMessage response = testUnary(newBuilder().addAllInt32Array(List.of(3, 3, 8)));
+        assertEquals(List.of(3, 3, 8), response.getInt32ArrayList());
+    }
+
+    @Test
+    public void parsesAndSerializesReferenceArrays() {
+        TestMessage nested = newBuilder().setStringField("nested").build();
+        TestMessage response = testUnary(
+                newBuilder()
+                        .addAllStringArray(List.of("first", "first", "last"))
+                        .addMessageArray(nested)
+                        .addBytesArray(ByteString.copyFrom(new byte[] {1, 2}))
+        );
+
+        assertEquals(List.of("first", "first", "last"), response.getStringArrayList());
+        assertEquals(List.of(nested), response.getMessageArrayList());
+        assertEquals(List.of(ByteString.copyFrom(new byte[] {1, 2})), response.getBytesArrayList());
+    }
+
+    @Test
+    public void serializesNullArraysAsEmptyRepeatedFields() {
+        TestMessage response = testUnary();
+
+        assertEquals(List.of(), response.getInt32ArrayList());
+        assertEquals(List.of(), response.getStringArrayList());
+        assertEquals(List.of(), response.getMessageArrayList());
+        assertEquals(List.of(), response.getBytesArrayList());
+    }
 }

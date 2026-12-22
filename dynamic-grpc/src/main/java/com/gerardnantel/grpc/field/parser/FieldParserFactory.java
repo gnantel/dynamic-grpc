@@ -5,11 +5,8 @@ import com.gerardnantel.grpc.field.reader.FieldReaderFactory;
 import com.gerardnantel.grpc.field.reader.IFieldReader;
 import com.gerardnantel.grpc.field.setter.FieldSetterFactory;
 import com.gerardnantel.grpc.field.setter.IFieldSetter;
-import com.gerardnantel.grpc.utils.ReflectionUtils;
 
-/**
- * Factory for {@link FieldParser} instances.
- */
+/** Creates and composes field parsers from protobuf field metadata. */
 public class FieldParserFactory {
     private final FieldReaderFactory fieldReaderFactory;
     private final FieldSetterFactory fieldSetterFactory;
@@ -22,32 +19,36 @@ public class FieldParserFactory {
     public <FieldType> IFieldParser create(FieldMetadata field) {
         IFieldReader<FieldType> fieldReader = fieldReaderFactory.create(field);
         IFieldSetter<FieldType> fieldSetter = fieldSetterFactory.create(field);
-        IFieldParser fieldParser = create(field, fieldReader, fieldSetter);
+        IFieldParser fieldParser = createElementParser(field, fieldReader, fieldSetter);
+        fieldParser = wrapWithAnyIfNecessary(field, fieldParser);
+        if (isPackedRepeatedField(field)) {
+            fieldParser = new PackedRepeatedFieldParser(fieldParser);
+        }
         return wrapWithOneOfIfNecessary(field, fieldParser, fieldSetter);
     }
 
-    private <FieldType> IFieldParser create(FieldMetadata field, IFieldReader<FieldType> fieldReader, IFieldSetter<FieldType> fieldSetter) {
-        if (isPackedRepeatedField(field)) {
-            return new PackedListFieldParser<>(fieldReader, fieldSetter);
+    private <FieldType> IFieldParser createElementParser(
+            FieldMetadata field,
+            IFieldReader<FieldType> fieldReader,
+            IFieldSetter<FieldType> fieldSetter
+    ) {
+        if (field.isRepeatedArray()) {
+            return new ArrayFieldParser<>(fieldReader, field.getField(), field.getEffectiveRawType());
         }
-        return wrapWithAnyIfNecessary(field, new FieldParser<>(fieldReader, fieldSetter));
+        return new FieldParser<>(fieldReader, fieldSetter);
     }
 
-    private boolean isPackedRepeatedField(FieldMetadata field) {
-        return field.isRepeated() && hasPackableElementType(field);
-    }
-
-    private boolean hasPackableElementType(FieldMetadata field) {
-        return ReflectionUtils.anyAssignableFrom(field.getEffectiveRawType(), Number.class, Boolean.class, Enum.class);
-    }
-
-    private <FieldType> IFieldParser wrapWithAnyIfNecessary(FieldMetadata field, FieldParser<FieldType> fieldParser) {
+    private IFieldParser wrapWithAnyIfNecessary(FieldMetadata field, IFieldParser fieldParser) {
         if (field.isAny()) {
             AnyFieldParser anyFieldParser = new AnyFieldParser();
             anyFieldParser.addFieldParser(field.getTypeUrl(), fieldParser);
             return anyFieldParser;
         }
         return fieldParser;
+    }
+
+    private boolean isPackedRepeatedField(FieldMetadata field) {
+        return field.isRepeated() && field.getProtoBufType().isPackable();
     }
 
     private <FieldType> IFieldParser wrapWithOneOfIfNecessary(

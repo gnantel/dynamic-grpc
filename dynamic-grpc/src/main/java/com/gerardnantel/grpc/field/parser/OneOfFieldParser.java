@@ -1,7 +1,6 @@
 package com.gerardnantel.grpc.field.parser;
 
 import com.gerardnantel.grpc.field.setter.IFieldSetter;
-import com.google.protobuf.CodedInputStream;
 import java.io.IOException;
 
 /**
@@ -19,8 +18,9 @@ public class OneOfFieldParser<FieldType> implements IFieldParser {
     }
 
     @Override
-    public <MessageType> void parse(int tag, MessageType message, CodedInputStream input) throws IOException {
-        delegateParser.parse(tag, message, input);
+    public <MessageType> void parse(MessageParsingContext<MessageType> parsingContext) throws IOException {
+        parsingContext.selectOneOfFieldParser(this);
+        delegateParser.parse(parsingContext);
     }
 
     <MessageType> void clear(MessageType message) {
