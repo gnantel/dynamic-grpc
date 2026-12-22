@@ -1,0 +1,14 @@
+// Uses distinct request and response types to expose reversed observer bindings.
+syntax = "proto3";
+
+package com.gerardnantel;
+
+import "google/protobuf/wrappers.proto";
+
+option java_package = "com.gerardnantel.grpc.test.generated";
+
+service Streaming {
+    rpc CountDown (google.protobuf.Int32Value) returns (stream google.protobuf.StringValue);
+    rpc Sum (stream google.protobuf.Int32Value) returns (google.protobuf.StringValue);
+    rpc RunningSum (stream google.protobuf.Int32Value) returns (stream google.protobuf.StringValue);
+}
