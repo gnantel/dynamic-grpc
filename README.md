@@ -224,9 +224,9 @@ supports all four gRPC method types with these Java signatures:
 | `CLIENT_STREAMING` | `StreamObserver<Request> method(StreamObserver<Response>)` |
 | `BIDI_STREAMING` | `StreamObserver<Request> method(StreamObserver<Response>)` |
 
-Unary behavior is covered end to end. Streaming binding exists in the runtime,
-but full streaming integration coverage is tracked by
-[#58](https://github.com/gnantel/dynamic-grpc/issues/58).
+Server streams send zero or more responses before `onCompleted()`. Return a
+fresh request observer per client or bidirectional stream. Client streaming
+returns one final response; bidirectional calls can respond between requests.
 
 ## Plain Java usage
 
