@@ -20,6 +20,6 @@ final class ArrayFieldParser<ElementType> implements IFieldParser {
 
     @Override
     public <MessageType> void parse(MessageParsingContext<MessageType> parsingContext) throws IOException {
-        parsingContext.appendRepeatedArrayElement(field, componentType, elementReader.read(parsingContext.input()));
+        parsingContext.appendArrayElement(field, componentType, elementReader.read(parsingContext.input()));
     }
 }

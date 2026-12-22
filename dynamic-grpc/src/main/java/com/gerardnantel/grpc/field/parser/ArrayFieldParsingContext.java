@@ -8,11 +8,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Accumulates repeated field elements until message parsing finishes.
+ * Accumulates array field elements until message parsing finishes.
  *
  * Array lengths are known only after every packed and unpacked occurrence is parsed, so arrays are assigned once at message completion.
  */
-final class RepeatedFieldParsingContext {
+final class ArrayFieldParsingContext {
     private final Map<Field, ArrayAccumulator> arrayAccumulatorsByField = new LinkedHashMap<>();
 
     void appendArrayElement(Field field, Object message, Class<?> componentType, Object value) {

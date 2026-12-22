@@ -9,7 +9,7 @@ import java.lang.reflect.Field;
  */
 public final class MessageParsingContext<MessageType> {
     private final MessageType message;
-    private final RepeatedFieldParsingContext repeatedFieldParsingContext = new RepeatedFieldParsingContext();
+    private final ArrayFieldParsingContext arrayFieldParsingContext = new ArrayFieldParsingContext();
     private final OneOfParsingContext oneOfParsingContext = new OneOfParsingContext();
     private CodedInputStream input;
     private int tag;
@@ -40,8 +40,8 @@ public final class MessageParsingContext<MessageType> {
         return tag;
     }
 
-    void appendRepeatedArrayElement(Field field, Class<?> componentType, Object value) {
-        repeatedFieldParsingContext.appendArrayElement(field, message, componentType, value);
+    void appendArrayElement(Field field, Class<?> componentType, Object value) {
+        arrayFieldParsingContext.appendArrayElement(field, message, componentType, value);
     }
 
     void selectOneOfFieldParser(OneOfFieldParser<?> fieldParser) {
@@ -58,7 +58,7 @@ public final class MessageParsingContext<MessageType> {
         }
     }
 
-    public void finishRepeatedFields() {
-        repeatedFieldParsingContext.finish();
+    public void finishArrayFields() {
+        arrayFieldParsingContext.finish();
     }
 }

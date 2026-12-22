@@ -33,7 +33,7 @@ public class MessageParser<MessageType> extends AbstractParser<ProtoMessageLite<
         MessageParsingContext<MessageType> parsingContext = new MessageParsingContext<>(message, input);
         try {
             parseFields(parsingContext);
-            parsingContext.finishRepeatedFields();
+            parsingContext.finishArrayFields();
         } catch (IOException e) {
             throw new InvalidProtocolBufferException(e);
         }
