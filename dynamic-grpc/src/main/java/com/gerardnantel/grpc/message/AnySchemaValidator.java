@@ -47,6 +47,7 @@ final class AnySchemaValidator {
         Class<?> declaredType = javaMessage.resolveDeclaredFieldType(javaField).getRawType();
         return javaField.isAny()
                 && javaField.getProtoBufType() == ProtoBufType.Message
+                && !javaField.isRepeated()
                 && !Collection.class.isAssignableFrom(declaredType)
                 && !Map.class.isAssignableFrom(declaredType);
     }

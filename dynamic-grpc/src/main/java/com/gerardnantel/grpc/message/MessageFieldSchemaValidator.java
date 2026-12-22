@@ -50,10 +50,11 @@ final class MessageFieldSchemaValidator {
             return;
         }
         if (javaField().isRepeated()) {
-            validateParserCollectionAssignment(resolvedFieldType, ArrayList.class, List.class);
+            validateRepeatedShape(resolvedFieldType);
             validateRepeatedElementType(resolvedFieldType);
             return;
         }
+
         if (javaField().isMap()) {
             validateParserCollectionAssignment(resolvedFieldType, HashMap.class, Map.class);
             validateMapComponentTypes(resolvedFieldType);
@@ -61,6 +62,10 @@ final class MessageFieldSchemaValidator {
         }
         if (isCollectionValued(resolvedRawType)) {
             reportSingularCollection(resolvedFieldType);
+            return;
+        }
+        if (isUnsupportedSingularArray(resolvedRawType)) {
+            reportSingularArray(resolvedFieldType);
         }
     }
 
@@ -74,6 +79,13 @@ final class MessageFieldSchemaValidator {
                         + resolvedFieldType.getType().getTypeName()
                         + "; repeated fields require java.util.List and maps require java.util.Map"
         );
+    }
+
+    private void validateRepeatedShape(TypeToken<?> resolvedFieldType) {
+        if (javaField().isRepeatedArray()) {
+            return;
+        }
+        validateParserCollectionAssignment(resolvedFieldType, ArrayList.class, List.class);
     }
 
     private void validateParserCollectionAssignment(
@@ -97,18 +109,35 @@ final class MessageFieldSchemaValidator {
 
     @SuppressWarnings("UnstableApiUsage")
     private void validateRepeatedElementType(TypeToken<?> resolvedFieldType) {
-        TypeToken<?> elementType = resolvedFieldType.resolveType(List.class.getTypeParameters()[0]);
-        if (!isCollectionValued(elementType.getRawType())) {
+        TypeToken<?> elementType = repeatedElementType(resolvedFieldType);
+        if (!isUnsupportedRepeatedElement(elementType.getRawType())) {
             return;
         }
         fieldValidation.addMismatch(
                 "has unsupported repeated element type "
-                        + elementType.getType().getTypeName() + "; repeated field elements cannot be collection-valued"
+                        + elementType.getType().getTypeName()
+                        + "; repeated field elements cannot be collection-valued or nested arrays"
         );
+    }
+
+    @SuppressWarnings("UnstableApiUsage")
+    private TypeToken<?> repeatedElementType(TypeToken<?> resolvedFieldType) {
+        if (javaField().isRepeatedArray()) {
+            return resolvedFieldType.getComponentType();
+        }
+        return resolvedFieldType.resolveType(List.class.getTypeParameters()[0]);
+    }
+
+    private static boolean isUnsupportedRepeatedElement(Class<?> elementType) {
+        return isCollectionValued(elementType) || isUnsupportedNestedArray(elementType);
     }
 
     private static boolean isCollectionValued(Class<?> type) {
         return Collection.class.isAssignableFrom(type) || Map.class.isAssignableFrom(type);
+    }
+
+    private static boolean isUnsupportedNestedArray(Class<?> elementType) {
+        return elementType.isArray() && elementType != byte[].class;
     }
 
     @SuppressWarnings("UnstableApiUsage")
@@ -139,6 +168,18 @@ final class MessageFieldSchemaValidator {
                         + resolvedFieldType.getType().getTypeName()
                         + " but field metadata is singular; repeated fields require a declared java.util.List and maps require a declared"
                         + " java.util.Map"
+        );
+    }
+
+    private static boolean isUnsupportedSingularArray(Class<?> type) {
+        return type.isArray() && type != byte[].class;
+    }
+
+    private void reportSingularArray(TypeToken<?> resolvedFieldType) {
+        fieldValidation.addMismatch(
+                "resolves to Java array type "
+                        + resolvedFieldType.getType().getTypeName()
+                        + " but field metadata is singular; repeated arrays require a declared Java array field"
         );
     }
 

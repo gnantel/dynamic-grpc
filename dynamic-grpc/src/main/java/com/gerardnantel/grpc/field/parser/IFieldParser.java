@@ -7,5 +7,10 @@ import java.io.IOException;
  * Defines how a protobuf field is parsed into a Java message.
  */
 public interface IFieldParser {
-    <MessageType> void parse(int tag, MessageType message, CodedInputStream input) throws IOException;
+    <MessageType> void parse(
+            int tag,
+            MessageType message,
+            CodedInputStream input,
+            RepeatedFieldParsingContext arrayParsingContext
+    ) throws IOException;
 }

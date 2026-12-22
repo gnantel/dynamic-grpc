@@ -26,8 +26,6 @@ import java.util.Map;
 import java.util.Set;
 import org.apache.commons.lang3.StringUtils;
 
-// TODO: Support arrays, sets, or collections in general
-
 /**
  * Derives protobuf field metadata from reflected Java fields and mapping annotations.
  */
@@ -56,9 +54,14 @@ public class FieldMetadataFactory {
         Class<?> rawType = resolvedType.getRawType();
         if (List.class.isAssignableFrom(rawType)) {
             return getResolvedCollectionElementType(resolvedType.getType());
-        } else if (Set.class.isAssignableFrom(rawType)) {
+        }
+        if (Set.class.isAssignableFrom(rawType)) {
             return getResolvedCollectionElementType(resolvedType.getType());
-        } else if (resolvedType.getType() instanceof ParameterizedType) {
+        }
+        if (isRepeatedArray(field.getType())) {
+            return ArrayElementTypeResolver.resolve(field, resolvedType, parentMessageType);
+        }
+        if (resolvedType.getType() instanceof ParameterizedType) {
             return getResolvedParameterizedType(field, resolvedType);
         }
         return resolvedType;
@@ -68,16 +71,17 @@ public class FieldMetadataFactory {
         return TypeToken.of(((ParameterizedType) resolvedType).getActualTypeArguments()[0]);
     }
 
+    private static boolean isRepeatedArray(Class<?> fieldType) {
+        return fieldType.isArray() && fieldType != byte[].class;
+    }
+
     private static TypeToken<?> getResolvedParameterizedType(Field field, TypeToken resolvedType) {
         Type rawType = resolvedType.getRawType();
         if (Map.class.isAssignableFrom(field.getType())) {
             rawType = MapEntry.class;
         }
-        ParameterizedType scalarAnnotationType = new ScalarAnnotationParameterizedType(
-                rawType,
-                (AnnotatedParameterizedType) field.getAnnotatedType()
-        );
-        return resolvedType.resolveType(scalarAnnotationType);
+        AnnotatedParameterizedType annotatedType = (AnnotatedParameterizedType) field.getAnnotatedType();
+        return ScalarAnnotationParameterizedType.resolve(resolvedType, rawType, annotatedType);
     }
 
     private static ProtoBufType getFieldProtoBufType(Field field, Class<?> fieldClass) {
@@ -85,6 +89,9 @@ public class FieldMetadataFactory {
             AnnotatedType[] annotatedTypes = getAnnotatedActualTypeArguments(field);
             AnnotatedType annotatedType = annotatedTypes[0];
             return getFieldProtoBufType(annotatedType, fieldClass);
+        }
+        if (isRepeatedArray(field.getType())) {
+            return getArrayElementProtoBufType(field, fieldClass);
         }
         return getFieldProtoBufType((AnnotatedElement) field, fieldClass);
     }
@@ -206,10 +213,18 @@ public class FieldMetadataFactory {
         return ProtoBufType.Message;
     }
 
+    private static ProtoBufType getArrayElementProtoBufType(Field field, Class<?> fieldClass) {
+        AnnotatedType componentType = ArrayElementTypeResolver.annotatedElementType(field);
+        if (componentType != null && ScalarAnnotationParameterizedType.getScalarAnnotationType(componentType) != null) {
+            return getFieldProtoBufType(componentType, fieldClass);
+        }
+        return getFieldProtoBufType((AnnotatedElement) field, fieldClass);
+    }
+
     private TypeToken adjustResolvedTypeForSpecializedTypes(TypeToken resolvedType) {
-        Class<?> rawType = resolvedType.getRawType();
-        if (rawType == Fixed64.class) {
-            return TypeToken.of(Long.class);
+        Type runtimeType = ScalarAnnotationParameterizedType.getScalarRuntimeType(resolvedType.getRawType());
+        if (runtimeType != resolvedType.getRawType()) {
+            return TypeToken.of(runtimeType);
         }
         return resolvedType;
     }

@@ -28,27 +28,32 @@ public class FieldParserFactoryTest {
 
     @Test
     public void selectsPackedParserForNumericList() throws Exception {
-        assertTrue(parserFor("integerList", Integer.class) instanceof PackedListFieldParser);
+        assertTrue(parserFor("integerList", Integer.class) instanceof PackedRepeatedFieldParser);
     }
 
     @Test
     public void selectsPackedParserForBooleanList() throws Exception {
-        assertTrue(parserFor("booleanList", Boolean.class) instanceof PackedListFieldParser);
+        assertTrue(parserFor("booleanList", Boolean.class) instanceof PackedRepeatedFieldParser);
     }
 
     @Test
     public void selectsPackedParserForEnumList() throws Exception {
-        assertTrue(parserFor("enumList", TestEnum.class) instanceof PackedListFieldParser);
+        assertTrue(parserFor("enumList", TestEnum.class) instanceof PackedRepeatedFieldParser);
+    }
+
+    @Test
+    public void selectsPackedParserForPrimitiveArray() throws Exception {
+        assertTrue(parserFor("integerArray", int.class) instanceof PackedRepeatedFieldParser);
     }
 
     @Test
     public void rejectsNonPackableList() throws Exception {
-        assertFalse(parserFor("stringList", String.class) instanceof PackedListFieldParser);
+        assertFalse(parserFor("stringList", String.class) instanceof PackedRepeatedFieldParser);
     }
 
     @Test
     public void rejectsNonListCollection() throws Exception {
-        assertFalse(parserFor("integerSet", Integer.class) instanceof PackedListFieldParser);
+        assertFalse(parserFor("integerSet", Integer.class) instanceof PackedRepeatedFieldParser);
     }
 
     @SuppressWarnings("unchecked")
@@ -61,7 +66,8 @@ public class FieldParserFactoryTest {
 
     private FieldMetadata metadataFor(String fieldName, Class<?> effectiveRawType) throws Exception {
         Field field = TestFields.class.getDeclaredField(fieldName);
-        return new FieldMetadata(field, effectiveRawType, effectiveRawType, ProtoBufType.Int32, 1, null, null);
+        ProtoBufType protoBufType = effectiveRawType == String.class ? ProtoBufType.String : ProtoBufType.Int32;
+        return new FieldMetadata(field, effectiveRawType, effectiveRawType, protoBufType, 1, null, null);
     }
 
     private enum TestEnum {
@@ -73,6 +79,7 @@ public class FieldParserFactoryTest {
         private List<Integer> integerList;
         private List<Boolean> booleanList;
         private List<TestEnum> enumList;
+        private int[] integerArray;
         private List<String> stringList;
         private Set<Integer> integerSet;
     }

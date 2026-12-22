@@ -6,7 +6,6 @@ import com.gerardnantel.grpc.field.writer.FieldWriterFactory;
 import com.gerardnantel.grpc.field.writer.IFieldWriter;
 import com.gerardnantel.grpc.message.MessageMetadata;
 import com.gerardnantel.grpc.message.MessageMetadataRegistry;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -28,9 +27,9 @@ public class FieldSerializerFactory {
 
         if (fieldMetadata.isRepeated()) {
             if (fieldMetadata.getProtoBufType().isPackable()) {
-                return createPackedListFieldSerializer(fieldMetadata);
+                return createPackedRepeatedFieldSerializer(fieldMetadata);
             }
-            return createListFieldSerializer(fieldMetadata);
+            return createRepeatedFieldSerializer(fieldMetadata);
         }
 
         if (fieldMetadata.isMap()) {
@@ -72,38 +71,47 @@ public class FieldSerializerFactory {
         return (Class<FieldType>) fieldType;
     }
 
-    private IFieldSerializer createPackedListFieldSerializer(FieldMetadata fieldMetadata) {
+    private IFieldSerializer createPackedRepeatedFieldSerializer(FieldMetadata fieldMetadata) {
         if (fieldMetadata.getProtoBufType().isFixedSize()) {
-            return createPackedFixedListFieldSerializer(fieldMetadata);
+            return createPackedFixedRepeatedFieldSerializer(fieldMetadata);
         }
-        return createPackedVariableListFieldSerializer(fieldMetadata);
+        return createPackedVariableRepeatedFieldSerializer(fieldMetadata);
     }
 
     @SuppressWarnings("unchecked")
-    private <ElementType> PackedFixedListFieldSerializer<ElementType> createPackedFixedListFieldSerializer(FieldMetadata fieldMetadata) {
-        IFieldWriter<ElementType> fieldWriter = fieldWriterFactory.create(fieldMetadata);
-        FieldValueReader<List<ElementType>> fieldReader = createListFieldReader(fieldMetadata);
-        ElementType mappingDefault = (ElementType) FieldMappingDefaults.getDefaultValue(fieldMetadata);
-        return new PackedFixedListFieldSerializer<>(fieldReader, fieldMetadata.getFieldNumber(), fieldWriter, mappingDefault);
-    }
-
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private <ElementType> FieldValueReader<List<ElementType>> createListFieldReader(FieldMetadata fieldMetadata) {
-        return new FieldValueReader<>(fieldMetadata.getField(), (Class) List.class);
-    }
-
-    private <ElementType> PackedVariableListFieldSerializer<ElementType> createPackedVariableListFieldSerializer(
+    private <ElementType> PackedFixedRepeatedFieldSerializer<ElementType> createPackedFixedRepeatedFieldSerializer(
             FieldMetadata fieldMetadata
     ) {
         IFieldWriter<ElementType> fieldWriter = fieldWriterFactory.create(fieldMetadata);
-        FieldValueReader<List<ElementType>> fieldReader = createListFieldReader(fieldMetadata);
-        return new PackedVariableListFieldSerializer<>(fieldReader, fieldMetadata.getFieldNumber(), fieldWriter);
+        RepeatedFieldValueReader<ElementType> fieldReader = createRepeatedFieldReader(fieldMetadata);
+        ElementType mappingDefault = (ElementType) FieldMappingDefaults.getDefaultValue(fieldMetadata);
+        return new PackedFixedRepeatedFieldSerializer<>(
+                fieldReader,
+                fieldMetadata.getFieldNumber(),
+                fieldWriter,
+                mappingDefault
+        );
     }
 
-    private <ElementType> ListFieldSerializer<ElementType> createListFieldSerializer(FieldMetadata fieldMetadata) {
+    private <ElementType> RepeatedFieldValueReader<ElementType> createRepeatedFieldReader(FieldMetadata fieldMetadata) {
+        return new RepeatedFieldValueReader<>(
+                fieldMetadata.getField(),
+                castFieldType(fieldMetadata.getEffectiveRawType())
+        );
+    }
+
+    private <ElementType> PackedVariableRepeatedFieldSerializer<ElementType> createPackedVariableRepeatedFieldSerializer(
+            FieldMetadata fieldMetadata
+    ) {
         IFieldWriter<ElementType> fieldWriter = fieldWriterFactory.create(fieldMetadata);
-        FieldValueReader<List<ElementType>> fieldReader = createListFieldReader(fieldMetadata);
-        return new ListFieldSerializer<>(fieldReader, fieldMetadata.getTag(), fieldWriter);
+        RepeatedFieldValueReader<ElementType> fieldReader = createRepeatedFieldReader(fieldMetadata);
+        return new PackedVariableRepeatedFieldSerializer<>(fieldReader, fieldMetadata.getFieldNumber(), fieldWriter);
+    }
+
+    private <ElementType> RepeatedFieldSerializer<ElementType> createRepeatedFieldSerializer(FieldMetadata fieldMetadata) {
+        IFieldWriter<ElementType> fieldWriter = fieldWriterFactory.create(fieldMetadata);
+        RepeatedFieldValueReader<ElementType> fieldReader = createRepeatedFieldReader(fieldMetadata);
+        return new RepeatedFieldSerializer<>(fieldReader, fieldMetadata.getTag(), fieldWriter);
     }
 
     private <KeyType, ValueType> MapFieldSerializer<KeyType, ValueType> createMapListFieldSerializer(FieldMetadata fieldMetadata) {

@@ -98,7 +98,7 @@ The current implementation supports:
 - `byte[]` for protobuf `bytes`
 - Java enums mapped by protobuf descriptor name and number
 - nested `@ProtoMessage` classes
-- repeated fields mapped to `List<T>`
+- repeated fields mapped to `List<T>` or Java arrays
 - protobuf maps mapped to `Map<K, V>`
 - packed repeated scalar fields
 - protobuf `oneof` groups
@@ -112,8 +112,8 @@ annotations when a different wire encoding is required:
 | `int` / `Integer` | `@UInt32`, `@SInt32`, `@Fixed32`, `@SFixed32` |
 | `long` / `Long` | `@UInt64`, `@SInt64`, `@Fixed64`, `@SFixed64` |
 
-The scalar annotations can also be applied to `List` element types and map key
-or value types:
+The scalar annotations can also be applied to `List` element types, array
+fields, and map key or value types:
 
 ```java
 @ProtoField(2)
@@ -121,7 +121,18 @@ private List<@UInt32 Integer> identifiers;
 
 @ProtoField(3)
 private Map<String, @SInt64 Long> counters;
+
+@ProtoField(4)
+@Fixed32
+private int[] samples;
 ```
+
+Repeated arrays may use primitive or reference component types, including enum
+and mapped message components. Protobuf `bytes` elements use `byte[][]`.
+Parsing preserves wire order and duplicates, then assigns one fixed-length
+array. Serialization reads elements in array index order. An absent repeated
+field leaves the Java field at its default, normally `null`; `null` and empty
+arrays both serialize without field values.
 
 Using enum values requires a `ProtoSchema`. Java constant names map directly
 to protobuf enum value names, so ordinary mappings need no enum annotation.
@@ -149,7 +160,7 @@ private Greeting greeting;
 
 ### `Any`
 
-Annotate concrete mapped message fields with `@Any`. Several Java fields may
+Annotate singular concrete mapped message fields with `@Any`. Several Java fields may
 share the same protobuf field number when their mapped type URLs identify the
 possible `Any` payloads:
 
@@ -360,7 +371,9 @@ values and fail with `InvalidProtocolBufferException` only when parsed.
 
 The current code and executable tests establish these limitations:
 
-- Only `List` is supported for repeated Java fields. Additional collection
+- Repeated Java fields support `List` and one-dimensional arrays. Sets, custom
+  collections, and nested arrays are not supported. `byte[][]` is the supported
+  representation of repeated protobuf `bytes` values. Additional collection
   shapes are tracked by [#55](https://github.com/gnantel/dynamic-grpc/issues/55).
 - Extension parsing always uses an empty extension registry. Configuration is
   tracked by [#56](https://github.com/gnantel/dynamic-grpc/issues/56).

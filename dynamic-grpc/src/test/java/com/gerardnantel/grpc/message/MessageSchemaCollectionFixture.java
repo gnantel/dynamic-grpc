@@ -14,9 +14,7 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.SortedMap;
 
-/**
- * Provides collection declarations that can and cannot accept parser-created storage.
- */
+/** Provides collection and array declarations used by repeated-field schema validation tests. */
 final class MessageSchemaCollectionFixture {
     private MessageSchemaCollectionFixture() {
     }
@@ -32,6 +30,22 @@ final class MessageSchemaCollectionFixture {
                                 .addNestedType(mapEntryDescriptor())
                                 .addField(repeatedStringField())
                                 .addField(mapField(mapEntryName))
+                )
+                .build();
+    }
+
+    static FileDescriptorProto arrayFile(String messageName, FieldDescriptorProto.Type elementType) {
+        return FileDescriptorProto.newBuilder()
+                .setName("arrays.proto")
+                .setPackage("example")
+                .addMessageType(
+                        DescriptorProto.newBuilder()
+                                .setName(messageName)
+                                .addField(
+                                        field("values", 1, elementType)
+                                                .toBuilder()
+                                                .setLabel(FieldDescriptorProto.Label.LABEL_REPEATED)
+                                )
                 )
                 .build();
     }
@@ -79,5 +93,33 @@ final class MessageSchemaCollectionFixture {
 
         @ProtoField(2)
         private HashMap<String, String> values;
+    }
+
+    @ProtoMessage(url = "example.PrimitiveArrayFieldMessage")
+    @SuppressWarnings("UnusedVariable")
+    static final class PrimitiveArrayFieldMessage {
+        @ProtoField(1)
+        private int[] values;
+    }
+
+    @ProtoMessage(url = "example.ReferenceArrayFieldMessage")
+    @SuppressWarnings("UnusedVariable")
+    static final class ReferenceArrayFieldMessage {
+        @ProtoField(1)
+        private String[] values;
+    }
+
+    @ProtoMessage(url = "example.IncompatibleArrayFieldMessage")
+    @SuppressWarnings("UnusedVariable")
+    static final class IncompatibleArrayFieldMessage {
+        @ProtoField(1)
+        private long[] values;
+    }
+
+    @ProtoMessage(url = "example.NestedArrayFieldMessage")
+    @SuppressWarnings("UnusedVariable")
+    static final class NestedArrayFieldMessage {
+        @ProtoField(1)
+        private int[][] values;
     }
 }

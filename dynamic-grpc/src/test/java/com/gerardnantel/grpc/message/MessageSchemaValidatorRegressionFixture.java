@@ -95,20 +95,40 @@ final class MessageSchemaValidatorRegressionFixture {
     }
 
     static FileDescriptorProto resolvedCollectionFile() {
+        return resolvedFieldFile("resolved-collection.proto", FieldDescriptorProto.Type.TYPE_STRING);
+    }
+
+    private static FileDescriptorProto resolvedFieldFile(String fileName, FieldDescriptorProto.Type fieldType) {
         return FileDescriptorProto.newBuilder()
-                .setName("resolved-collection.proto")
+                .setName(fileName)
                 .setPackage("example")
                 .addMessageType(
                         DescriptorProto.newBuilder()
                                 .setName("ResolvedCollectionMessage")
-                                .addField(field("value", 1, FieldDescriptorProto.Type.TYPE_STRING))
+                                .addField(field("value", 1, fieldType))
                 )
                 .build();
+    }
+
+    static FileDescriptorProto resolvedBytesFile() {
+        return resolvedFieldFile("resolved-bytes.proto", FieldDescriptorProto.Type.TYPE_BYTES);
     }
 
     @SuppressWarnings("UnstableApiUsage")
     static Type resolvedListType() {
         return new TypeToken<ResolvedCollectionMessage<List<String>>>() {
+        }.getType();
+    }
+
+    @SuppressWarnings("UnstableApiUsage")
+    static Type resolvedArrayType() {
+        return new TypeToken<ResolvedCollectionMessage<String[]>>() {
+        }.getType();
+    }
+
+    @SuppressWarnings("UnstableApiUsage")
+    static Type resolvedBytesType() {
+        return new TypeToken<ResolvedCollectionMessage<byte[]>>() {
         }.getType();
     }
 

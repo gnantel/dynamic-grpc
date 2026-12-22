@@ -9,6 +9,8 @@ import com.gerardnantel.grpc.SInt64;
 import com.gerardnantel.grpc.UInt32;
 import com.gerardnantel.grpc.UInt64;
 import com.gerardnantel.grpc.utils.ReflectionUtils;
+import com.google.common.reflect.TypeToken;
+import java.lang.reflect.AnnotatedElement;
 import java.lang.reflect.AnnotatedParameterizedType;
 import java.lang.reflect.AnnotatedType;
 import java.lang.reflect.ParameterizedType;
@@ -37,31 +39,63 @@ final class ScalarAnnotationParameterizedType implements ParameterizedType {
     }
 
     private Type getScalarAnnotationTypeOrOriginal(AnnotatedType annotatedTypeArgument, Type originalType) {
-        if (ReflectionUtils.hasAnnotation(annotatedTypeArgument, UInt32.class)) {
+        Type scalarAnnotationType = getScalarAnnotationType(annotatedTypeArgument);
+        return scalarAnnotationType == null ? originalType : scalarAnnotationType;
+    }
+
+    static Type getScalarAnnotationType(AnnotatedElement annotatedElement) {
+        if (ReflectionUtils.hasAnnotation(annotatedElement, UInt32.class)) {
             return UInt32.class;
         }
-        if (ReflectionUtils.hasAnnotation(annotatedTypeArgument, SInt32.class)) {
+        if (ReflectionUtils.hasAnnotation(annotatedElement, SInt32.class)) {
             return SInt32.class;
         }
-        if (ReflectionUtils.hasAnnotation(annotatedTypeArgument, Fixed32.class)) {
+        if (ReflectionUtils.hasAnnotation(annotatedElement, Fixed32.class)) {
             return Fixed32.class;
         }
-        if (ReflectionUtils.hasAnnotation(annotatedTypeArgument, SFixed32.class)) {
+        if (ReflectionUtils.hasAnnotation(annotatedElement, SFixed32.class)) {
             return SFixed32.class;
         }
-        if (ReflectionUtils.hasAnnotation(annotatedTypeArgument, UInt64.class)) {
+        if (ReflectionUtils.hasAnnotation(annotatedElement, UInt64.class)) {
             return UInt64.class;
         }
-        if (ReflectionUtils.hasAnnotation(annotatedTypeArgument, SInt64.class)) {
+        if (ReflectionUtils.hasAnnotation(annotatedElement, SInt64.class)) {
             return SInt64.class;
         }
-        if (ReflectionUtils.hasAnnotation(annotatedTypeArgument, Fixed64.class)) {
+        if (ReflectionUtils.hasAnnotation(annotatedElement, Fixed64.class)) {
             return Fixed64.class;
         }
-        if (ReflectionUtils.hasAnnotation(annotatedTypeArgument, SFixed64.class)) {
+        if (ReflectionUtils.hasAnnotation(annotatedElement, SFixed64.class)) {
             return SFixed64.class;
         }
-        return originalType;
+        return null;
+    }
+
+    @SuppressWarnings("UnstableApiUsage")
+    static TypeToken<?> resolve(
+            TypeToken<?> resolutionContext,
+            Type rawType,
+            AnnotatedParameterizedType annotatedType
+    ) {
+        return resolutionContext.resolveType(new ScalarAnnotationParameterizedType(rawType, annotatedType));
+    }
+
+    static Type getScalarRuntimeType(Type type) {
+        if (isIntScalarAnnotation(type)) {
+            return Integer.class;
+        }
+        if (isLongScalarAnnotation(type)) {
+            return Long.class;
+        }
+        return type;
+    }
+
+    private static boolean isIntScalarAnnotation(Type type) {
+        return type == UInt32.class || type == SInt32.class || type == Fixed32.class || type == SFixed32.class;
+    }
+
+    private static boolean isLongScalarAnnotation(Type type) {
+        return type == UInt64.class || type == SInt64.class || type == Fixed64.class || type == SFixed64.class;
     }
 
     @Override

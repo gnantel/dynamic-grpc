@@ -19,8 +19,13 @@ public class OneOfFieldParser<FieldType> implements IFieldParser {
     }
 
     @Override
-    public <MessageType> void parse(int tag, MessageType message, CodedInputStream input) throws IOException {
-        delegateParser.parse(tag, message, input);
+    public <MessageType> void parse(
+            int tag,
+            MessageType message,
+            CodedInputStream input,
+            RepeatedFieldParsingContext arrayParsingContext
+    ) throws IOException {
+        delegateParser.parse(tag, message, input, arrayParsingContext);
     }
 
     <MessageType> void clear(MessageType message) {

@@ -54,6 +54,11 @@ message TestMessage {
     repeated float floatList = 36;
     repeated TestMessage messageList = 37;
 
+    repeated int32 int32Array = 101;
+    repeated string stringArray = 102;
+    repeated TestMessage messageArray = 103;
+    repeated bytes bytesArray = 104;
+
     // Maps
     map<int32, int32> int32ByInt32 = 41;
     map<uint32, int32> int32ByUnsignedInt32 = 42;
