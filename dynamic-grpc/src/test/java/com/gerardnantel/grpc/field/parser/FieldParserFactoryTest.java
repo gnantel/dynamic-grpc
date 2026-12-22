@@ -52,8 +52,8 @@ public class FieldParserFactoryTest {
     }
 
     @Test
-    public void rejectsNonListCollection() throws Exception {
-        assertFalse(parserFor("integerSet", Integer.class) instanceof PackedRepeatedFieldParser);
+    public void selectsPackedParserForNumericSet() throws Exception {
+        assertTrue(parserFor("integerSet", Integer.class) instanceof PackedRepeatedFieldParser);
     }
 
     @SuppressWarnings("unchecked")

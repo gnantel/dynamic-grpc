@@ -5,6 +5,7 @@ import com.gerardnantel.grpc.ProtoMessage;
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.field.FieldMetadataFactory;
 import com.gerardnantel.grpc.field.ProtoBufType;
+import com.gerardnantel.grpc.field.RepeatedElementPolicy;
 import com.gerardnantel.grpc.service.MethodMetadata;
 import com.gerardnantel.grpc.service.ServiceMetadata;
 import com.gerardnantel.grpc.utils.ReflectionUtils;
@@ -44,6 +45,33 @@ public class MessageMetadataDiscoverer {
         }
     }
 
+    private void addMessageTypeToProcess(Type resolvedType) {
+        addMessageTypeToProcess(TypeUtils.getRawType(resolvedType), resolvedType);
+    }
+
+    private void addMessageTypeToProcess(Class<?> rawType, Type resolvedType) {
+        if (!registry.containsForType(resolvedType)) {
+            messagesToProcess.add(new MessageMetadata(rawType, resolvedType, getTypeUrl(rawType)));
+            newMessageTypes.add(resolvedType);
+        }
+    }
+
+    private String getTypeUrl(Class<?> rawType) {
+        String typeUrl = getTypeUrlPossiblyWithoutPrefix(rawType);
+        if (typeUrl.startsWith(TYPE_URL_PREFIX)) {
+            return typeUrl;
+        }
+        return TYPE_URL_PREFIX + typeUrl;
+    }
+
+    private String getTypeUrlPossiblyWithoutPrefix(Class<?> rawType) {
+        ProtoMessage messageAnnotation = rawType.getAnnotation(ProtoMessage.class);
+        if ((messageAnnotation != null) && StringUtils.isNotEmpty(messageAnnotation.url())) {
+            return messageAnnotation.url();
+        }
+        return rawType.getName();
+    }
+
     public Set<Type> discoverMessages() {
         while (!messagesToProcess.isEmpty()) {
             discoverMessages(getNextMessageToProcess());
@@ -73,40 +101,18 @@ public class MessageMetadataDiscoverer {
 
     private void discoverAdditionalMessagesFromFields(MessageMetadata messageMetadata) {
         for (FieldMetadata field : messageMetadata.getFields()) {
-            if (field.getProtoBufType() == ProtoBufType.Message) {
+            if (isDiscoverableMessage(field)) {
                 addMessageTypeToProcess(field);
             }
         }
     }
 
-    private void addMessageTypeToProcess(Type resolvedType) {
-        addMessageTypeToProcess(TypeUtils.getRawType(resolvedType), resolvedType);
+    private static boolean isDiscoverableMessage(FieldMetadata field) {
+        return field.getProtoBufType() == ProtoBufType.Message
+                && !RepeatedElementPolicy.isUnsupportedNestedSetElement(field);
     }
 
     private void addMessageTypeToProcess(FieldMetadata field) {
         addMessageTypeToProcess(field.getEffectiveRawType(), field.getEffectiveResolvedType());
-    }
-
-    private void addMessageTypeToProcess(Class<?> rawType, Type resolvedType) {
-        if (!registry.containsForType(resolvedType)) {
-            messagesToProcess.add(new MessageMetadata(rawType, resolvedType, getTypeUrl(rawType)));
-            newMessageTypes.add(resolvedType);
-        }
-    }
-
-    private String getTypeUrl(Class<?> rawType) {
-        String typeUrl = getTypeUrlPossiblyWithoutPrefix(rawType);
-        if (typeUrl.startsWith(TYPE_URL_PREFIX)) {
-            return typeUrl;
-        }
-        return TYPE_URL_PREFIX + typeUrl;
-    }
-
-    private String getTypeUrlPossiblyWithoutPrefix(Class<?> rawType) {
-        ProtoMessage messageAnnotation = rawType.getAnnotation(ProtoMessage.class);
-        if ((messageAnnotation != null) && StringUtils.isNotEmpty(messageAnnotation.url())) {
-            return messageAnnotation.url();
-        }
-        return rawType.getName();
     }
 }

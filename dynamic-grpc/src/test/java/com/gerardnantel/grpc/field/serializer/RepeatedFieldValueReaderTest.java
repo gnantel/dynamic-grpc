@@ -6,8 +6,10 @@ import static org.junit.Assert.assertTrue;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Set;
 import org.junit.Test;
 
 /**
@@ -16,12 +18,17 @@ import org.junit.Test;
 public class RepeatedFieldValueReaderTest {
     @Test
     public void usesLinkedListIteratorWithoutIndexedAccess() throws Exception {
-        assertValues("linkedValues", List.of(4, 5, 6), ListRepeatedFieldValues.class);
+        assertValues("linkedValues", List.of(4, 5, 6), CollectionRepeatedFieldValues.class);
     }
 
     @Test
     public void usesArrayListIteratorWithoutIndexedAccess() throws Exception {
-        assertValues("arrayListValues", List.of(7, 8, 9), ListRepeatedFieldValues.class);
+        assertValues("arrayListValues", List.of(7, 8, 9), CollectionRepeatedFieldValues.class);
+    }
+
+    @Test
+    public void usesSetIterationOrder() throws Exception {
+        assertValues("setValues", List.of(9, 7, 8), CollectionRepeatedFieldValues.class);
     }
 
     @Test
@@ -50,6 +57,7 @@ public class RepeatedFieldValueReaderTest {
     private static final class TestMessage {
         private final List<Integer> linkedValues = new RejectingLinkedList<>(List.of(4, 5, 6));
         private final List<Integer> arrayListValues = new RejectingArrayList<>(List.of(7, 8, 9));
+        private final Set<Integer> setValues = new LinkedHashSet<>(List.of(9, 7, 8));
         private final int[] arrayValues = {10, 11, 12};
     }
 

@@ -59,6 +59,7 @@ public class RpcServiceFactory {
         discoverMethods(serviceMetadata);
         MessageDiscoverySession discoverySession = discoverMessages(serviceMetadata);
         validateServiceAgainstSchema(serviceMetadata, discoverySession.discoveredMetadataRegistry());
+        validateParserStorageWithoutSchema(discoverySession);
         discoverySession.commit();
         return new RpcService(serverServiceDefinitionFactory.create(service, serviceMetadata));
     }
@@ -95,5 +96,11 @@ public class RpcServiceFactory {
 
     private boolean hasServiceSchemaValidator() {
         return serviceSchemaValidator != null;
+    }
+
+    private void validateParserStorageWithoutSchema(MessageDiscoverySession discoverySession) {
+        if (!hasServiceSchemaValidator()) {
+            discoverySession.validateParserStorage();
+        }
     }
 }

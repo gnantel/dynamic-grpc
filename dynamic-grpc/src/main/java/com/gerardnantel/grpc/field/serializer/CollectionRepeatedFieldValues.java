@@ -1,16 +1,16 @@
 package com.gerardnantel.grpc.field.serializer;
 
+import java.util.Collection;
 import java.util.Iterator;
-import java.util.List;
 
 /**
- * Traverses repeated values through a Java list's iterator.
+ * Adapts Java collections to repeated-field iteration and size operations.
  */
-final class ListRepeatedFieldValues<ElementType> implements RepeatedFieldValues<ElementType> {
-    private final List<?> values;
+final class CollectionRepeatedFieldValues<ElementType> implements RepeatedFieldValues<ElementType> {
+    private final Collection<?> values;
     private final Class<ElementType> elementType;
 
-    ListRepeatedFieldValues(List<?> values, Class<ElementType> elementType) {
+    CollectionRepeatedFieldValues(Collection<?> values, Class<ElementType> elementType) {
         this.values = values;
         this.elementType = elementType;
     }

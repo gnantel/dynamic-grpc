@@ -37,6 +37,10 @@ public final class MessageDiscoverySession {
         return discoveredMetadataRegistry;
     }
 
+    public void validateParserStorage() {
+        new RepeatedCollectionParserStorageValidator(discoveredMetadataRegistry).validate(newMessageTypes);
+    }
+
     public void commit() {
         sharedMetadataRegistry.registerMessageTypesFrom(discoveredMetadataRegistry, newMessageTypes);
         parserRegistryPopulator.addMessageTypes(newMessageTypes);

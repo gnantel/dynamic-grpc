@@ -27,6 +27,11 @@ class FieldParser<FieldType> implements IFieldParser {
     }
 
     @Override
+    public <MessageType> void fieldEncountered(MessageParsingContext<MessageType> parsingContext) {
+        fieldSetter.fieldEncountered(parsingContext.message());
+    }
+
+    @Override
     public <MessageType> void parse(MessageParsingContext<MessageType> parsingContext) throws IOException {
         FieldType fieldValue = fieldReader.read(parsingContext.input());
         fieldSetter.set(parsingContext.message(), fieldValue);

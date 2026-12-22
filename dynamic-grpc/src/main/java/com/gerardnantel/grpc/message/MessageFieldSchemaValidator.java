@@ -2,13 +2,12 @@ package com.gerardnantel.grpc.message;
 
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.field.ProtoBufType;
+import com.gerardnantel.grpc.field.RepeatedCollectionStorage;
 import com.google.common.base.Ascii;
 import com.google.common.reflect.TypeToken;
 import com.google.protobuf.Descriptors.FieldDescriptor;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -56,11 +55,12 @@ final class MessageFieldSchemaValidator {
         }
 
         if (javaField().isMap()) {
-            validateParserCollectionAssignment(resolvedFieldType, HashMap.class, Map.class);
+            validateMapParserStorage(resolvedFieldType);
             validateMapComponentTypes(resolvedFieldType);
             return;
         }
-        if (isCollectionValued(resolvedRawType)) {
+        if (RepeatedCollectionStorage.isResolvedSingularCollection(javaField(), resolvedRawType)
+                || isCollectionValued(resolvedRawType)) {
             reportSingularCollection(resolvedFieldType);
             return;
         }
@@ -69,15 +69,20 @@ final class MessageFieldSchemaValidator {
         }
     }
 
+    private MessageMetadata javaMessage() {
+        return fieldValidation.javaMessage();
+    }
+
     private static boolean isUnsupportedCollectionType(Class<?> resolvedRawType) {
-        return Collection.class.isAssignableFrom(resolvedRawType) && !List.class.isAssignableFrom(resolvedRawType);
+        return Collection.class.isAssignableFrom(resolvedRawType)
+                && !RepeatedCollectionStorage.isRepeatedCollection(resolvedRawType);
     }
 
     private void reportUnsupportedCollection(TypeToken<?> resolvedFieldType) {
         fieldValidation.addMismatch(
                 "has unsupported Java collection type "
                         + resolvedFieldType.getType().getTypeName()
-                        + "; repeated fields require java.util.List and maps require java.util.Map"
+                        + "; repeated fields require java.util.List or java.util.Set and maps require java.util.Map"
         );
     }
 
@@ -85,39 +90,22 @@ final class MessageFieldSchemaValidator {
         if (javaField().isRepeatedArray()) {
             return;
         }
-        validateParserCollectionAssignment(resolvedFieldType, ArrayList.class, List.class);
-    }
-
-    private void validateParserCollectionAssignment(
-            TypeToken<?> resolvedFieldType,
-            Class<?> parserCollectionType,
-            Class<?> supportedDeclarationType
-    ) {
-        if (resolvedFieldType.getRawType().isAssignableFrom(parserCollectionType)) {
+        RepeatedCollectionStorage storage = repeatedCollectionStorage(resolvedFieldType);
+        if (storage.isCompatibleDeclaration(resolvedFieldType.getRawType())) {
             return;
         }
-        fieldValidation.addMismatch(
-                "declares " + collectionKind() + " Java type "
-                        + resolvedFieldType.getType().getTypeName() + " which cannot accept parser-created "
-                        + parserCollectionType.getName() + "; declare a compatible " + supportedDeclarationType.getName() + " type"
-        );
+        fieldValidation.addMismatch(storage.incompatibleDeclarationMessage(resolvedFieldType.getType()));
     }
 
-    private String collectionKind() {
-        return javaField().isRepeated() ? "repeated" : "map";
+    private static RepeatedCollectionStorage repeatedCollectionStorage(TypeToken<?> resolvedFieldType) {
+        return RepeatedCollectionStorage.forDeclaredType(resolvedFieldType.getRawType());
     }
 
     @SuppressWarnings("UnstableApiUsage")
     private void validateRepeatedElementType(TypeToken<?> resolvedFieldType) {
         TypeToken<?> elementType = repeatedElementType(resolvedFieldType);
-        if (!isUnsupportedRepeatedElement(elementType.getRawType())) {
-            return;
-        }
-        fieldValidation.addMismatch(
-                "has unsupported repeated element type "
-                        + elementType.getType().getTypeName()
-                        + "; repeated field elements cannot be collection-valued or nested arrays"
-        );
+        RepeatedCollectionStorage storage = javaField().isRepeatedArray() ? null : repeatedCollectionStorage(resolvedFieldType);
+        new RepeatedElementSchemaValidator(elementType, storage, fieldValidation).validate();
     }
 
     @SuppressWarnings("UnstableApiUsage")
@@ -125,15 +113,19 @@ final class MessageFieldSchemaValidator {
         if (javaField().isRepeatedArray()) {
             return resolvedFieldType.getComponentType();
         }
-        return resolvedFieldType.resolveType(List.class.getTypeParameters()[0]);
+        Class<?> declarationType = repeatedCollectionStorage(resolvedFieldType).supportedDeclarationType();
+        return resolvedFieldType.resolveType(declarationType.getTypeParameters()[0]);
     }
 
-    private static boolean isUnsupportedRepeatedElement(Class<?> elementType) {
-        return isCollectionValued(elementType) || FieldMetadata.isRepeatedArrayType(elementType);
-    }
-
-    private static boolean isCollectionValued(Class<?> type) {
-        return Collection.class.isAssignableFrom(type) || Map.class.isAssignableFrom(type);
+    private void validateMapParserStorage(TypeToken<?> resolvedFieldType) {
+        if (resolvedFieldType.getRawType().isAssignableFrom(HashMap.class)) {
+            return;
+        }
+        fieldValidation.addMismatch(
+                "declares map Java type "
+                        + resolvedFieldType.getType().getTypeName() + " which cannot accept parser-created "
+                        + HashMap.class.getName() + "; declare a compatible " + Map.class.getName() + " type"
+        );
     }
 
     @SuppressWarnings("UnstableApiUsage")
@@ -158,13 +150,12 @@ final class MessageFieldSchemaValidator {
         );
     }
 
+    private static boolean isCollectionValued(Class<?> type) {
+        return Collection.class.isAssignableFrom(type) || Map.class.isAssignableFrom(type);
+    }
+
     private void reportSingularCollection(TypeToken<?> resolvedFieldType) {
-        fieldValidation.addMismatch(
-                "resolves to Java collection type "
-                        + resolvedFieldType.getType().getTypeName()
-                        + " but field metadata is singular; repeated fields require a declared java.util.List and maps require a declared"
-                        + " java.util.Map"
-        );
+        fieldValidation.addMismatch(RepeatedCollectionStorage.singularCollectionMessage(resolvedFieldType.getType()));
     }
 
     private void reportSingularArray(TypeToken<?> resolvedFieldType) {
@@ -272,12 +263,7 @@ final class MessageFieldSchemaValidator {
         return protobufOneOfName == null;
     }
 
-    private MessageMetadata javaMessage() {
-        return fieldValidation.javaMessage();
-    }
-
     private FieldMetadata javaField() {
         return fieldValidation.javaField();
     }
-
 }

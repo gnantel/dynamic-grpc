@@ -163,4 +163,16 @@ public class RepeatedFieldIntegrationTest extends SpringGrpcIntegrationTest {
         assertEquals(List.of(), response.getMessageArrayList());
         assertEquals(List.of(), response.getBytesArrayList());
     }
+
+    @Test
+    public void parsesAndSerializesSetsWithInsertionOrderAndDuplicateCollapse() {
+        TestMessage response = testUnary(
+                newBuilder()
+                        .addAllInt32Set(List.of(4, 4, 9, 4))
+                        .addAllStringSet(List.of("beta", "alpha", "beta"))
+        );
+
+        assertEquals(List.of(4, 9), response.getInt32SetList());
+        assertEquals(List.of("beta", "alpha"), response.getStringSetList());
+    }
 }
