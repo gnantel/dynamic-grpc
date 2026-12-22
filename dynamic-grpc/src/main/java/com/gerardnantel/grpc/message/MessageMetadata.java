@@ -21,17 +21,23 @@ public final class MessageMetadata {
     private final Class<?> rawType;
     private final Type type;
     private final String typeUrl;
+    private final UnknownFieldBinding unknownFieldBinding;
 
     private final List<FieldMetadata> fields = new ArrayList<>();
 
     MessageMetadata(Class<?> rawType, Type type, String typeUrl) {
+        this(rawType, type, typeUrl, UnknownFieldBinding.discover(rawType));
+    }
+
+    private MessageMetadata(Class<?> rawType, Type type, String typeUrl, UnknownFieldBinding unknownFieldBinding) {
         this.rawType = rawType;
         this.type = type;
         this.typeUrl = typeUrl;
+        this.unknownFieldBinding = unknownFieldBinding;
     }
 
     MessageMetadata copyForValidation() {
-        MessageMetadata copy = new MessageMetadata(rawType, type, typeUrl);
+        MessageMetadata copy = new MessageMetadata(rawType, type, typeUrl, unknownFieldBinding);
         fields.forEach(copy::addField);
         return copy;
     }
@@ -74,6 +80,10 @@ public final class MessageMetadata {
 
     String getTypeUrl() {
         return typeUrl;
+    }
+
+    UnknownFieldBinding unknownFieldBinding() {
+        return unknownFieldBinding;
     }
 
     public List<FieldMetadata> getFields() {

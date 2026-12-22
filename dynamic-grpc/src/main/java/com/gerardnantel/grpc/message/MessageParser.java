@@ -10,6 +10,7 @@ import com.google.protobuf.AbstractParser;
 import com.google.protobuf.CodedInputStream;
 import com.google.protobuf.ExtensionRegistryLite;
 import com.google.protobuf.InvalidProtocolBufferException;
+import com.google.protobuf.UnknownFieldSet;
 import java.io.IOException;
 
 /**
@@ -19,21 +20,32 @@ public class MessageParser<MessageType> extends AbstractParser<ProtoMessageLite<
     private final Class<MessageType> messageType;
     private final IIntegerKeyedCollection<IFieldParser> fieldParsers;
     private final IMessageFactory messageFactory;
+    private final UnknownFieldBinding unknownFieldBinding;
 
-    MessageParser(Class<MessageType> messageType, IIntegerKeyedCollection<IFieldParser> fieldParsers, IMessageFactory messageFactory) {
+    MessageParser(
+            Class<MessageType> messageType,
+            IIntegerKeyedCollection<IFieldParser> fieldParsers,
+            IMessageFactory messageFactory,
+            UnknownFieldBinding unknownFieldBinding
+    ) {
         this.messageType = messageType;
         this.fieldParsers = fieldParsers;
         this.messageFactory = messageFactory;
+        this.unknownFieldBinding = unknownFieldBinding;
     }
 
     @Override
     public ProtoMessageLite<MessageType> parsePartialFrom(CodedInputStream input, ExtensionRegistryLite extensionRegistry)
             throws InvalidProtocolBufferException {
         MessageType message = newDefaultInstance();
-        MessageParsingContext<MessageType> parsingContext = new MessageParsingContext<>(message, input);
+        UnknownFieldSet.Builder unknownFields = unknownFieldBinding == null ? null : UnknownFieldSet.newBuilder();
+        MessageParsingContext<MessageType> parsingContext = new MessageParsingContext<>(message, input, unknownFields);
         try {
             parseFields(parsingContext);
             parsingContext.finishArrayFields();
+            if (unknownFieldBinding != null) {
+                unknownFieldBinding.assign(message, unknownFields.build());
+            }
         } catch (IOException e) {
             throw new InvalidProtocolBufferException(e);
         }
@@ -54,7 +66,7 @@ public class MessageParser<MessageType> extends AbstractParser<ProtoMessageLite<
     private void parseField(MessageParsingContext<MessageType> parsingContext) throws IOException {
         IFieldParser fieldParser = fieldParsers.get(parsingContext.getFieldNumber());
         if (fieldParser == null) {
-            parsingContext.skipUnknownField();
+            parsingContext.readUnknownField();
             return;
         }
         fieldParser.parse(parsingContext);

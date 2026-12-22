@@ -2,6 +2,7 @@ package com.gerardnantel.grpc.field.parser;
 
 import com.google.protobuf.CodedInputStream;
 import com.google.protobuf.InvalidProtocolBufferException;
+import com.google.protobuf.UnknownFieldSet;
 import com.google.protobuf.WireFormat;
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -11,14 +12,16 @@ import java.lang.reflect.Field;
  */
 public final class MessageParsingContext<MessageType> {
     private final MessageType message;
+    private final UnknownFieldSet.Builder unknownFields;
     private final ArrayFieldParsingContext arrayFieldParsingContext = new ArrayFieldParsingContext();
     private final OneOfParsingContext oneOfParsingContext = new OneOfParsingContext();
     private CodedInputStream input;
     private int tag;
 
-    public MessageParsingContext(MessageType message, CodedInputStream input) {
+    public MessageParsingContext(MessageType message, CodedInputStream input, UnknownFieldSet.Builder unknownFields) {
         this.message = message;
         this.input = input;
+        this.unknownFields = unknownFields;
     }
 
     public boolean readNextField() throws IOException {
@@ -30,14 +33,19 @@ public final class MessageParsingContext<MessageType> {
         return WireFormat.getTagFieldNumber(tag);
     }
 
-    public void skipUnknownField() throws IOException {
-        skipUnknownField(tag);
+    public void readUnknownField() throws IOException {
+        readUnknownField(tag, unknownFields);
+    }
+
+    private void readUnknownField(int unknownTag, UnknownFieldSet.Builder destination) throws IOException {
+        boolean consumed = destination == null ? input.skipField(unknownTag) : destination.mergeFieldFrom(unknownTag, input);
+        if (!consumed) {
+            throw new InvalidProtocolBufferException("Unexpected end-group tag in protobuf message");
+        }
     }
 
     void skipUnknownField(int unknownTag) throws IOException {
-        if (!input.skipField(unknownTag)) {
-            throw new InvalidProtocolBufferException("Unexpected end-group tag in protobuf message");
-        }
+        readUnknownField(unknownTag, null);
     }
 
     MessageType message() {

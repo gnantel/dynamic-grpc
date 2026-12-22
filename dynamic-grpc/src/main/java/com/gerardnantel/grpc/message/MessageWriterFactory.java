@@ -7,7 +7,10 @@ import com.gerardnantel.grpc.utils.IntegerKeyedCollectionFactory;
  * Creates writers for mapped Java message types.
  */
 public class MessageWriterFactory {
-    public <MessageType> MessageWriter<MessageType> create(MessageMetadata messageMetadata) {
-        return new MessageWriter<>(IntegerKeyedCollectionFactory.create(messageMetadata.getFields(), FieldMetadata::getFieldNumber));
+    <MessageType> MessageWriter<MessageType> create(MessageMetadata messageMetadata) {
+        return new MessageWriter<>(
+                IntegerKeyedCollectionFactory.create(messageMetadata.getFields(), FieldMetadata::getFieldNumber),
+                messageMetadata.unknownFieldBinding()
+        );
     }
 }

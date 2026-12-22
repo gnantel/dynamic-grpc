@@ -6,11 +6,11 @@ import org.apache.commons.lang3.ClassUtils;
 /**
  * Reads reflected field values after validating their resolved raw Java type.
  */
-final class FieldValueReader<ValueType> {
+public final class FieldValueReader<ValueType> {
     private final Field field;
     private final Class<ValueType> expectedType;
 
-    FieldValueReader(Field field, Class<ValueType> expectedType) {
+    public FieldValueReader(Field field, Class<ValueType> expectedType) {
         this.field = field;
         this.expectedType = wrapPrimitive(expectedType);
     }
@@ -20,7 +20,7 @@ final class FieldValueReader<ValueType> {
         return (Class<ValueType>) ClassUtils.primitiveToWrapper(expectedType);
     }
 
-    ValueType read(Object message) {
+    public ValueType read(Object message) {
         try {
             Object value = field.get(message);
             return value == null ? null : cast(value);

@@ -5,10 +5,10 @@ import java.lang.reflect.Field;
 /**
  * Assigns parsed values directly to a reflected Java field.
  */
-class DefaultFieldSetter<FieldType> implements IFieldSetter<FieldType> {
+public final class DefaultFieldSetter<FieldType> implements IFieldSetter<FieldType> {
     private final Field field;
 
-    DefaultFieldSetter(Field field) {
+    public DefaultFieldSetter(Field field) {
         this.field = field;
     }
 

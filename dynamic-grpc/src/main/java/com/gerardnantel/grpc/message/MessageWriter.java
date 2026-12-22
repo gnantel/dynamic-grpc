@@ -12,19 +12,24 @@ import java.io.IOException;
  */
 public class MessageWriter<MessageType> {
     private final IIntegerKeyedCollection<IFieldSerializer> fieldSerializers;
+    private final UnknownFieldBinding unknownFieldBinding;
 
-    MessageWriter(IIntegerKeyedCollection<IFieldSerializer> fieldSerializers) {
+    MessageWriter(IIntegerKeyedCollection<IFieldSerializer> fieldSerializers, UnknownFieldBinding unknownFieldBinding) {
         this.fieldSerializers = fieldSerializers;
+        this.unknownFieldBinding = unknownFieldBinding;
     }
 
     public void write(MessageType message, CodedOutputStream output) throws IOException {
         for (IFieldSerializer fieldSerializer : fieldSerializers) {
             fieldSerializer.serialize(message, output);
         }
+        if (unknownFieldBinding != null) {
+            unknownFieldBinding.read(message).writeTo(output);
+        }
     }
 
     public int getSerializedSize(MessageType message) {
-        int size = 0;
+        int size = unknownFieldBinding == null ? 0 : unknownFieldBinding.read(message).getSerializedSize();
         for (IFieldSerializer fieldSerializer : fieldSerializers) {
             size += fieldSerializer.getSerializedSize(message);
         }

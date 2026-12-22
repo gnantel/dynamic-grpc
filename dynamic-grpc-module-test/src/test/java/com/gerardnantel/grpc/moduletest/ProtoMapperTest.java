@@ -9,6 +9,7 @@ import com.gerardnantel.grpc.GrpcMethod;
 import com.gerardnantel.grpc.GrpcService;
 import com.gerardnantel.grpc.ProtoField;
 import com.gerardnantel.grpc.ProtoMessage;
+import com.gerardnantel.grpc.ProtoUnknownFields;
 import com.gerardnantel.grpc.mapper.ProtoMapper;
 import com.gerardnantel.grpc.protobuf.Any;
 import com.gerardnantel.grpc.protobuf.ProtoSchema;
@@ -21,6 +22,7 @@ import com.google.protobuf.DescriptorProtos.MethodDescriptorProto;
 import com.google.protobuf.DescriptorProtos.ServiceDescriptorProto;
 import com.google.protobuf.Descriptors.FileDescriptor;
 import com.google.protobuf.AnyProto;
+import com.google.protobuf.UnknownFieldSet;
 import com.google.protobuf.WireFormat;
 import io.grpc.BindableService;
 import io.grpc.CallOptions;
@@ -187,7 +189,9 @@ public class ProtoMapperTest {
         PlainJavaEchoMessage message = method.parseRequest(new ByteArrayInputStream(requestWithUnknownFields(envelope)));
 
         assertEquals("hello", message.text);
-        assertEquals("nested", message.any.getValue(PlainJavaAnyPayload.class).text);
+        PlainJavaAnyPayload decoded = message.any.getValue(PlainJavaAnyPayload.class);
+        assertEquals("nested", decoded.text);
+        assertEquals(java.util.List.of(123), decoded.unknownFields.getField(2).getFixed32List());
         assertArrayEquals(payload, message.any.getRawBytes());
         assertArrayEquals(knownFields(envelope), method.streamResponse(message).readAllBytes());
     }
@@ -253,6 +257,9 @@ public class ProtoMapperTest {
     public static class PlainJavaAnyPayload {
         @ProtoField(1)
         private String text;
+
+        @ProtoUnknownFields
+        private UnknownFieldSet unknownFields;
 
         public PlainJavaAnyPayload() {
         }
