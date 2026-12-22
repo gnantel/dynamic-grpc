@@ -3,7 +3,6 @@ package com.gerardnantel.grpc.message;
 import static com.gerardnantel.grpc.message.MessageSchemaValidator.protobufNameFromTypeUrl;
 
 import com.gerardnantel.grpc.field.FieldMetadata;
-import com.gerardnantel.grpc.field.ProtoBufType;
 import com.google.protobuf.Descriptors.Descriptor;
 import com.google.protobuf.Descriptors.FieldDescriptor;
 import java.util.ArrayList;
@@ -165,7 +164,7 @@ final class MessageValidator {
     }
 
     private static boolean canValidateNestedMessage(FieldMetadata javaField, FieldDescriptor protobufField) {
-        return javaField.getProtoBufType() == ProtoBufType.Message
+        return javaField.referencesMessage()
                 && protobufField.getType() == FieldDescriptor.Type.MESSAGE
                 && (!javaField.isMap() || protobufField.isMapField());
     }

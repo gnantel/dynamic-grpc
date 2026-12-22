@@ -14,6 +14,7 @@ import com.gerardnantel.grpc.UInt32;
 import com.gerardnantel.grpc.UInt64;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Exercises every supported annotated message field through reflective mapping.
@@ -150,6 +151,12 @@ public class TestMessage {
 
     @ProtoField(104)
     private byte[][] bytesArray;
+
+    @ProtoField(105)
+    private Set<Integer> int32Set;
+
+    @ProtoField(106)
+    private Set<String> stringSet;
 
     @ProtoField(41)
     private Map<Integer, Integer> int32ByInt32;

@@ -3,16 +3,24 @@ package com.gerardnantel.grpc.message;
 import static com.gerardnantel.grpc.message.MessageSchemaValidatorFixture.field;
 import static com.gerardnantel.grpc.message.MessageSchemaValidatorFixture.messageField;
 
+import com.google.common.collect.ImmutableSet;
+import com.google.common.reflect.TypeToken;
 import com.gerardnantel.grpc.ProtoField;
 import com.gerardnantel.grpc.ProtoMessage;
 import com.google.protobuf.DescriptorProtos.DescriptorProto;
 import com.google.protobuf.DescriptorProtos.FieldDescriptorProto;
 import com.google.protobuf.DescriptorProtos.FileDescriptorProto;
 import com.google.protobuf.DescriptorProtos.MessageOptions;
+import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.LinkedList;
+import java.util.Set;
+import java.util.SortedSet;
 import java.util.SortedMap;
+import java.util.concurrent.CopyOnWriteArraySet;
 
 /** Provides collection and array declarations used by repeated-field schema validation tests. */
 final class MessageSchemaCollectionFixture {
@@ -93,6 +101,85 @@ final class MessageSchemaCollectionFixture {
 
         @ProtoField(2)
         private HashMap<String, String> values;
+    }
+
+    @ProtoMessage(url = "example.ParserStorageCompatibleSetsMessage")
+    @SuppressWarnings("UnusedVariable")
+    static final class ParserStorageCompatibleSetsMessage {
+        @ProtoField(1)
+        private Set<String> names;
+
+        @ProtoField(2)
+        private LinkedHashSet<String> linkedNames;
+
+        @ProtoField(3)
+        private HashSet<String> hashNames;
+    }
+
+    @ProtoMessage(url = "example.ParserStorageIncompatibleSetsMessage")
+    @SuppressWarnings("UnusedVariable")
+    static final class ParserStorageIncompatibleSetsMessage {
+        @ProtoField(1)
+        private SortedSet<String> sortedNames;
+
+        @ProtoField(2)
+        private CopyOnWriteArraySet<String> concurrentNames;
+
+        @ProtoField(3)
+        private ImmutableSet<String> immutableNames;
+
+        @ProtoField(4)
+        private CustomSet<String> customNames;
+    }
+
+    @SuppressWarnings("UnstableApiUsage")
+    static Type incompatibleGenericResolvedSetType() {
+        return new TypeToken<GenericResolvedSetMessage<SortedSet<Integer>>>() {
+        }.getType();
+    }
+
+    @ProtoMessage(url = "example.GenericResolvedSetMessage")
+    @SuppressWarnings("UnusedVariable")
+    static final class GenericResolvedSetMessage<CollectionType extends Set<Integer>> {
+        @ProtoField(1)
+        private CollectionType values;
+    }
+
+    private interface CustomSet<ElementType> extends Set<ElementType> {
+    }
+
+    @ProtoMessage(url = "example.NestedSetElementMessage")
+    @SuppressWarnings("UnusedVariable")
+    static final class NestedSetElementMessage {
+        @ProtoField(1)
+        private Set<Set<String>> names;
+    }
+
+    @ProtoMessage(url = "example.NestedMessageSetElementMessage")
+    @SuppressWarnings("UnusedVariable")
+    static final class NestedMessageSetElementMessage {
+        @ProtoField(1)
+        private Set<Set<NestedRepeatedPayload>> payloads;
+    }
+
+    @ProtoMessage(url = "example.NestedRepeatedPayload")
+    @SuppressWarnings("UnusedVariable")
+    static final class NestedRepeatedPayload {
+        @ProtoField(1)
+        private String value;
+    }
+
+    @ProtoMessage(url = "example.ByteArrayEqualityCollectionsMessage")
+    @SuppressWarnings("UnusedVariable")
+    static final class ByteArrayEqualityCollectionsMessage {
+        @ProtoField(1)
+        private Set<byte[]> setPayloads;
+
+        @ProtoField(2)
+        private java.util.List<byte[]> listPayloads;
+
+        @ProtoField(3)
+        private byte[][] arrayPayloads;
     }
 
     @ProtoMessage(url = "example.PrimitiveArrayFieldMessage")

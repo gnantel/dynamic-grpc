@@ -10,7 +10,7 @@ import java.io.IOException;
  *
  * Uses an {@link IFieldReader} to read the protobuf field value and an {@link IFieldSetter} to set the Java object field value. The
  * separate reader and setter concepts allow the necessary combinations; for example, a repeated message field pairs a message reader with a
- * list setter.
+ * collection setter. The reader does not need to know whether the target retains duplicates.
  *
  * @param <FieldType>
  *            the Java type of the field

@@ -58,6 +58,8 @@ message TestMessage {
     repeated string stringArray = 102;
     repeated TestMessage messageArray = 103;
     repeated bytes bytesArray = 104;
+    repeated int32 int32Set = 105;
+    repeated string stringSet = 106;
 
     // Maps
     map<int32, int32> int32ByInt32 = 41;

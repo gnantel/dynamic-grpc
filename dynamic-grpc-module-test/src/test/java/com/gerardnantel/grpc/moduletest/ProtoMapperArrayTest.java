@@ -84,13 +84,7 @@ public class ProtoMapperArrayTest {
     }
 
     private static byte[] packedInts(int... values) throws IOException {
-        ByteArrayOutputStream output = new ByteArrayOutputStream();
-        CodedOutputStream codedOutput = CodedOutputStream.newInstance(output);
-        for (int value : values) {
-            codedOutput.writeInt32NoTag(value);
-        }
-        codedOutput.flush();
-        return output.toByteArray();
+        return RepeatedFieldEncoding.encodePackedInts(values);
     }
 
     private static byte[] encodeNestedValue(int value) throws IOException {

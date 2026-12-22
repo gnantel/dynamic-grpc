@@ -21,6 +21,7 @@ import static com.gerardnantel.grpc.message.MessageSchemaValidatorRegressionFixt
 import static com.gerardnantel.grpc.message.MessageSchemaValidatorRegressionFixture.genericAnyListType;
 import static com.gerardnantel.grpc.message.MessageSchemaValidatorRegressionFixture.resolvedCollectionFile;
 import static com.gerardnantel.grpc.message.MessageSchemaValidatorRegressionFixture.resolvedListType;
+import static com.gerardnantel.grpc.message.MessageSchemaValidatorRegressionFixture.resolvedSetType;
 import static com.gerardnantel.grpc.message.MessageSchemaValidatorRegressionFixture.unsupportedCollectionFile;
 import static com.gerardnantel.grpc.message.MessageSchemaValidatorTestHarness.assertMismatch;
 import static com.gerardnantel.grpc.message.MessageSchemaValidatorTestHarness.fixture;
@@ -137,8 +138,8 @@ public class MessageSchemaValidatorMappingRulesTest {
                 unsupportedCollectionFile(),
                 UnsupportedCollectionMessage.class,
                 "example.UnsupportedCollectionMessage",
-                "field 'value' (#1) has unsupported Java collection type java.util.Set<java.lang.String>",
-                "repeated fields require java.util.List and maps require java.util.Map"
+                "field 'value' (#1) has unsupported Java collection type java.util.Collection<java.lang.String>",
+                "repeated fields require java.util.List or java.util.Set and maps require java.util.Map"
         );
     }
 
@@ -181,6 +182,24 @@ public class MessageSchemaValidatorMappingRulesTest {
                 "field 'value' (#1) resolves to Java collection type java.util.List<java.lang.String>",
                 "field metadata is singular",
                 "repeated fields require a declared java.util.List"
+        );
+    }
+
+    @Test
+    public void reportsSingularGenericFieldsResolvedAsSets() throws Exception {
+        MessageSchemaValidatorTestHarness.ValidationFixture fixture = fixture(
+                resolvedCollectionFile(),
+                resolvedSetType(),
+                "example.ResolvedCollectionMessage"
+        );
+
+        assertMismatch(
+                fixture.validator(),
+                fixture.javaMessageMetadata(),
+                fixture.protobufMessageDescriptor(),
+                "field 'value' (#1) resolves to Java collection type java.util.Set<java.lang.String>",
+                "field metadata is singular",
+                "repeated fields require a declared java.util.List or java.util.Set"
         );
     }
 

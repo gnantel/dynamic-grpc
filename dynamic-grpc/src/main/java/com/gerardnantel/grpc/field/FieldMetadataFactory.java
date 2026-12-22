@@ -21,9 +21,7 @@ import java.lang.reflect.AnnotatedType;
 import java.lang.reflect.Field;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
-import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import org.apache.commons.lang3.StringUtils;
 
 /**
@@ -52,10 +50,8 @@ public class FieldMetadataFactory {
         TypeToken resolvedType = TypeToken.of(parentMessageType).resolveType(field.getGenericType());
 
         Class<?> rawType = resolvedType.getRawType();
-        if (List.class.isAssignableFrom(rawType)) {
-            return getResolvedCollectionElementType(resolvedType.getType());
-        }
-        if (Set.class.isAssignableFrom(rawType)) {
+        if (FieldMetadata.isRepeatedCollectionType(rawType)) {
+            RepeatedFieldValidator.requireElementType(field, resolvedType);
             return getResolvedCollectionElementType(resolvedType.getType());
         }
         if (FieldMetadata.isRepeatedArrayType(field.getType())) {
@@ -81,10 +77,8 @@ public class FieldMetadataFactory {
     }
 
     private static ProtoBufType getFieldProtoBufType(Field field, Class<?> fieldClass) {
-        if (List.class.isAssignableFrom(field.getType())) {
-            AnnotatedType[] annotatedTypes = getAnnotatedActualTypeArguments(field);
-            AnnotatedType annotatedType = annotatedTypes[0];
-            return getFieldProtoBufType(annotatedType, fieldClass);
+        if (FieldMetadata.isRepeatedCollectionType(field.getType())) {
+            return getRepeatedCollectionElementProtoBufType(field, fieldClass);
         }
         if (FieldMetadata.isRepeatedArrayType(field.getType())) {
             return getArrayElementProtoBufType(field, fieldClass);
@@ -92,10 +86,20 @@ public class FieldMetadataFactory {
         return getFieldProtoBufType((AnnotatedElement) field, fieldClass);
     }
 
-    private static AnnotatedType[] getAnnotatedActualTypeArguments(Field field) {
-        // NOTE: The field that produced the message can never be null when this is called
-        AnnotatedParameterizedType annotatedParameterizedType = (AnnotatedParameterizedType) field.getAnnotatedType();
-        return annotatedParameterizedType.getAnnotatedActualTypeArguments();
+    private static ProtoBufType getRepeatedCollectionElementProtoBufType(Field field, Class<?> fieldClass) {
+        AnnotatedType annotatedElementType = annotatedCollectionElementType(field);
+        if (annotatedElementType != null) {
+            return getFieldProtoBufType(annotatedElementType, fieldClass);
+        }
+        return getFieldProtoBufType((AnnotatedElement) field, fieldClass);
+    }
+
+    private static AnnotatedType annotatedCollectionElementType(Field field) {
+        if (!(field.getAnnotatedType() instanceof AnnotatedParameterizedType)) {
+            return null;
+        }
+        AnnotatedParameterizedType annotatedType = (AnnotatedParameterizedType) field.getAnnotatedType();
+        return annotatedType.getAnnotatedActualTypeArguments()[0];
     }
 
     private static ProtoBufType getFieldProtoBufType(AnnotatedElement annotatedElement, Class<?> fieldClass) {

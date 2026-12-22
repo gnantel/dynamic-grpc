@@ -12,6 +12,7 @@ import com.google.protobuf.DescriptorProtos.FieldDescriptorProto;
 import com.google.protobuf.DescriptorProtos.FileDescriptorProto;
 import com.google.protobuf.DescriptorProtos.MessageOptions;
 import java.lang.reflect.Type;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -121,6 +122,12 @@ final class MessageSchemaValidatorRegressionFixture {
     }
 
     @SuppressWarnings("UnstableApiUsage")
+    static Type resolvedSetType() {
+        return new TypeToken<ResolvedCollectionMessage<Set<String>>>() {
+        }.getType();
+    }
+
+    @SuppressWarnings("UnstableApiUsage")
     static Type resolvedArrayType() {
         return new TypeToken<ResolvedCollectionMessage<String[]>>() {
         }.getType();
@@ -181,7 +188,7 @@ final class MessageSchemaValidatorRegressionFixture {
     @SuppressWarnings("UnusedVariable")
     static final class UnsupportedCollectionMessage {
         @ProtoField(1)
-        private Set<String> value;
+        private Collection<String> value;
     }
 
     /** Provides a singular generic field whose resolved type is a collection. */

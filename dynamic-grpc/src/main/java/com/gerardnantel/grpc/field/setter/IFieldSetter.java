@@ -1,7 +1,8 @@
 package com.gerardnantel.grpc.field.setter;
 
 /**
- * Defines how a parsed value is assigned to a Java message field.
+ * Assigns one decoded value to a Java message. A singular field receives the value directly, while a repeated collection receives one
+ * element at a time. An empty packed block has no values to assign.
  */
 public interface IFieldSetter<ValueType> {
     <MessageType> void set(MessageType message, ValueType value);

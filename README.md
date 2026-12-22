@@ -98,7 +98,7 @@ The current implementation supports:
 - `byte[]` for protobuf `bytes`
 - Java enums mapped by protobuf descriptor name and number
 - nested `@ProtoMessage` classes
-- repeated fields mapped to `List<T>` or Java arrays
+- repeated fields mapped to `List<T>`, `Set<T>`, or Java arrays
 - protobuf maps mapped to `Map<K, V>`
 - packed repeated scalar fields
 - protobuf `oneof` groups
@@ -112,7 +112,7 @@ annotations when a different wire encoding is required:
 | `int` / `Integer` | `@UInt32`, `@SInt32`, `@Fixed32`, `@SFixed32` |
 | `long` / `Long` | `@UInt64`, `@SInt64`, `@Fixed64`, `@SFixed64` |
 
-The scalar annotations can also be applied to `List` element types, array
+The scalar annotations can also be applied to `List` or `Set` element types, array
 fields, and map key or value types:
 
 ```java
@@ -125,6 +125,9 @@ private Map<String, @SInt64 Long> counters;
 @ProtoField(4)
 @Fixed32
 private int[] samples;
+
+@ProtoField(5)
+private Set<@UInt32 Integer> uniqueIdentifiers;
 ```
 
 Repeated arrays may use primitive or reference component types, including enum
@@ -133,6 +136,24 @@ Parsing preserves wire order and duplicates, then assigns one fixed-length
 array. Serialization reads elements in array index order. An absent repeated
 field leaves the Java field at its default, normally `null`; `null` and empty
 arrays both serialize without field values.
+
+Repeated sets parse into mutable `LinkedHashSet` instances. The first occurrence
+of each value determines iteration order, later equal values are discarded, and
+serialization follows the set's iteration order. Duplicate detection uses each
+element's `equals` and `hashCode`; mapped message objects without value-based
+overrides compare by identity. Supported fields are `Set` declarations or
+subtypes that can accept an assigned `LinkedHashSet`. Sorted, concurrent,
+immutable, and incompatible custom declaration types fail during mapper
+construction, including when no `ProtoSchema` is configured.
+
+On the first decoded element, the parser reuses an existing `LinkedHashSet` or
+copies the initial values into one in iteration order. An absent field or an
+empty packed block leaves the Java initializer untouched, just as for lists
+and arrays. `null` and empty sets serialize without field values.
+
+`Set<byte[]>` is unsupported because Java arrays use identity equality and
+therefore cannot collapse equal protobuf `bytes` values. Use `List<byte[]>` or
+`byte[][]` when mapping repeated `bytes`.
 
 Using enum values requires a `ProtoSchema`. Java constant names map directly
 to protobuf enum value names, so ordinary mappings need no enum annotation.
@@ -371,10 +392,12 @@ values and fail with `InvalidProtocolBufferException` only when parsed.
 
 The current code and executable tests establish these limitations:
 
-- Repeated Java fields support `List` and one-dimensional arrays. Sets, custom
+- Repeated Java fields support `List`, insertion-ordered `Set` mappings, and
+  one-dimensional arrays. Arbitrary custom collection factories, nested
   collections, and nested arrays are not supported. `byte[][]` is the supported
-  representation of repeated protobuf `bytes` values. Additional collection
-  shapes are tracked by [#55](https://github.com/gnantel/dynamic-grpc/issues/55).
+  array representation of repeated protobuf `bytes` values. Additional
+  collection shapes are tracked by
+  [#55](https://github.com/gnantel/dynamic-grpc/issues/55).
 - Extension parsing always uses an empty extension registry. Configuration is
   tracked by [#56](https://github.com/gnantel/dynamic-grpc/issues/56).
 - Unknown fields are not skipped safely. An unmapped message field can fail

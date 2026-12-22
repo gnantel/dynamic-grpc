@@ -11,6 +11,8 @@
   <suppress files="SpringValidationEnumFixture.java" checks="MissingJavadocType"/>
   <suppress files="DescriptorEnumSchemaFixture.java" checks="MissingJavadocType"/>
   <suppress files="ProtoMapperArrayFixture.java" checks="MissingJavadocType"/>
+  <suppress files="ProtoMapperSetFixture.java" checks="MissingJavadocType"/>
+  <suppress files="ProtoMapperRepeatedValidationFixture.java" checks="MissingJavadocType"/>
   <suppress files="MessageSchemaCollectionFixture.java" checks="MissingJavadocType"/>
   <suppress files="MessageSchemaRepeatedAnyFixture.java" checks="MissingJavadocType"/>
 </suppressions>

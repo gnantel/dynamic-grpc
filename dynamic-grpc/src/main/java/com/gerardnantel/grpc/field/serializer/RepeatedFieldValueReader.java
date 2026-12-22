@@ -1,11 +1,11 @@
 package com.gerardnantel.grpc.field.serializer;
 
 import java.lang.reflect.Field;
-import java.util.List;
+import java.util.Collection;
 import org.apache.commons.lang3.ClassUtils;
 
 /**
- * Reads list or array repeated field values without casting primitive arrays to reference arrays.
+ * Reads collection or array repeated field values without casting primitive arrays to reference arrays.
  */
 final class RepeatedFieldValueReader<ElementType> {
     private final FieldValueReader<Object> fieldReader;
@@ -26,8 +26,8 @@ final class RepeatedFieldValueReader<ElementType> {
         if (value == null) {
             return null;
         }
-        if (value instanceof List) {
-            return new ListRepeatedFieldValues<>((List<?>) value, elementType);
+        if (value instanceof Collection) {
+            return new CollectionRepeatedFieldValues<>((Collection<?>) value, elementType);
         }
         return new ArrayRepeatedFieldValues<>(value, elementType);
     }
