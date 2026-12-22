@@ -8,19 +8,21 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Accumulates fixed-length repeated field targets while one protobuf message is parsed.
+ * Accumulates repeated field elements until message parsing finishes.
+ *
+ * Array lengths are known only after every packed and unpacked occurrence is parsed, so arrays are assigned once at message completion.
  */
 final class RepeatedFieldParsingContext {
     private final Map<Field, ArrayAccumulator> arrayAccumulatorsByField = new LinkedHashMap<>();
 
-    void append(Field field, Object message, Class<?> componentType, Object value) {
+    void appendArrayElement(Field field, Object message, Class<?> componentType, Object value) {
         arrayAccumulatorsByField
                 .computeIfAbsent(field, ignored -> new ArrayAccumulator(field, message, componentType))
                 .add(value);
     }
 
-    void assignArrays() {
-        arrayAccumulatorsByField.values().forEach(ArrayAccumulator::assign);
+    void finish() {
+        arrayAccumulatorsByField.values().forEach(ArrayAccumulator::assignToMessage);
     }
 
     private static final class ArrayAccumulator {
@@ -54,7 +56,7 @@ final class RepeatedFieldParsingContext {
             values.add(value);
         }
 
-        private void assign() {
+        private void assignToMessage() {
             Object array = Array.newInstance(componentType, values.size());
             for (int index = 0; index < values.size(); index++) {
                 Array.set(array, index, values.get(index));
