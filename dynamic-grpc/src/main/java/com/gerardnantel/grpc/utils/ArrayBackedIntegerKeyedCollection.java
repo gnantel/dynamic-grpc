@@ -15,7 +15,7 @@ class ArrayBackedIntegerKeyedCollection<T> implements IIntegerKeyedCollection<T>
     @Override
     @SuppressWarnings("unchecked")
     public T get(int key) {
-        return (T) elements[key];
+        return key >= 0 && key < elements.length ? (T) elements[key] : null;
     }
 
     @Override

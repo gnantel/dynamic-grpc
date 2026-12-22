@@ -1,5 +1,6 @@
 package com.gerardnantel.grpc.moduletest;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -20,6 +21,7 @@ import com.google.protobuf.DescriptorProtos.MethodDescriptorProto;
 import com.google.protobuf.DescriptorProtos.ServiceDescriptorProto;
 import com.google.protobuf.Descriptors.FileDescriptor;
 import com.google.protobuf.AnyProto;
+import com.google.protobuf.WireFormat;
 import io.grpc.BindableService;
 import io.grpc.CallOptions;
 import io.grpc.ManagedChannel;
@@ -174,6 +176,54 @@ public class ProtoMapperTest {
                 .toBuilder()
                 .setTypeName(typeName)
                 .build();
+    }
+
+    @Test
+    public void skipsUnknownFieldsButPreservesOpaqueAnyPayloadBytes() throws Exception {
+        BindableService service = new ProtoMapper(createCompatibleSchema()).createBindableService(new PlainJavaEchoService());
+        MethodDescriptor<PlainJavaEchoMessage, PlainJavaEchoMessage> method = getOnlyMethodDescriptor(service);
+        byte[] payload = payloadWithUnknownFields();
+        byte[] envelope = createAnyBytes(payload);
+        PlainJavaEchoMessage message = method.parseRequest(new ByteArrayInputStream(requestWithUnknownFields(envelope)));
+
+        assertEquals("hello", message.text);
+        assertEquals("nested", message.any.getValue(PlainJavaAnyPayload.class).text);
+        assertArrayEquals(payload, message.any.getRawBytes());
+        assertArrayEquals(knownFields(envelope), method.streamResponse(message).readAllBytes());
+    }
+
+    private static byte[] payloadWithUnknownFields() throws IOException {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        CodedOutputStream coded = CodedOutputStream.newInstance(output);
+        coded.writeFixed32(2, 123);
+        coded.writeString(1, "nested");
+        coded.flush();
+        return output.toByteArray();
+    }
+
+    private static byte[] requestWithUnknownFields(byte[] envelope) throws IOException {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        CodedOutputStream coded = CodedOutputStream.newInstance(output);
+        coded.writeUInt64(4, 123);
+        coded.writeString(1, "hello");
+        coded.writeUInt64(4, 456);
+        coded.writeFixed64(5, 789);
+        coded.writeTag(6, WireFormat.WIRETYPE_START_GROUP);
+        coded.writeString(1, "not the outer value");
+        coded.writeTag(6, WireFormat.WIRETYPE_END_GROUP);
+        coded.writeByteArray(2, envelope);
+        coded.writeString(536_870_911, "last");
+        coded.flush();
+        return output.toByteArray();
+    }
+
+    private static byte[] knownFields(byte[] envelope) throws IOException {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        CodedOutputStream coded = CodedOutputStream.newInstance(output);
+        coded.writeString(1, "hello");
+        coded.writeByteArray(2, envelope);
+        coded.flush();
+        return output.toByteArray();
     }
 
     /**

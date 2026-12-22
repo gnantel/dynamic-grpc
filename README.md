@@ -195,6 +195,17 @@ private FirstPayload firstPayload;
 private SecondPayload secondPayload;
 ```
 
+### Unknown fields
+
+When a sender adds a field your Java class doesn't map, the parser skips that
+field and continues reading the message. This applies to nested messages,
+`Any` envelopes, and payloads decoded into Java objects. An opaque `Any`
+payload keeps its original bytes, even when you call `getValue(...)`.
+
+Re-encoding a mapped object omits skipped fields. A proxy that must preserve
+them should forward the original bytes rather than decode and rebuild the
+message. This does not relax schema validation or unknown enum-number checks.
+
 ## Annotated services
 
 Annotate a service class and its RPC methods:
@@ -400,9 +411,6 @@ The current code and executable tests establish these limitations:
   [#55](https://github.com/gnantel/dynamic-grpc/issues/55).
 - Extension parsing always uses an empty extension registry. Configuration is
   tracked by [#56](https://github.com/gnantel/dynamic-grpc/issues/56).
-- Unknown fields are not skipped safely. An unmapped message field can fail
-  parsing, and an unknown field in an `Any` envelope throws an exception. See
-  [#57](https://github.com/gnantel/dynamic-grpc/issues/57).
 - Dynamic client creation is not implemented. See
   [#59](https://github.com/gnantel/dynamic-grpc/issues/59).
 - Protobuf `bytes` fields currently map to `byte[]`, not `ByteString` or

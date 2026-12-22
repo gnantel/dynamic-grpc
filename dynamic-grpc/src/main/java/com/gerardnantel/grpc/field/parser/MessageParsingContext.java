@@ -1,6 +1,8 @@
 package com.gerardnantel.grpc.field.parser;
 
 import com.google.protobuf.CodedInputStream;
+import com.google.protobuf.InvalidProtocolBufferException;
+import com.google.protobuf.WireFormat;
 import java.io.IOException;
 import java.lang.reflect.Field;
 
@@ -25,7 +27,17 @@ public final class MessageParsingContext<MessageType> {
     }
 
     public int getFieldNumber() {
-        return tag >> 3;
+        return WireFormat.getTagFieldNumber(tag);
+    }
+
+    public void skipUnknownField() throws IOException {
+        skipUnknownField(tag);
+    }
+
+    void skipUnknownField(int unknownTag) throws IOException {
+        if (!input.skipField(unknownTag)) {
+            throw new InvalidProtocolBufferException("Unexpected end-group tag in protobuf message");
+        }
     }
 
     MessageType message() {
