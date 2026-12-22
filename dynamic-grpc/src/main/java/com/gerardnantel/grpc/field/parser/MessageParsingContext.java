@@ -40,12 +40,12 @@ public final class MessageParsingContext<MessageType> {
         return tag;
     }
 
-    void appendArray(Field field, Class<?> componentType, Object value) {
+    void appendArrayElement(Field field, Class<?> componentType, Object value) {
         arrayParsingContext.append(field, message, componentType, value);
     }
 
-    void reportOneOfFieldParser(OneOfFieldParser<?> fieldParser) {
-        oneOfParsingContext.reportOneOfFieldParser(message, fieldParser);
+    void selectOneOfFieldParser(OneOfFieldParser<?> fieldParser) {
+        oneOfParsingContext.selectOneOfFieldParser(message, fieldParser);
     }
 
     void parseWithInput(IFieldParser fieldParser, CodedInputStream nestedInput) throws IOException {

@@ -19,7 +19,7 @@ public class OneOfFieldParser<FieldType> implements IFieldParser {
 
     @Override
     public <MessageType> void parse(MessageParsingContext<MessageType> parsingContext) throws IOException {
-        parsingContext.reportOneOfFieldParser(this);
+        parsingContext.selectOneOfFieldParser(this);
         delegateParser.parse(parsingContext);
     }
 

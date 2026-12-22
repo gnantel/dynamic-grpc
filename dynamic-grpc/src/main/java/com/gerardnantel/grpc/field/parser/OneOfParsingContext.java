@@ -10,7 +10,7 @@ final class OneOfParsingContext {
     private final Map<String, OneOfFieldParser<?>> lastOneOfFieldParsersUsed = new HashMap<>();
 
     @SuppressWarnings("unchecked")
-    <MessageType, FieldType> void reportOneOfFieldParser(MessageType message, OneOfFieldParser<FieldType> fieldParser) {
+    <MessageType, FieldType> void selectOneOfFieldParser(MessageType message, OneOfFieldParser<FieldType> fieldParser) {
         OneOfFieldParser<FieldType> lastFieldParserUsed = (OneOfFieldParser<FieldType>) lastOneOfFieldParsersUsed.get(
                 fieldParser.getOneOfName()
         );

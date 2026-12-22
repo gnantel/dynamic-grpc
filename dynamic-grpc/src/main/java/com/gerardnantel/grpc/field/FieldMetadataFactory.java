@@ -58,7 +58,7 @@ public class FieldMetadataFactory {
         if (Set.class.isAssignableFrom(rawType)) {
             return getResolvedCollectionElementType(resolvedType.getType());
         }
-        if (isRepeatedArray(field.getType())) {
+        if (FieldMetadata.isRepeatedArrayType(field.getType())) {
             return ArrayElementTypeResolver.resolve(field, resolvedType, parentMessageType);
         }
         if (resolvedType.getType() instanceof ParameterizedType) {
@@ -71,17 +71,13 @@ public class FieldMetadataFactory {
         return TypeToken.of(((ParameterizedType) resolvedType).getActualTypeArguments()[0]);
     }
 
-    private static boolean isRepeatedArray(Class<?> fieldType) {
-        return fieldType.isArray() && fieldType != byte[].class;
-    }
-
     private static TypeToken<?> getResolvedParameterizedType(Field field, TypeToken resolvedType) {
         Type rawType = resolvedType.getRawType();
         if (Map.class.isAssignableFrom(field.getType())) {
             rawType = MapEntry.class;
         }
         AnnotatedParameterizedType annotatedType = (AnnotatedParameterizedType) field.getAnnotatedType();
-        return ParameterizedTypeResolver.resolve(resolvedType, rawType, annotatedType);
+        return ParameterizedTypeResolver.resolveScalarAnnotatedType(resolvedType, rawType, annotatedType);
     }
 
     private static ProtoBufType getFieldProtoBufType(Field field, Class<?> fieldClass) {
@@ -90,7 +86,7 @@ public class FieldMetadataFactory {
             AnnotatedType annotatedType = annotatedTypes[0];
             return getFieldProtoBufType(annotatedType, fieldClass);
         }
-        if (isRepeatedArray(field.getType())) {
+        if (FieldMetadata.isRepeatedArrayType(field.getType())) {
             return getArrayElementProtoBufType(field, fieldClass);
         }
         return getFieldProtoBufType((AnnotatedElement) field, fieldClass);

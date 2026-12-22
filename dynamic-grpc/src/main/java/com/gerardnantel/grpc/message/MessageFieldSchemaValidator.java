@@ -64,7 +64,7 @@ final class MessageFieldSchemaValidator {
             reportSingularCollection(resolvedFieldType);
             return;
         }
-        if (isUnsupportedSingularArray(resolvedRawType)) {
+        if (FieldMetadata.isRepeatedArrayType(resolvedRawType)) {
             reportSingularArray(resolvedFieldType);
         }
     }
@@ -129,15 +129,11 @@ final class MessageFieldSchemaValidator {
     }
 
     private static boolean isUnsupportedRepeatedElement(Class<?> elementType) {
-        return isCollectionValued(elementType) || isUnsupportedNestedArray(elementType);
+        return isCollectionValued(elementType) || FieldMetadata.isRepeatedArrayType(elementType);
     }
 
     private static boolean isCollectionValued(Class<?> type) {
         return Collection.class.isAssignableFrom(type) || Map.class.isAssignableFrom(type);
-    }
-
-    private static boolean isUnsupportedNestedArray(Class<?> elementType) {
-        return elementType.isArray() && elementType != byte[].class;
     }
 
     @SuppressWarnings("UnstableApiUsage")
@@ -169,10 +165,6 @@ final class MessageFieldSchemaValidator {
                         + " but field metadata is singular; repeated fields require a declared java.util.List and maps require a declared"
                         + " java.util.Map"
         );
-    }
-
-    private static boolean isUnsupportedSingularArray(Class<?> type) {
-        return type.isArray() && type != byte[].class;
     }
 
     private void reportSingularArray(TypeToken<?> resolvedFieldType) {

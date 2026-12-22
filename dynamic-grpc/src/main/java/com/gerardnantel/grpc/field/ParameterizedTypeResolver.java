@@ -12,7 +12,7 @@ final class ParameterizedTypeResolver {
     private ParameterizedTypeResolver() {
     }
 
-    static TypeToken<?> resolve(
+    static TypeToken<?> resolveScalarAnnotatedType(
             TypeToken<?> resolutionContext,
             Type rawType,
             AnnotatedParameterizedType annotatedType

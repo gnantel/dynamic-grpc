@@ -87,7 +87,11 @@ public class FieldMetadata {
     }
 
     public boolean isRepeatedArray() {
-        return field.getType().isArray() && field.getType() != byte[].class;
+        return isRepeatedArrayType(field.getType());
+    }
+
+    public static boolean isRepeatedArrayType(Class<?> type) {
+        return type.isArray() && type != byte[].class;
     }
 
     public boolean isMap() {
