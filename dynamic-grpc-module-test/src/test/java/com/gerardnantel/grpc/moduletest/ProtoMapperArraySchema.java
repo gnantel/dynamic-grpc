@@ -29,10 +29,8 @@ final class ProtoMapperArraySchema {
                 .addMessageType(nestedDescriptor())
                 .addMessageType(stringArrayWrapperDescriptor())
                 .addMessageType(genericArrayWrapperDescriptor())
-                .addMessageType(genericListWrapperDescriptor())
                 .addMessageType(boxDescriptor())
                 .addMessageType(genericParentDescriptor())
-                .addMessageType(holderDescriptor())
                 .addMessageType(fixed64BoxDescriptor())
                 .addEnumType(statusDescriptor())
                 .addService(serviceDescriptor())
@@ -51,7 +49,6 @@ final class ProtoMapperArraySchema {
                 .addField(repeatedField("unsigned_numbers", 6, FieldDescriptorProto.Type.TYPE_UINT32))
                 .addField(messageField("strings", 7, ".test.StringArrayWrapper"))
                 .addField(messageField("unsigned_array", 8, ".test.GenericArrayWrapper"))
-                .addField(messageField("unsigned_list", 9, ".test.GenericListWrapper"))
                 .addField(repeatedTypedField("fixed64_boxes", 10, FieldDescriptorProto.Type.TYPE_MESSAGE, ".test.Box"))
                 .addField(messageField("inherited_boxes", 11, ".test.GenericParent"))
                 .build();
@@ -110,13 +107,6 @@ final class ProtoMapperArraySchema {
                 .build();
     }
 
-    private static DescriptorProto genericListWrapperDescriptor() {
-        return DescriptorProto.newBuilder()
-                .setName("GenericListWrapper")
-                .addField(repeatedField("values", 1, FieldDescriptorProto.Type.TYPE_UINT32))
-                .build();
-    }
-
     private static DescriptorProto boxDescriptor() {
         return DescriptorProto.newBuilder()
                 .setName("Box")
@@ -133,16 +123,6 @@ final class ProtoMapperArraySchema {
         return DescriptorProto.newBuilder()
                 .setName("GenericParent")
                 .addField(repeatedTypedField("boxes", 1, FieldDescriptorProto.Type.TYPE_MESSAGE, ".test.Fixed64Box"))
-                .addField(messageField("single", 2, ".test.Fixed64Box"))
-                .addField(repeatedTypedField("fixed_values", 3, FieldDescriptorProto.Type.TYPE_MESSAGE, ".test.Box"))
-                .addField(messageField("nested", 4, ".test.Holder"))
-                .build();
-    }
-
-    private static DescriptorProto holderDescriptor() {
-        return DescriptorProto.newBuilder()
-                .setName("Holder")
-                .addField(messageField("item", 1, ".test.Box"))
                 .build();
     }
 

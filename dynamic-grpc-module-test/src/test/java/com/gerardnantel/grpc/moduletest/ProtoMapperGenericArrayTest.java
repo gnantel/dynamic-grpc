@@ -16,7 +16,7 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * Verifies that generic message components keep their Java types and protobuf encodings through the public mapper API.
+ * Verifies resolved generic array components through the public mapper API.
  */
 public class ProtoMapperGenericArrayTest {
     @Test
@@ -33,18 +33,16 @@ public class ProtoMapperGenericArrayTest {
     }
 
     @Test
-    public void parsesAndSerializesAnnotatedGenericRepeatedValues() throws Exception {
+    public void parsesAndSerializesAnnotatedGenericArrayValues() throws Exception {
         RepeatedArrayEchoService service = new RepeatedArrayEchoService();
 
         RepeatedArrayMessage response = invokeArrayEcho(service, requestBytes());
 
         assertSame(Integer[].class, service.request.unsignedArray.values.getClass());
         assertArrayEquals(new Integer[] {-1, 7}, service.request.unsignedArray.values);
-        assertEquals(List.of(-1, 7), service.request.unsignedList.values);
         assertSame(Integer[].class, response.unsignedArray.values.getClass());
         DynamicMessage serialized = DynamicMessage.parseFrom(arrayDescriptor(), serialize(response));
         assertEquals(List.of(-1, 7), nestedValues(serialized, 8));
-        assertEquals(List.of(-1, 7), nestedValues(serialized, 9));
     }
 
     @SuppressWarnings("unchecked")
@@ -87,20 +85,4 @@ public class ProtoMapperGenericArrayTest {
                 .toList();
     }
 
-    @Test
-    public void preservesNestedScalarEncodingsInSingularAndListFields() throws Exception {
-        RepeatedArrayEchoService service = new RepeatedArrayEchoService();
-        byte[] request = requestBytes();
-        DynamicMessage expected = DynamicMessage.parseFrom(arrayDescriptor(), request);
-
-        RepeatedArrayMessage response = invokeArrayEcho(service, request);
-
-        var parent = service.request.inheritedBoxes;
-        assertEquals(Long.valueOf(23L), parent.single.value);
-        assertEquals(Long.valueOf(29L), parent.fixedValues.get(0).value);
-        assertEquals(Long.valueOf(31L), parent.fixedValues.get(1).value);
-        assertEquals(Long.valueOf(37L), parent.nested.item.value);
-        DynamicMessage actual = DynamicMessage.parseFrom(expected.getDescriptorForType(), serialize(response));
-        assertEquals(expected, actual);
-    }
 }

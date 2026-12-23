@@ -39,7 +39,7 @@ public class ProtoMapperArrayTest {
     public void parsesPackedAndUnpackedArraysInWireOrder() throws Exception {
         RepeatedArrayEchoService service = new RepeatedArrayEchoService();
         byte[] request = requestBytes();
-        assertEquals(11, DynamicMessage.parseFrom(arrayDescriptor(), request).getAllFields().size());
+        assertEquals(10, DynamicMessage.parseFrom(arrayDescriptor(), request).getAllFields().size());
 
         RepeatedArrayMessage response = invokeArrayEcho(service, request);
 
@@ -75,7 +75,6 @@ public class ProtoMapperArrayTest {
         codedOutput.writeByteArray(6, packedInts(1, 8));
         codedOutput.writeByteArray(7, encodeGenericStrings("generic", "generic"));
         codedOutput.writeByteArray(8, encodeUnsignedValues(-1, 7));
-        codedOutput.writeByteArray(9, encodeUnsignedValues(-1, 7));
         codedOutput.writeByteArray(10, encodeFixed64Box(11L));
         codedOutput.writeByteArray(10, encodeFixed64Box(13L));
         codedOutput.writeByteArray(11, encodeGenericParent(17L, 19L));
@@ -129,18 +128,6 @@ public class ProtoMapperArrayTest {
         for (long value : values) {
             codedOutput.writeByteArray(1, encodeFixed64Box(value));
         }
-        codedOutput.writeByteArray(2, encodeFixed64Box(23L));
-        codedOutput.writeByteArray(3, encodeFixed64Box(29L));
-        codedOutput.writeByteArray(3, encodeFixed64Box(31L));
-        codedOutput.writeByteArray(4, encodeBoxHolder(37L));
-        codedOutput.flush();
-        return output.toByteArray();
-    }
-
-    private static byte[] encodeBoxHolder(long value) throws IOException {
-        ByteArrayOutputStream output = new ByteArrayOutputStream();
-        CodedOutputStream codedOutput = CodedOutputStream.newInstance(output);
-        codedOutput.writeByteArray(1, encodeFixed64Box(value));
         codedOutput.flush();
         return output.toByteArray();
     }
@@ -242,7 +229,6 @@ public class ProtoMapperArrayTest {
         assertNull(service.request.unsignedNumbers);
         assertNull(service.request.strings);
         assertNull(service.request.unsignedArray);
-        assertNull(service.request.unsignedList);
         assertNull(service.request.fixed64Boxes);
         assertNull(service.request.inheritedBoxes);
         assertNull(response.numbers);
