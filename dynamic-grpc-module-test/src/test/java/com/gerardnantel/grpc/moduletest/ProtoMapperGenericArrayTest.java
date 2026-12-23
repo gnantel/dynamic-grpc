@@ -16,7 +16,7 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * Verifies resolved generic array components through the public mapper API.
+ * Verifies that generic message components keep their Java types and protobuf encodings through the public mapper API.
  */
 public class ProtoMapperGenericArrayTest {
     @Test
@@ -85,5 +85,22 @@ public class ProtoMapperGenericArrayTest {
         return boxes.stream()
                 .map(box -> (Long) box.getField(box.getDescriptorForType().findFieldByNumber(1)))
                 .toList();
+    }
+
+    @Test
+    public void preservesNestedScalarEncodingsInSingularAndListFields() throws Exception {
+        RepeatedArrayEchoService service = new RepeatedArrayEchoService();
+        byte[] request = requestBytes();
+        DynamicMessage expected = DynamicMessage.parseFrom(arrayDescriptor(), request);
+
+        RepeatedArrayMessage response = invokeArrayEcho(service, request);
+
+        var parent = service.request.inheritedBoxes;
+        assertEquals(Long.valueOf(23L), parent.single.value);
+        assertEquals(Long.valueOf(29L), parent.fixedValues.get(0).value);
+        assertEquals(Long.valueOf(31L), parent.fixedValues.get(1).value);
+        assertEquals(Long.valueOf(37L), parent.nested.item.value);
+        DynamicMessage actual = DynamicMessage.parseFrom(expected.getDescriptorForType(), serialize(response));
+        assertEquals(expected, actual);
     }
 }

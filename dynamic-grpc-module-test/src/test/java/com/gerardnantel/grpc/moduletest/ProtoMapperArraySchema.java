@@ -32,6 +32,7 @@ final class ProtoMapperArraySchema {
                 .addMessageType(genericListWrapperDescriptor())
                 .addMessageType(boxDescriptor())
                 .addMessageType(genericParentDescriptor())
+                .addMessageType(holderDescriptor())
                 .addMessageType(fixed64BoxDescriptor())
                 .addEnumType(statusDescriptor())
                 .addService(serviceDescriptor())
@@ -132,6 +133,16 @@ final class ProtoMapperArraySchema {
         return DescriptorProto.newBuilder()
                 .setName("GenericParent")
                 .addField(repeatedTypedField("boxes", 1, FieldDescriptorProto.Type.TYPE_MESSAGE, ".test.Fixed64Box"))
+                .addField(messageField("single", 2, ".test.Fixed64Box"))
+                .addField(repeatedTypedField("fixed_values", 3, FieldDescriptorProto.Type.TYPE_MESSAGE, ".test.Box"))
+                .addField(messageField("nested", 4, ".test.Holder"))
+                .build();
+    }
+
+    private static DescriptorProto holderDescriptor() {
+        return DescriptorProto.newBuilder()
+                .setName("Holder")
+                .addField(messageField("item", 1, ".test.Box"))
                 .build();
     }
 

@@ -110,8 +110,23 @@ public final class ProtoMapperArrayFixture {
         @ProtoField(1)
         Fixed64Box<ValueType>[] boxes;
 
+        @ProtoField(2)
+        Fixed64Box<ValueType> single;
+
+        @ProtoField(3)
+        List<Box<@Fixed64 Long>> fixedValues;
+
+        @ProtoField(4)
+        Holder<Box<@Fixed64 Long>> nested;
+
         public GenericParent() {
         }
+    }
+
+    @ProtoMessage(url = "test.Holder")
+    public static class Holder<ValueType> {
+        @ProtoField(1)
+        ValueType item;
     }
 
     @ProtoMessage(url = "test.Fixed64Box")
