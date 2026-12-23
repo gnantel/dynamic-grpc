@@ -11,16 +11,16 @@ import java.util.Set;
  */
 public final class MessageDiscoverySession {
     private final MessageMetadataRegistry sharedMetadataRegistry;
-    private final MessageMetadataRegistry discoveredMetadataRegistry;
     private final MessageParserRegistryPopulator parserRegistryPopulator;
     private final MessageWriterRegistryPopulator writerRegistryPopulator;
+    private final MessageMetadataRegistry discoveredMetadataRegistry;
     private final Set<Type> newMessageTypes;
 
     public MessageDiscoverySession(
             MessageMetadataRegistry sharedMetadataRegistry,
-            MessageFieldDiscovery fieldDiscovery,
             MessageParserRegistryPopulator parserRegistryPopulator,
             MessageWriterRegistryPopulator writerRegistryPopulator,
+            MessageFieldDiscovery fieldDiscovery,
             ServiceMetadata serviceMetadata
     ) {
         this.sharedMetadataRegistry = sharedMetadataRegistry;

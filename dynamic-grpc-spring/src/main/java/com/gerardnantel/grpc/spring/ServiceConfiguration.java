@@ -20,19 +20,19 @@ class ServiceConfiguration {
     @Bean
     RpcServiceFactory serviceFactory(
             MessageMetadataRegistry messageMetadataRegistry,
-            FieldMetadataFactory fieldMetadataFactory,
             MessageParserRegistryPopulator messageParserRegistryPopulator,
             MessageWriterRegistryPopulator messageWriterRegistryPopulator,
             ServerServiceDefinitionFactory serverServiceDefinitionFactory,
-            ObjectProvider<ProtoSchema> schemaProvider
+            ObjectProvider<ProtoSchema> schemaProvider,
+            FieldMetadataFactory fieldMetadataFactory
     ) {
         return new RpcServiceFactory(
                 messageMetadataRegistry,
-                fieldMetadataFactory,
                 messageParserRegistryPopulator,
                 messageWriterRegistryPopulator,
                 serverServiceDefinitionFactory,
-                schemaProvider.getIfAvailable()
+                schemaProvider.getIfAvailable(),
+                fieldMetadataFactory
         );
     }
 

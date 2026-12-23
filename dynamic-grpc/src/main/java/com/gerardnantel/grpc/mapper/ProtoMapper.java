@@ -101,11 +101,11 @@ public final class ProtoMapper {
         );
         return new RpcServiceFactory(
                 messageMetadataRegistry,
-                fieldMetadataFactory,
                 messageParserRegistryPopulator,
                 messageWriterRegistryPopulator,
                 serverServiceDefinitionFactory,
-                schema
+                schema,
+                fieldMetadataFactory
         );
     }
 

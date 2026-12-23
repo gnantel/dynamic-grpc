@@ -14,7 +14,7 @@ final class ServiceSchemaValidator {
     private final ServiceDescriptor protobufService;
     private final ServiceValidatorFactory validatorFactory;
 
-    ServiceSchemaValidator(ProtoSchema schema, ServiceMetadata javaService) {
+    ServiceSchemaValidator(ServiceMetadata javaService, ProtoSchema schema) {
         this.javaService = javaService;
         protobufService = findProtobufService(schema, javaService);
         validatorFactory = new ServiceValidatorFactory(schema);

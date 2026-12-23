@@ -18,43 +18,43 @@ import java.util.Optional;
  */
 public class RpcServiceFactory {
     private final MessageMetadataRegistry messageMetadataRegistry;
-    private final MessageFieldDiscovery fieldDiscovery;
     private final MessageParserRegistryPopulator messageParserRegistryPopulator;
     private final MessageWriterRegistryPopulator messageWriterRegistryPopulator;
     private final ServerServiceDefinitionFactory serverServiceDefinitionFactory;
     private final Optional<ProtoSchema> schema;
+    private final MessageFieldDiscovery fieldDiscovery;
 
     public RpcServiceFactory(
             MessageMetadataRegistry messageMetadataRegistry,
-            FieldMetadataFactory fieldMetadataFactory,
             MessageParserRegistryPopulator messageParserRegistryPopulator,
             MessageWriterRegistryPopulator messageWriterRegistryPopulator,
-            ServerServiceDefinitionFactory serverServiceDefinitionFactory
+            ServerServiceDefinitionFactory serverServiceDefinitionFactory,
+            FieldMetadataFactory fieldMetadataFactory
     ) {
         this(
                 messageMetadataRegistry,
-                fieldMetadataFactory,
                 messageParserRegistryPopulator,
                 messageWriterRegistryPopulator,
                 serverServiceDefinitionFactory,
-                null
+                null,
+                fieldMetadataFactory
         );
     }
 
     public RpcServiceFactory(
             MessageMetadataRegistry messageMetadataRegistry,
-            FieldMetadataFactory fieldMetadataFactory,
             MessageParserRegistryPopulator messageParserRegistryPopulator,
             MessageWriterRegistryPopulator messageWriterRegistryPopulator,
             ServerServiceDefinitionFactory serverServiceDefinitionFactory,
-            ProtoSchema schema
+            ProtoSchema schema,
+            FieldMetadataFactory fieldMetadataFactory
     ) {
         this.messageMetadataRegistry = messageMetadataRegistry;
-        this.schema = Optional.ofNullable(schema);
-        fieldDiscovery = new MessageFieldDiscovery(fieldMetadataFactory, this.schema);
         this.messageParserRegistryPopulator = messageParserRegistryPopulator;
         this.messageWriterRegistryPopulator = messageWriterRegistryPopulator;
         this.serverServiceDefinitionFactory = serverServiceDefinitionFactory;
+        this.schema = Optional.ofNullable(schema);
+        fieldDiscovery = new MessageFieldDiscovery(fieldMetadataFactory, this.schema);
     }
 
     public RpcService create(Object service) {
@@ -76,12 +76,12 @@ public class RpcServiceFactory {
     }
 
     private void discoverAndValidateMessages(ServiceMetadata serviceMetadata) {
-        Optional<ServiceSchemaValidator> validator = schema.map(descriptors -> new ServiceSchemaValidator(descriptors, serviceMetadata));
+        Optional<ServiceSchemaValidator> validator = schema.map(descriptors -> new ServiceSchemaValidator(serviceMetadata, descriptors));
         MessageDiscoverySession discoverySession = new MessageDiscoverySession(
                 messageMetadataRegistry,
-                fieldDiscovery,
                 messageParserRegistryPopulator,
                 messageWriterRegistryPopulator,
+                fieldDiscovery,
                 serviceMetadata
         );
         validator.ifPresentOrElse(
