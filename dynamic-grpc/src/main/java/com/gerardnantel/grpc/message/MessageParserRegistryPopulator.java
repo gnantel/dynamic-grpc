@@ -41,8 +41,8 @@ public class MessageParserRegistryPopulator {
 
     private <MessageType> void createAndRegisterMessageParser(Type messageType) {
         MessageMetadata messageMetadata = messageMetadataRegistry.getForType(messageType);
-        Supplier<IUnknownFieldParser> unknownFieldParserFactory = messageMetadata.unknownFieldTarget()
-                .map(fieldParserFactory::unknownFieldParserFor)
+        var unknownFieldParserFactory = messageMetadata.unknownFieldTarget()
+                .<Supplier<IUnknownFieldParser>>map(target -> () -> fieldParserFactory.createUnknownFieldParser(target))
                 .orElse(() -> IUnknownFieldParser.DISCARD);
         MessageParser<MessageType> messageParser = messageParserFactory.create(messageMetadata, unknownFieldParserFactory);
         messageParserRegistry.register(messageMetadata, messageParser);

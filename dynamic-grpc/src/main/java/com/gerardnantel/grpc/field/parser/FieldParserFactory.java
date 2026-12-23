@@ -7,7 +7,6 @@ import com.gerardnantel.grpc.field.setter.FieldSetterFactory;
 import com.gerardnantel.grpc.field.setter.IFieldSetter;
 import com.google.protobuf.UnknownFieldSet;
 import java.lang.reflect.Field;
-import java.util.function.Supplier;
 
 /** Creates and composes field parsers from protobuf field metadata. */
 public class FieldParserFactory {
@@ -19,9 +18,9 @@ public class FieldParserFactory {
         this.fieldSetterFactory = fieldSetterFactory;
     }
 
-    public Supplier<IUnknownFieldParser> unknownFieldParserFor(Field target) {
+    public IUnknownFieldParser createUnknownFieldParser(Field target) {
         IFieldSetter<UnknownFieldSet> setter = fieldSetterFactory.create(target);
-        return () -> IUnknownFieldParser.preserving(setter);
+        return IUnknownFieldParser.preserving(setter);
     }
 
     public <FieldType> IFieldParser create(FieldMetadata field) {
