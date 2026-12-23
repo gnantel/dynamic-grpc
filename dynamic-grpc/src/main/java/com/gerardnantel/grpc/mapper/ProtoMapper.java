@@ -25,9 +25,9 @@ import java.util.Objects;
  * Maps annotated Java service objects to gRPC {@link BindableService} instances without generated server classes.
  *
  * <p>
- * Each service class uses {@code @GrpcService}; exposed methods use {@code @GrpcMethod}; and request, response, and nested message classes
- * use {@code @ProtoMessage}. Numbered fields require {@code @ProtoField} unless a supplied {@link ProtoSchema} identifies them
- * unambiguously by name. Creating a bindable service prepares parsers and serializers for the complete message graph.
+ * Each service class or shared interface uses {@code @GrpcService}; exposed methods use {@code @GrpcMethod}; and request, response, and
+ * nested message classes use {@code @ProtoMessage}. Numbered fields require {@code @ProtoField} unless a supplied {@link ProtoSchema}
+ * identifies them unambiguously by name. Creating a bindable service prepares parsers and serializers for the complete message graph.
  *
  * <p>
  * The mapper uses an empty protobuf extension registry. Applications normally create services during startup and register the returned
@@ -111,7 +111,7 @@ public final class ProtoMapper {
      * Creates a bindable gRPC service from an annotated Java service instance.
      *
      * @param service
-     *            service instance whose class and RPC methods carry dynamic-grpc annotations
+     *            instance of an annotated service class or implementation of a single annotated service interface
      * @param <ServiceType>
      *            Java service type
      * @return bindable service suitable for registration with a gRPC server

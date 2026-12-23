@@ -2,8 +2,6 @@ package com.gerardnantel.grpc.service;
 
 import com.google.protobuf.Descriptors.MethodDescriptor;
 import com.google.protobuf.Descriptors.ServiceDescriptor;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -27,18 +25,10 @@ final class ServiceValidator {
     }
 
     void validate() {
-        Map<String, List<MethodMetadata>> javaMethodsByRpcName = indexJavaMethodsByRpcName();
+        Map<String, List<MethodMetadata>> javaMethodsByRpcName = javaService.methodsByRpcName();
         validateJavaMethods(javaMethodsByRpcName);
         reportUnmappedProtobufMethods(javaMethodsByRpcName);
         validation.throwIfInvalid();
-    }
-
-    private Map<String, List<MethodMetadata>> indexJavaMethodsByRpcName() {
-        Map<String, List<MethodMetadata>> methodsByRpcName = new LinkedHashMap<>();
-        for (MethodMetadata javaMethod : javaService.getMethods()) {
-            methodsByRpcName.computeIfAbsent(javaMethod.getRpcName(), unused -> new ArrayList<>()).add(javaMethod);
-        }
-        return methodsByRpcName;
     }
 
     private void validateJavaMethods(Map<String, List<MethodMetadata>> javaMethodsByRpcName) {

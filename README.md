@@ -260,6 +260,33 @@ public class GreetingService {
 }
 ```
 
+Alternatively, put the wire contract in a shared library and keep the
+implementation free of gRPC annotations:
+
+```java
+@GrpcService(name = "example.GreetingService")
+public interface GreetingContract {
+    @GrpcMethod
+    void greet(Greeting request, StreamObserver<Greeting> responses);
+}
+
+public class GreetingService implements GreetingContract {
+    @Override
+    public void greet(Greeting request, StreamObserver<Greeting> responses) {
+        responses.onNext(request);
+        responses.onCompleted();
+    }
+}
+```
+
+Pass the implementation to `createBindableService` or register it as a Spring
+bean. The default service name comes from the annotated interface, even if a
+superclass implements it. Public instance RPCs inherited through a diamond
+count once. A more specific interface declaration replaces the parent method;
+annotate the override to expose it. Binding rejects competing parent RPCs,
+multiple `@GrpcService` interfaces, and gRPC annotations on the implementation
+when a shared contract is present.
+
 `@GrpcMethod` defaults to `MethodType.UNARY`. The binding implementation
 supports all four gRPC method types with these Java signatures:
 
@@ -389,8 +416,8 @@ Spring applications add `dynamic-grpc-spring`; the adapter supplies the starter
 and core dependencies.
 
 `dynamic-grpc-spring` registers `ProtoMapperAutoConfiguration` through
-Boot's auto-configuration imports. Any Spring bean annotated with
-`@GrpcService` is registered as a bindable gRPC service before Boot configures
+Boot's auto-configuration imports. A Spring bean annotated with `@GrpcService`
+or implementing a shared service interface is registered before Boot configures
 the server:
 
 ```java

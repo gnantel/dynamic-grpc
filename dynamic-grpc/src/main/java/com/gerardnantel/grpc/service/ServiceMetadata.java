@@ -2,7 +2,10 @@ package com.gerardnantel.grpc.service;
 
 import com.gerardnantel.grpc.GrpcService;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.apache.commons.lang3.StringUtils;
 
 /**
@@ -49,5 +52,9 @@ public class ServiceMetadata {
 
     public List<MethodMetadata> getMethods() {
         return methods;
+    }
+
+    Map<String, List<MethodMetadata>> methodsByRpcName() {
+        return methods.stream().collect(Collectors.groupingBy(MethodMetadata::getRpcName, LinkedHashMap::new, Collectors.toList()));
     }
 }
