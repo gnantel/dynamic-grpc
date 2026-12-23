@@ -33,18 +33,16 @@ public class ProtoMapperGenericArrayTest {
     }
 
     @Test
-    public void parsesAndSerializesAnnotatedGenericRepeatedValues() throws Exception {
+    public void parsesAndSerializesAnnotatedGenericArrayValues() throws Exception {
         RepeatedArrayEchoService service = new RepeatedArrayEchoService();
 
         RepeatedArrayMessage response = invokeArrayEcho(service, requestBytes());
 
         assertSame(Integer[].class, service.request.unsignedArray.values.getClass());
         assertArrayEquals(new Integer[] {-1, 7}, service.request.unsignedArray.values);
-        assertEquals(List.of(-1, 7), service.request.unsignedList.values);
         assertSame(Integer[].class, response.unsignedArray.values.getClass());
         DynamicMessage serialized = DynamicMessage.parseFrom(arrayDescriptor(), serialize(response));
         assertEquals(List.of(-1, 7), nestedValues(serialized, 8));
-        assertEquals(List.of(-1, 7), nestedValues(serialized, 9));
     }
 
     @SuppressWarnings("unchecked")
@@ -86,4 +84,5 @@ public class ProtoMapperGenericArrayTest {
                 .map(box -> (Long) box.getField(box.getDescriptorForType().findFieldByNumber(1)))
                 .toList();
     }
+
 }

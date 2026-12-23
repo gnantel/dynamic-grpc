@@ -46,34 +46,34 @@ public class FieldMetadataFactory {
         return new FieldMetadata(field, rawType, resolvedType.getType(), protoBufType, annotation.value(), typeUrl, oneOfName);
     }
 
-    private TypeToken resolveType(Field field, Type parentMessageType) {
-        TypeToken resolvedType = TypeToken.of(parentMessageType).resolveType(field.getGenericType());
+    private static TypeToken<?> resolveType(Field field, Type parentMessageType) {
+        TypeToken<?> owner = TypeToken.of(parentMessageType);
+        TypeToken<?> resolvedType = owner.resolveType(field.getGenericType());
 
-        Class<?> rawType = resolvedType.getRawType();
-        if (FieldMetadata.isRepeatedCollectionType(rawType)) {
-            RepeatedFieldValidator.requireElementType(field, resolvedType);
-            return getResolvedCollectionElementType(resolvedType.getType());
+        if (FieldMetadata.isRepeatedCollectionType(resolvedType.getRawType())) {
+            return resolveCollectionElement(field, owner, resolvedType);
         }
         if (FieldMetadata.isRepeatedArrayType(field.getType())) {
-            return ArrayElementTypeResolver.resolve(field, resolvedType, parentMessageType);
+            return ArrayElementTypeResolver.resolve(field, resolvedType, owner);
         }
-        if (resolvedType.getType() instanceof ParameterizedType) {
-            return getResolvedParameterizedType(field, resolvedType);
+        if (Map.class.isAssignableFrom(field.getType()) && field.getAnnotatedType() instanceof AnnotatedParameterizedType mapType) {
+            return ParameterizedTypeResolver.resolveAs(owner, MapEntry.class, mapType);
         }
-        return resolvedType;
+        return ParameterizedTypeResolver.resolveTypeWithScalarAnnotations(owner, field.getAnnotatedType(), resolvedType);
     }
 
-    private static TypeToken getResolvedCollectionElementType(Type resolvedType) {
-        return TypeToken.of(((ParameterizedType) resolvedType).getActualTypeArguments()[0]);
+    private static TypeToken<?> resolveCollectionElement(Field field, TypeToken<?> owner, TypeToken<?> collectionType) {
+        RepeatedFieldValidator.requireElementType(field, collectionType);
+        Type elementType = ((ParameterizedType) collectionType.getType()).getActualTypeArguments()[0];
+        return ParameterizedTypeResolver
+                .resolveTypeWithScalarAnnotations(owner, annotatedCollectionElementType(field), TypeToken.of(elementType));
     }
 
-    private static TypeToken<?> getResolvedParameterizedType(Field field, TypeToken resolvedType) {
-        Type rawType = resolvedType.getRawType();
-        if (Map.class.isAssignableFrom(field.getType())) {
-            rawType = MapEntry.class;
+    private static AnnotatedType annotatedCollectionElementType(Field field) {
+        if (field.getAnnotatedType() instanceof AnnotatedParameterizedType collection) {
+            return collection.getAnnotatedActualTypeArguments()[0];
         }
-        AnnotatedParameterizedType annotatedType = (AnnotatedParameterizedType) field.getAnnotatedType();
-        return ParameterizedTypeResolver.resolveScalarAnnotatedType(resolvedType, rawType, annotatedType);
+        return null;
     }
 
     private static ProtoBufType getFieldProtoBufType(Field field, Class<?> fieldClass) {
@@ -92,14 +92,6 @@ public class FieldMetadataFactory {
             return getFieldProtoBufType(annotatedElementType, fieldClass);
         }
         return getFieldProtoBufType((AnnotatedElement) field, fieldClass);
-    }
-
-    private static AnnotatedType annotatedCollectionElementType(Field field) {
-        if (!(field.getAnnotatedType() instanceof AnnotatedParameterizedType)) {
-            return null;
-        }
-        AnnotatedParameterizedType annotatedType = (AnnotatedParameterizedType) field.getAnnotatedType();
-        return annotatedType.getAnnotatedActualTypeArguments()[0];
     }
 
     private static ProtoBufType getFieldProtoBufType(AnnotatedElement annotatedElement, Class<?> fieldClass) {

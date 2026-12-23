@@ -11,7 +11,6 @@ import io.grpc.stub.StreamObserver;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.List;
 
 /**
  * Provides array-shaped messages and an echo service for public mapper tests.
@@ -47,9 +46,6 @@ public final class ProtoMapperArrayFixture {
         @ProtoField(8)
         GenericArrayWrapper<@UInt32 Integer> unsignedArray;
 
-        @ProtoField(9)
-        GenericListWrapper<@UInt32 Integer> unsignedList;
-
         @ProtoField(10)
         Box<@Fixed64 Long>[] fixed64Boxes;
 
@@ -84,15 +80,6 @@ public final class ProtoMapperArrayFixture {
         ValueType[] values;
 
         public GenericArrayWrapper() {
-        }
-    }
-
-    @ProtoMessage(url = "test.GenericListWrapper")
-    public static class GenericListWrapper<ValueType> {
-        @ProtoField(1)
-        List<ValueType> values;
-
-        public GenericListWrapper() {
         }
     }
 

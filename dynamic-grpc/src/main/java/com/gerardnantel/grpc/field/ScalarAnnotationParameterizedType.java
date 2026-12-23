@@ -4,8 +4,12 @@ import java.lang.reflect.AnnotatedParameterizedType;
 import java.lang.reflect.AnnotatedType;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.util.Arrays;
 
-/** Implements a parameterized type whose annotated arguments use scalar metadata markers. */
+/**
+ * Carries scalar encodings through generic type resolution. Java's Type omits type-use annotations, so nested arguments such as
+ * {@code Box<@Fixed64 Long>} need their markers before the owning message resolves its type variables.
+ */
 final class ScalarAnnotationParameterizedType implements ParameterizedType {
     private final Type rawType;
     private final AnnotatedParameterizedType annotatedType;
@@ -17,12 +21,17 @@ final class ScalarAnnotationParameterizedType implements ParameterizedType {
 
     @Override
     public Type[] getActualTypeArguments() {
-        AnnotatedType[] annotatedTypeArguments = annotatedType.getAnnotatedActualTypeArguments();
-        Type[] actualTypeArguments = ((ParameterizedType) annotatedType.getType()).getActualTypeArguments();
-        for (int i = 0; i < annotatedTypeArguments.length; ++i) {
-            actualTypeArguments[i] = ScalarAnnotationTypeResolver.resolveAnnotatedType(annotatedTypeArguments[i], actualTypeArguments[i]);
+        return Arrays.stream(annotatedType.getAnnotatedActualTypeArguments())
+                .map(ScalarAnnotationParameterizedType::annotatedArgument)
+                .toArray(Type[]::new);
+    }
+
+    private static Type annotatedArgument(AnnotatedType argument) {
+        if (argument instanceof AnnotatedParameterizedType nested) {
+            ParameterizedType type = (ParameterizedType) nested.getType();
+            return new ScalarAnnotationParameterizedType(type.getRawType(), nested);
         }
-        return actualTypeArguments;
+        return ScalarAnnotationTypeResolver.resolveAnnotatedType(argument, argument.getType());
     }
 
     @Override
