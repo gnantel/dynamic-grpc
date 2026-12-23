@@ -9,16 +9,16 @@ import java.io.IOException;
  * Handles unmapped tags for one message. Skipping needs no state, but retained values must stay local to a single parse, even when a nested
  * message uses the same parser as its parent.
  */
-public interface UnknownFieldParser {
-    UnknownFieldParser DISCARD = CodedInputStream::skipField;
+public interface IUnknownFieldParser {
+    IUnknownFieldParser DISCARD = CodedInputStream::skipField;
 
     boolean consume(CodedInputStream input, int tag) throws IOException;
 
     default void finish(Object message) {
     }
 
-    static UnknownFieldParser preserving(IFieldSetter<UnknownFieldSet> setter) {
-        return new UnknownFieldParser() {
+    static IUnknownFieldParser preserving(IFieldSetter<UnknownFieldSet> setter) {
+        return new IUnknownFieldParser() {
             private final UnknownFieldSet.Builder values = UnknownFieldSet.newBuilder();
 
             @Override

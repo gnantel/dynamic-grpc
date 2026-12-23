@@ -3,7 +3,9 @@ package com.gerardnantel.grpc.message;
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.field.parser.FieldParserFactory;
 import com.gerardnantel.grpc.field.parser.IFieldParser;
+import com.gerardnantel.grpc.field.parser.IUnknownFieldParser;
 import java.lang.reflect.Type;
+import java.util.function.Supplier;
 
 /**
  * Creates and initializes parsers for newly discovered message types.
@@ -39,7 +41,10 @@ public class MessageParserRegistryPopulator {
 
     private <MessageType> void createAndRegisterMessageParser(Type messageType) {
         MessageMetadata messageMetadata = messageMetadataRegistry.getForType(messageType);
-        MessageParser<MessageType> messageParser = messageParserFactory.create(messageMetadata);
+        Supplier<IUnknownFieldParser> unknownFieldParserFactory = messageMetadata.unknownFieldTarget()
+                .map(fieldParserFactory::unknownFieldParsersFor)
+                .orElse(() -> IUnknownFieldParser.DISCARD);
+        MessageParser<MessageType> messageParser = messageParserFactory.create(messageMetadata, unknownFieldParserFactory);
         messageParserRegistry.register(messageMetadata, messageParser);
     }
 

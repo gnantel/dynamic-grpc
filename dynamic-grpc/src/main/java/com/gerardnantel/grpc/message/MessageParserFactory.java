@@ -2,8 +2,7 @@ package com.gerardnantel.grpc.message;
 
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.field.parser.IFieldParser;
-import com.gerardnantel.grpc.field.parser.UnknownFieldParser;
-import com.gerardnantel.grpc.field.setter.FieldSetterFactory;
+import com.gerardnantel.grpc.field.parser.IUnknownFieldParser;
 import com.gerardnantel.grpc.utils.IIntegerKeyedCollection;
 import com.gerardnantel.grpc.utils.IntegerKeyedCollectionFactory;
 import java.util.function.Supplier;
@@ -23,7 +22,10 @@ public class MessageParserFactory {
     }
 
     @SuppressWarnings("unchecked")
-    <MessageType> MessageParser<MessageType> create(MessageMetadata messageMetadata) {
+    <MessageType> MessageParser<MessageType> create(
+            MessageMetadata messageMetadata,
+            Supplier<IUnknownFieldParser> unknownFieldParserFactory
+    ) {
         IIntegerKeyedCollection<IFieldParser> fieldParsers = IntegerKeyedCollectionFactory.create(
                 messageMetadata.getFields(),
                 FieldMetadata::getFieldNumber
@@ -32,15 +34,7 @@ public class MessageParserFactory {
                 (Class<MessageType>) messageMetadata.getRawType(),
                 fieldParsers,
                 messageFactory,
-                unknownFieldParserFactory(messageMetadata)
+                unknownFieldParserFactory
         );
-    }
-
-    private static Supplier<UnknownFieldParser> unknownFieldParserFactory(MessageMetadata metadata) {
-        if (metadata.unknownFieldTarget().isEmpty()) {
-            return () -> UnknownFieldParser.DISCARD;
-        }
-        var setter = FieldSetterFactory.createUnknownFieldSetter(metadata.unknownFieldTarget().orElseThrow());
-        return () -> UnknownFieldParser.preserving(setter);
     }
 }

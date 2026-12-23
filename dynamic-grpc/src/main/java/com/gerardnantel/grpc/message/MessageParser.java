@@ -5,7 +5,7 @@ import com.gerardnantel.grpc.field.parser.AnyFieldParser;
 import com.gerardnantel.grpc.field.parser.IFieldParser;
 import com.gerardnantel.grpc.field.parser.MessageParsingContext;
 import com.gerardnantel.grpc.field.parser.OneOfFieldParser;
-import com.gerardnantel.grpc.field.parser.UnknownFieldParser;
+import com.gerardnantel.grpc.field.parser.IUnknownFieldParser;
 import com.gerardnantel.grpc.utils.IIntegerKeyedCollection;
 import com.google.protobuf.AbstractParser;
 import com.google.protobuf.CodedInputStream;
@@ -21,13 +21,13 @@ public class MessageParser<MessageType> extends AbstractParser<ProtoMessageLite<
     private final Class<MessageType> messageType;
     private final IIntegerKeyedCollection<IFieldParser> fieldParsers;
     private final IMessageFactory messageFactory;
-    private final Supplier<UnknownFieldParser> unknownFieldParserFactory;
+    private final Supplier<IUnknownFieldParser> unknownFieldParserFactory;
 
     MessageParser(
             Class<MessageType> messageType,
             IIntegerKeyedCollection<IFieldParser> fieldParsers,
             IMessageFactory messageFactory,
-            Supplier<UnknownFieldParser> unknownFieldParserFactory
+            Supplier<IUnknownFieldParser> unknownFieldParserFactory
     ) {
         this.messageType = messageType;
         this.fieldParsers = fieldParsers;

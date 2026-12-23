@@ -60,7 +60,7 @@ public class FieldParserFactoryTest {
     private IFieldParser parserFor(String fieldName, Class<?> effectiveRawType) throws Exception {
         FieldMetadata metadata = metadataFor(fieldName, effectiveRawType);
         when(fieldReaderFactory.create(metadata)).thenReturn((IFieldReader) fieldReader);
-        when(fieldSetterFactory.create(metadata)).thenReturn((IFieldSetter) fieldSetter);
+        when(fieldSetterFactory.create(metadata.getField())).thenReturn((IFieldSetter) fieldSetter);
         return factory.create(metadata);
     }
 
