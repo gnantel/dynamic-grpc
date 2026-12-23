@@ -5,11 +5,11 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 
 /**
- * Reads protobuf bytes into Java {@link java.nio.ByteBuffer} values.
+ * Gives each decoded buffer its own bytes and a read-only view, independent of the input's lifetime and aliasing settings.
  */
 class ByteBufferFieldReader implements IFieldReader<ByteBuffer> {
     @Override
     public ByteBuffer read(CodedInputStream input) throws IOException {
-        return input.readByteBuffer();
+        return ByteBuffer.wrap(input.readByteArray()).asReadOnlyBuffer();
     }
 }

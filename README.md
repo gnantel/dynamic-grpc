@@ -107,7 +107,7 @@ The current implementation supports:
 
 - `int`/`Integer`, `long`/`Long`, `boolean`/`Boolean`, `float`/`Float`,
   `double`/`Double`, and `String`
-- `byte[]` for protobuf `bytes`
+- `byte[]`, protobuf `ByteString`, and `java.nio.ByteBuffer` for protobuf `bytes`
 - Java enums mapped by protobuf descriptor name and number
 - nested `@ProtoMessage` classes
 - repeated fields mapped to `List<T>`, `Set<T>`, or Java arrays
@@ -142,8 +142,19 @@ private int[] samples;
 private Set<@UInt32 Integer> uniqueIdentifiers;
 ```
 
+For immutable bytes, use `com.google.protobuf.ByteString`. The mapper reads and
+writes it through protobuf's native API without an intermediate `byte[]` conversion.
+Parsing a `ByteBuffer` copies the payload into independent storage and returns a
+read-only buffer positioned at zero. Serialization writes only the bytes from
+`position()` up to `limit()`, leaving the position, limit and mark unchanged.
+Keep the buffer's contents and range stable until serialization finishes.
+
+Absent binary fields keep their Java initializer (normally `null`). Empty
+`ByteString` values and buffers with no remaining bytes are omitted for ordinary
+singular fields, but retained as repeated elements or selected `oneof` values.
+
 Repeated arrays may use primitive or reference component types, including enum
-and mapped message components. Protobuf `bytes` elements use `byte[][]`.
+and mapped message components.
 Parsing preserves wire order and duplicates, then assigns one fixed-length
 array. Serialization reads elements in array index order. An absent repeated
 field leaves the Java field at its default, normally `null`; `null` and empty
@@ -164,8 +175,8 @@ empty packed block leaves the Java initializer untouched, just as for lists
 and arrays. `null` and empty sets serialize without field values.
 
 `Set<byte[]>` is unsupported because Java arrays use identity equality and
-therefore cannot collapse equal protobuf `bytes` values. Use `List<byte[]>` or
-`byte[][]` when mapping repeated `bytes`.
+therefore cannot collapse equal protobuf `bytes` values. Use `Set<ByteString>`
+for content-based equality, or `List<byte[]>` or `byte[][]` to keep duplicates.
 
 Using enum values requires a `ProtoSchema`. Java constant names map directly
 to protobuf enum value names, so ordinary mappings need no enum annotation.
@@ -429,16 +440,13 @@ The current code and executable tests establish these limitations:
 
 - Repeated Java fields support `List`, insertion-ordered `Set` mappings, and
   one-dimensional arrays. Arbitrary custom collection factories, nested
-  collections, and nested arrays are not supported. `byte[][]` is the supported
-  array representation of repeated protobuf `bytes` values. Additional
+  collections, and nested arrays other than `byte[][]` are not supported. Additional
   collection shapes are tracked by
   [#55](https://github.com/gnantel/dynamic-grpc/issues/55).
 - Extension parsing always uses an empty extension registry. Configuration is
   tracked by [#56](https://github.com/gnantel/dynamic-grpc/issues/56).
 - Dynamic client creation is not implemented. See
   [#59](https://github.com/gnantel/dynamic-grpc/issues/59).
-- Protobuf `bytes` fields currently map to `byte[]`, not `ByteString` or
-  `ByteBuffer`. See [#60](https://github.com/gnantel/dynamic-grpc/issues/60).
 ## Roadmap
 
 Modernization and feature work are tracked in

@@ -167,7 +167,7 @@ public class FieldMetadataFactory {
         if (Enum.class.isAssignableFrom(fieldClass)) {
             return ProtoBufType.Enum;
         }
-        if (byte[].class.isAssignableFrom(fieldClass)) {
+        if (BinaryFieldType.supports(fieldClass)) {
             return ProtoBufType.Bytes;
         }
         if (Map.class.isAssignableFrom(fieldClass)) {
