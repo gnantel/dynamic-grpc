@@ -4,31 +4,23 @@ import com.gerardnantel.grpc.message.MessageMetadataRegistry;
 import com.gerardnantel.grpc.protobuf.ProtoSchema;
 import com.gerardnantel.grpc.schema.SchemaValidation;
 import com.google.protobuf.Descriptors.ServiceDescriptor;
-import java.util.Objects;
 
 /**
- * Validates discovered Java services and their messages against protobuf service descriptors.
+ * Resolves the service before message discovery so a missing service is reported before its fields are inferred. Full RPC validation needs
+ * the completed message graph.
  */
-public final class ServiceSchemaValidator {
-    private final ProtoSchema schema;
+final class ServiceSchemaValidator {
+    private final ServiceMetadata javaService;
+    private final ServiceDescriptor protobufService;
     private final ServiceValidatorFactory validatorFactory;
 
-    private ServiceSchemaValidator(ProtoSchema schema) {
-        this.schema = schema;
+    ServiceSchemaValidator(ProtoSchema schema, ServiceMetadata javaService) {
+        this.javaService = javaService;
+        protobufService = findProtobufService(schema, javaService);
         validatorFactory = new ServiceValidatorFactory(schema);
     }
 
-    public static ServiceSchemaValidator createForOptionalSchema(ProtoSchema schema) {
-        return schema == null ? null : new ServiceSchemaValidator(schema);
-    }
-
-    void validateServiceMappings(ServiceMetadata javaService, MessageMetadataRegistry messageMetadataRegistry) {
-        Objects.requireNonNull(javaService, "javaService");
-        ServiceDescriptor protobufService = findProtobufService(javaService);
-        validatorFactory.create(javaService, protobufService, messageMetadataRegistry).validate();
-    }
-
-    private ServiceDescriptor findProtobufService(ServiceMetadata javaService) {
+    private static ServiceDescriptor findProtobufService(ProtoSchema schema, ServiceMetadata javaService) {
         try {
             return schema.getServiceDescriptor(javaService.getName());
         } catch (IllegalArgumentException exception) {
@@ -40,5 +32,9 @@ public final class ServiceSchemaValidator {
             validation.throwIfInvalid();
             throw exception;
         }
+    }
+
+    void validateServiceMappings(MessageMetadataRegistry messageMetadataRegistry) {
+        validatorFactory.create(javaService, protobufService, messageMetadataRegistry).validate();
     }
 }

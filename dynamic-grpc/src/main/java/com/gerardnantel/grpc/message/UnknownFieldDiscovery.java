@@ -61,7 +61,8 @@ final class UnknownFieldDiscovery {
         }
         List<Field> candidates = Arrays.stream(messageType.getDeclaredFields())
                 .filter(field -> field.getType() == UnknownFieldSet.class)
-                .filter(UnknownFieldDiscovery::isEligibleForInference)
+                .filter(MessageFieldDiscovery::isInferenceCandidate)
+                .filter(UnknownFieldDiscovery::isWritableInstanceField)
                 .toList();
         if (candidates.size() > 1) {
             throw new IllegalArgumentException(
@@ -73,14 +74,7 @@ final class UnknownFieldDiscovery {
         return target;
     }
 
-    private static boolean isEligibleForInference(Field field) {
-        return !isExcludedFromInference(field);
-    }
-
-    private static boolean isExcludedFromInference(Field field) {
-        return isReadOnlyOrShared(field)
-                || field.isSynthetic()
-                || Modifier.isTransient(field.getModifiers())
-                || field.isAnnotationPresent(ProtoField.class);
+    private static boolean isWritableInstanceField(Field field) {
+        return !isReadOnlyOrShared(field);
     }
 }

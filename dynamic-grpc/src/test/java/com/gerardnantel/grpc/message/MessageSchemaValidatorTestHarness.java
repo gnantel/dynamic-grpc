@@ -16,6 +16,7 @@ import com.google.protobuf.Descriptors.Descriptor;
 import com.google.protobuf.Descriptors.FileDescriptor;
 import java.lang.reflect.Type;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Builds validators and verifies aggregated schema mismatch diagnostics.
@@ -119,7 +120,8 @@ final class MessageSchemaValidatorTestHarness {
         when(service.getMethods()).thenReturn(List.of(method));
 
         MessageMetadataRegistry registry = new MessageMetadataRegistry();
-        new MessageMetadataDiscoverer(registry, new FieldMetadataFactory(), service).discoverMessages();
+        MessageFieldDiscovery fieldDiscovery = new MessageFieldDiscovery(new FieldMetadataFactory(), Optional.empty());
+        new MessageMetadataDiscoverer(registry, fieldDiscovery, service).discoverMessages();
         return registry;
     }
 

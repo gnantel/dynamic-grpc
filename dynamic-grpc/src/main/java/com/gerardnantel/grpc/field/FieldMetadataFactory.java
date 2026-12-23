@@ -4,7 +4,6 @@ import com.gerardnantel.grpc.Any;
 import com.gerardnantel.grpc.Fixed32;
 import com.gerardnantel.grpc.Fixed64;
 import com.gerardnantel.grpc.OneOf;
-import com.gerardnantel.grpc.ProtoField;
 import com.gerardnantel.grpc.ProtoMessage;
 import com.gerardnantel.grpc.SFixed32;
 import com.gerardnantel.grpc.SFixed64;
@@ -32,7 +31,7 @@ public class FieldMetadataFactory {
     @SuppressWarnings("SpellCheckingInspection")
     private static final String TYPE_URL_PREFIX = "type.googleapis.com/";
 
-    public FieldMetadata create(Field field, ProtoField annotation, MessageMetadata parentMessage) {
+    public FieldMetadata create(Field field, int fieldNumber, MessageMetadata parentMessage) {
         TypeToken resolvedType = resolveType(field, parentMessage.getType());
 
         ProtoBufType protoBufType = getFieldProtoBufType(field, resolvedType.getRawType());
@@ -43,7 +42,7 @@ public class FieldMetadataFactory {
         String typeUrl = determineTypeUrl(field, rawType);
         String oneOfName = getOneOfName(field, rawType);
 
-        return new FieldMetadata(field, rawType, resolvedType.getType(), protoBufType, annotation.value(), typeUrl, oneOfName);
+        return new FieldMetadata(field, rawType, resolvedType.getType(), protoBufType, fieldNumber, typeUrl, oneOfName);
     }
 
     private static TypeToken<?> resolveType(Field field, Type parentMessageType) {

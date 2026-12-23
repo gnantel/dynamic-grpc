@@ -3,23 +3,26 @@ package com.gerardnantel.grpc.service;
 import com.gerardnantel.grpc.GrpcMethod;
 import com.gerardnantel.grpc.field.FieldMetadataFactory;
 import com.gerardnantel.grpc.message.MessageDiscoverySession;
+import com.gerardnantel.grpc.message.MessageFieldDiscovery;
 import com.gerardnantel.grpc.message.MessageMetadataRegistry;
 import com.gerardnantel.grpc.message.MessageParserRegistryPopulator;
 import com.gerardnantel.grpc.message.MessageWriterRegistryPopulator;
+import com.gerardnantel.grpc.protobuf.ProtoSchema;
 import com.gerardnantel.grpc.utils.ReflectionUtils;
 import java.lang.reflect.Method;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Discovers service metadata and creates dynamically bound gRPC services.
  */
 public class RpcServiceFactory {
     private final MessageMetadataRegistry messageMetadataRegistry;
-    private final FieldMetadataFactory fieldMetadataFactory;
+    private final MessageFieldDiscovery fieldDiscovery;
     private final MessageParserRegistryPopulator messageParserRegistryPopulator;
     private final MessageWriterRegistryPopulator messageWriterRegistryPopulator;
     private final ServerServiceDefinitionFactory serverServiceDefinitionFactory;
-    private final ServiceSchemaValidator serviceSchemaValidator;
+    private final Optional<ProtoSchema> schema;
 
     public RpcServiceFactory(
             MessageMetadataRegistry messageMetadataRegistry,
@@ -44,22 +47,20 @@ public class RpcServiceFactory {
             MessageParserRegistryPopulator messageParserRegistryPopulator,
             MessageWriterRegistryPopulator messageWriterRegistryPopulator,
             ServerServiceDefinitionFactory serverServiceDefinitionFactory,
-            ServiceSchemaValidator serviceSchemaValidator
+            ProtoSchema schema
     ) {
         this.messageMetadataRegistry = messageMetadataRegistry;
-        this.fieldMetadataFactory = fieldMetadataFactory;
+        this.schema = Optional.ofNullable(schema);
+        fieldDiscovery = new MessageFieldDiscovery(fieldMetadataFactory, this.schema);
         this.messageParserRegistryPopulator = messageParserRegistryPopulator;
         this.messageWriterRegistryPopulator = messageWriterRegistryPopulator;
         this.serverServiceDefinitionFactory = serverServiceDefinitionFactory;
-        this.serviceSchemaValidator = serviceSchemaValidator;
     }
 
     public RpcService create(Object service) {
         ServiceMetadata serviceMetadata = new ServiceMetadata(service.getClass());
         discoverMethods(serviceMetadata);
-        MessageDiscoverySession discoverySession = discoverMessages(serviceMetadata);
-        validateMappings(serviceMetadata, discoverySession);
-        discoverySession.commit();
+        discoverAndValidateMessages(serviceMetadata);
         return new RpcService(serverServiceDefinitionFactory.create(service, serviceMetadata));
     }
 
@@ -74,21 +75,19 @@ public class RpcServiceFactory {
         }
     }
 
-    private MessageDiscoverySession discoverMessages(ServiceMetadata serviceMetadata) {
-        return new MessageDiscoverySession(
+    private void discoverAndValidateMessages(ServiceMetadata serviceMetadata) {
+        Optional<ServiceSchemaValidator> validator = schema.map(descriptors -> new ServiceSchemaValidator(descriptors, serviceMetadata));
+        MessageDiscoverySession discoverySession = new MessageDiscoverySession(
                 messageMetadataRegistry,
-                fieldMetadataFactory,
+                fieldDiscovery,
                 messageParserRegistryPopulator,
                 messageWriterRegistryPopulator,
                 serviceMetadata
         );
-    }
-
-    private void validateMappings(ServiceMetadata serviceMetadata, MessageDiscoverySession discoverySession) {
-        if (serviceSchemaValidator == null) {
-            discoverySession.validateRepeatedFields();
-        } else {
-            serviceSchemaValidator.validateServiceMappings(serviceMetadata, discoverySession.discoveredMetadataRegistry());
-        }
+        validator.ifPresentOrElse(
+                schemaValidator -> schemaValidator.validateServiceMappings(discoverySession.discoveredMetadataRegistry()),
+                discoverySession::validateRepeatedFields
+        );
+        discoverySession.commit();
     }
 }

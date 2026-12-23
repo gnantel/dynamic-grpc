@@ -10,7 +10,8 @@ import java.lang.annotation.Target;
  *
  * <p>
  * The declaring class must be annotated with {@link ProtoMessage}. The number must be a valid positive protobuf field number and must match
- * the schema used by callers.
+ * the schema used by callers. An explicit number overrides name matching, even if the Java field name matches a different protobuf field.
+ * Omit this annotation to infer a field number from a supplied schema.
  */
 @Target(ElementType.FIELD)
 @Retention(RetentionPolicy.RUNTIME)

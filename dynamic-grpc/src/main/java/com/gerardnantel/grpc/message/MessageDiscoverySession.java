@@ -1,6 +1,5 @@
 package com.gerardnantel.grpc.message;
 
-import com.gerardnantel.grpc.field.FieldMetadataFactory;
 import com.gerardnantel.grpc.field.RepeatedFieldValidator;
 import com.gerardnantel.grpc.service.ServiceMetadata;
 import java.lang.reflect.Type;
@@ -19,7 +18,7 @@ public final class MessageDiscoverySession {
 
     public MessageDiscoverySession(
             MessageMetadataRegistry sharedMetadataRegistry,
-            FieldMetadataFactory fieldMetadataFactory,
+            MessageFieldDiscovery fieldDiscovery,
             MessageParserRegistryPopulator parserRegistryPopulator,
             MessageWriterRegistryPopulator writerRegistryPopulator,
             ServiceMetadata serviceMetadata
@@ -30,7 +29,7 @@ public final class MessageDiscoverySession {
         discoveredMetadataRegistry = sharedMetadataRegistry.copyForValidation();
         newMessageTypes = new MessageMetadataDiscoverer(
                 discoveredMetadataRegistry,
-                fieldMetadataFactory,
+                fieldDiscovery,
                 serviceMetadata
         ).discoverMessages();
     }
