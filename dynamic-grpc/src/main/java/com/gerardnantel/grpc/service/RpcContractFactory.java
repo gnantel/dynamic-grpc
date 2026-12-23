@@ -52,14 +52,22 @@ public final class RpcContractFactory {
         return new RpcContract(serviceMetadata.getName(), createMethodDescriptors(serviceMetadata));
     }
 
-    private void discoverMethods(ServiceMetadata serviceMetadata) {
+    private static void discoverMethods(ServiceMetadata serviceMetadata) {
+        if (serviceMetadata.getType().isInterface()) {
+            InterfaceMethodDiscovery.discover(serviceMetadata);
+        } else {
+            discoverClassMethods(serviceMetadata);
+        }
+    }
+
+    private static void discoverClassMethods(ServiceMetadata serviceMetadata) {
         Map<Method, GrpcMethod> annotationsByMethod = ReflectionUtils.getDeclaredMethodsWithAnnotation(
                 serviceMetadata.getType(),
                 GrpcMethod.class
         );
 
         for (Map.Entry<Method, GrpcMethod> entry : annotationsByMethod.entrySet()) {
-            serviceMetadata.addMethod(new MethodMetadata(serviceMetadata, entry.getKey(), entry.getValue()));
+            serviceMetadata.addMethod(new MethodMetadata(entry.getKey(), serviceMetadata, entry.getValue()));
         }
     }
 

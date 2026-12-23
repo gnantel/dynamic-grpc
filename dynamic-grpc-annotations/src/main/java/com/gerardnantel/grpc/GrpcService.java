@@ -6,11 +6,11 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Declares a Java class as a dynamically bound gRPC service.
+ * Declares a Java class or shared interface as a dynamically bound gRPC service.
  *
  * <p>
- * Methods exposed by the service are annotated with {@link GrpcMethod}. The class does not need to implement a generated gRPC base class or
- * {@code BindableService}; {@code ProtoMapper} creates that adapter at runtime.
+ * Place this annotation and {@link GrpcMethod} declarations either on the concrete class or on a single shared interface, never both. A
+ * shared interface can inherit RPCs from parent interfaces. {@code ProtoMapper} binds the implementation at runtime.
  */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
@@ -19,7 +19,7 @@ public @interface GrpcService {
      * Returns the fully qualified protobuf service name.
      *
      * <p>
-     * An empty value uses the fully qualified Java class name with its first character capitalized.
+     * An empty value uses the annotated class or interface's fully qualified name with its first character capitalized.
      *
      * @return configured protobuf service name
      */

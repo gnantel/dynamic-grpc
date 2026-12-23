@@ -2,8 +2,8 @@ package com.gerardnantel.grpc.moduletest;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
 
 import com.gerardnantel.grpc.GrpcMethod;
 import com.gerardnantel.grpc.GrpcService;
@@ -44,28 +44,10 @@ import org.junit.Test;
 public class ProtoMapperTest {
     @Test
     public void bindsAndCallsServiceWithoutSpring() throws Exception {
-        bindAndCall(new ProtoMapper());
+        bindAndCall(new ProtoMapper().createBindableService(new PlainJavaEchoService()));
     }
 
-    @Test
-    public void bindsAndCallsSchemaValidatedServiceWithoutSpring() throws Exception {
-        bindAndCall(new ProtoMapper(createCompatibleSchema()));
-    }
-
-    @Test
-    public void rejectsInvalidSchemaBeforeServiceCanBeServed() throws Exception {
-        ProtoSchema schemaWithoutService = ProtoSchema.from(AnyProto.getDescriptor());
-
-        try {
-            new ProtoMapper(schemaWithoutService).createBindableService(new PlainJavaEchoService());
-            fail("Expected schema validation to fail before creating a bindable service");
-        } catch (IllegalArgumentException exception) {
-            assertTrue(exception.getMessage(), exception.getMessage().contains("schema contains no such service descriptor"));
-        }
-    }
-
-    private void bindAndCall(ProtoMapper mapper) throws Exception {
-        BindableService service = mapper.createBindableService(new PlainJavaEchoService());
+    private void bindAndCall(BindableService service) throws Exception {
         MethodDescriptor<PlainJavaEchoMessage, PlainJavaEchoMessage> methodDescriptor = getOnlyMethodDescriptor(service);
         MethodDescriptor<byte[], PlainJavaEchoMessage> rawRequestMethodDescriptor = methodDescriptor.toBuilder(
                 new ByteArrayMarshaller(),
@@ -137,6 +119,11 @@ public class ProtoMapperTest {
         return output.toByteArray();
     }
 
+    @Test
+    public void bindsAndCallsSchemaValidatedServiceWithoutSpring() throws Exception {
+        bindAndCall(new ProtoMapper(createCompatibleSchema()).createBindableService(new PlainJavaEchoService()));
+    }
+
     private ProtoSchema createCompatibleSchema() throws Exception {
         FileDescriptorProto file = FileDescriptorProto.newBuilder()
                 .setName("plain-java-test.proto")
@@ -187,6 +174,23 @@ public class ProtoMapperTest {
                 .toBuilder()
                 .setTypeName(typeName)
                 .build();
+    }
+
+    @Test
+    public void callsInheritedRpcOnSharedContractWithSchema() throws Exception {
+        PlainJavaEchoContract contract = new PlainJavaEchoService()::echo;
+        bindAndCall(new ProtoMapper(createCompatibleSchema()).createBindableService(contract));
+    }
+
+    @GrpcService(name = "test.EchoService")
+    private interface PlainJavaEchoContract extends SharedEcho<PlainJavaEchoMessage> {
+    }
+
+    @Test
+    public void rejectsInvalidSchemaBeforeServiceCanBeServed() {
+        ProtoMapper mapper = new ProtoMapper(ProtoSchema.from(AnyProto.getDescriptor()));
+        var failure = assertThrows(IllegalArgumentException.class, () -> mapper.createBindableService(new PlainJavaEchoService()));
+        assertTrue(failure.getMessage(), failure.getMessage().contains("schema contains no such service descriptor"));
     }
 
     @Test

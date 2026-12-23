@@ -14,7 +14,8 @@ public final class RpcServiceFactory {
     }
 
     public RpcService create(Object service) {
-        RpcContract contract = contractFactory.create(service.getClass());
+        Class<?> contractType = ServiceContractResolver.resolve(service.getClass());
+        RpcContract contract = contractFactory.create(contractType);
         ServerServiceDefinition.Builder builder = ServerServiceDefinition.builder(contract.name());
         contract.methods().forEach((method, descriptor) -> bindMethod(builder, service, method, descriptor));
         return new RpcService(builder.build());

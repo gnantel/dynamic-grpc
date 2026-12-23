@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 import com.google.protobuf.Descriptors.MethodDescriptor;
 import com.google.protobuf.Descriptors.ServiceDescriptor;
 import java.util.List;
+import java.util.Map;
 import org.junit.Test;
 
 /**
@@ -20,7 +21,7 @@ public class ServiceValidatorTest {
         MethodMetadata javaMethod = mock(MethodMetadata.class);
         when(javaMethod.getRpcName()).thenReturn("Call");
         ServiceMetadata javaService = mock(ServiceMetadata.class);
-        when(javaService.getMethods()).thenReturn(List.of(javaMethod));
+        when(javaService.methodsByRpcName()).thenReturn(Map.of("Call", List.of(javaMethod)));
 
         MethodDescriptor protobufMethod = mock(MethodDescriptor.class);
         when(protobufMethod.getName()).thenReturn("Call");

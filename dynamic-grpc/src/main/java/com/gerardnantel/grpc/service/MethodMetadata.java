@@ -2,6 +2,7 @@ package com.gerardnantel.grpc.service;
 
 import com.gerardnantel.grpc.GrpcMethod;
 import com.gerardnantel.grpc.MethodType;
+import com.google.common.reflect.TypeToken;
 import io.grpc.stub.StreamObserver;
 import java.lang.reflect.Method;
 import java.lang.reflect.ParameterizedType;
@@ -20,14 +21,14 @@ public class MethodMetadata {
     private final Type requestType;
     private final Type responseType;
 
-    MethodMetadata(ServiceMetadata serviceMetadata, Method method, GrpcMethod annotation) {
+    MethodMetadata(Method method, ServiceMetadata serviceMetadata, GrpcMethod annotation) {
         this.method = method;
         // TODO: Validate method metadata. Ensure that signature matches the expected for the method call callType.
         rpcName = determineRpcName(method, annotation);
         name = serviceMetadata.getName() + "/" + rpcName;
         callType = annotation.type();
-        requestType = determineRequestType(method, callType);
-        responseType = determineResponseType(method, callType);
+        requestType = resolveMessageType(serviceMetadata.getType(), determineRequestType(method, callType));
+        responseType = resolveMessageType(serviceMetadata.getType(), determineResponseType(method, callType));
     }
 
     private static String determineRpcName(Method method, GrpcMethod annotation) {
@@ -35,6 +36,13 @@ public class MethodMetadata {
             return annotation.name();
         }
         return StringUtils.capitalize(method.getName());
+    }
+
+    private Type resolveMessageType(Class<?> contract, Type messageType) {
+        if (method.getDeclaringClass() == contract) {
+            return messageType;
+        }
+        return TypeToken.of(contract).resolveType(messageType).getType();
     }
 
     private static Type determineRequestType(Method method, MethodType callType) {

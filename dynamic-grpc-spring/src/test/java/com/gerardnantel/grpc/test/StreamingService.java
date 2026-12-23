@@ -1,17 +1,13 @@
 package com.gerardnantel.grpc.test;
 
-import com.gerardnantel.grpc.GrpcMethod;
-import com.gerardnantel.grpc.GrpcService;
-import com.gerardnantel.grpc.MethodType;
 import io.grpc.stub.StreamObserver;
 
 /**
  * Exercises dynamic RPC binding with a single request, a single response, or two live streams. Each request observer owns its sum so
  * concurrent calls can share the service instance.
  */
-@GrpcService(name = "com.gerardnantel.Streaming")
-public class StreamingService {
-    @GrpcMethod(type = MethodType.SERVER_STREAMING)
+public class StreamingService implements StreamingContract {
+    @Override
     public void countDown(StreamNumber request, StreamObserver<StreamResult> responses) {
         for (int remaining = request.value; remaining > 0; remaining--) {
             responses.onNext(new StreamResult(remaining));
@@ -19,7 +15,7 @@ public class StreamingService {
         responses.onCompleted();
     }
 
-    @GrpcMethod(type = MethodType.CLIENT_STREAMING)
+    @Override
     public StreamObserver<StreamNumber> sum(StreamObserver<StreamResult> responses) {
         return new StreamObserver<>() {
             private int total;
@@ -42,7 +38,7 @@ public class StreamingService {
         };
     }
 
-    @GrpcMethod(type = MethodType.BIDI_STREAMING)
+    @Override
     public StreamObserver<StreamNumber> runningSum(StreamObserver<StreamResult> responses) {
         return new StreamObserver<>() {
             private int total;
