@@ -197,26 +197,24 @@ private SecondPayload secondPayload;
 
 ### Unknown fields
 
-By default, when a sender adds a field your Java class doesn't map, the parser skips that
-field and continues reading the message. This applies to nested messages,
-`Any` envelopes, and payloads decoded into Java objects. An opaque `Any`
-payload keeps its original bytes, even when you call `getValue(...)`.
-
-Re-encoding a mapped object omits skipped fields. For a proxy or read-modify-write
-service, declare one field on each message that needs to retain unmapped values:
+The parser skips unmapped fields unless the Java message has a place to
+retain them. For a proxy or read-modify-write service, declare one field on
+each `@ProtoMessage` that needs to forward unknown values:
 
 ```java
-@ProtoUnknownFields
 private com.google.protobuf.UnknownFieldSet unknownFields;
 ```
 
-Use a non-static, non-final field without `@ProtoField`. It has no field
-number. Parsing assigns an empty `UnknownFieldSet` if nothing was retained.
+The field name doesn't matter and no `ProtoSchema` is required. Inference
+ignores static, final, transient, synthetic and `@ProtoField` members. If
+multiple fields qualify, mark one with `@ProtoUnknownFields` to disambiguate.
+The selected field has no number. Parsing assigns an empty set if nothing was retained.
 Writing a `null` or empty set emits nothing. When constructing a new response
 rather than editing the parsed object, copy the set if you want to forward it.
 
-An annotated `@Any` payload preserves its own unknown fields, not extra fields
-on the enclosing `Any` envelope. Preservation does not relax schema validation
+A decoded `@Any` payload can preserve its own unknown fields, not extra fields
+on the enclosing `Any` envelope. Opaque `Any` payloads keep their original
+bytes even after `getValue(...)`. Preservation does not relax schema validation
 or unknown enum-number checks. Forward the original bytes if exact field
 ordering or byte-for-byte replay matters.
 
