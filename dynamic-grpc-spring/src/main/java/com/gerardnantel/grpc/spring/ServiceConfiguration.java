@@ -6,8 +6,8 @@ import com.gerardnantel.grpc.message.MessageMetadataRegistry;
 import com.gerardnantel.grpc.message.MessageParserRegistryPopulator;
 import com.gerardnantel.grpc.message.MessageWriterRegistryPopulator;
 import com.gerardnantel.grpc.protobuf.ProtoSchema;
+import com.gerardnantel.grpc.service.RpcContractFactory;
 import com.gerardnantel.grpc.service.RpcServiceFactory;
-import com.gerardnantel.grpc.service.ServerServiceDefinitionFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -18,26 +18,26 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 class ServiceConfiguration {
     @Bean
-    RpcServiceFactory serviceFactory(
+    RpcContractFactory contractFactory(
             MessageMetadataRegistry messageMetadataRegistry,
             MessageParserRegistryPopulator messageParserRegistryPopulator,
             MessageWriterRegistryPopulator messageWriterRegistryPopulator,
-            ServerServiceDefinitionFactory serverServiceDefinitionFactory,
+            MessageMarshallerFactory messageMarshallerFactory,
             FieldMetadataFactory fieldMetadataFactory,
             ObjectProvider<ProtoSchema> schemaProvider
     ) {
-        return new RpcServiceFactory(
+        return new RpcContractFactory(
                 messageMetadataRegistry,
                 messageParserRegistryPopulator,
                 messageWriterRegistryPopulator,
-                serverServiceDefinitionFactory,
+                messageMarshallerFactory,
                 fieldMetadataFactory,
                 schemaProvider.getIfAvailable()
         );
     }
 
     @Bean
-    ServerServiceDefinitionFactory serverServiceDefinitionFactory(MessageMarshallerFactory messageMarshallerFactory) {
-        return new ServerServiceDefinitionFactory(messageMarshallerFactory);
+    RpcServiceFactory serviceFactory(RpcContractFactory contractFactory) {
+        return new RpcServiceFactory(contractFactory);
     }
 }

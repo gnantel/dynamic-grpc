@@ -15,8 +15,8 @@ import com.gerardnantel.grpc.message.MessageWriterFactory;
 import com.gerardnantel.grpc.message.MessageWriterRegistry;
 import com.gerardnantel.grpc.message.MessageWriterRegistryPopulator;
 import com.gerardnantel.grpc.protobuf.ProtoSchema;
+import com.gerardnantel.grpc.service.RpcContractFactory;
 import com.gerardnantel.grpc.service.RpcServiceFactory;
-import com.gerardnantel.grpc.service.ServerServiceDefinitionFactory;
 import com.google.protobuf.ExtensionRegistryLite;
 import io.grpc.BindableService;
 import java.util.Objects;
@@ -96,17 +96,15 @@ public final class ProtoMapper {
                 fieldSerializerFactory
         );
 
-        ServerServiceDefinitionFactory serverServiceDefinitionFactory = new ServerServiceDefinitionFactory(
-                messageMarshallerFactory
-        );
-        return new RpcServiceFactory(
+        RpcContractFactory contractFactory = new RpcContractFactory(
                 messageMetadataRegistry,
                 messageParserRegistryPopulator,
                 messageWriterRegistryPopulator,
-                serverServiceDefinitionFactory,
+                messageMarshallerFactory,
                 fieldMetadataFactory,
                 schema
         );
+        return new RpcServiceFactory(contractFactory);
     }
 
     /**
