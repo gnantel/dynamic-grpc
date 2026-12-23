@@ -10,7 +10,7 @@ import org.junit.Test;
 
 /** Verifies invalid unknown-field declarations are diagnosed before a message parser is built. */
 @SuppressWarnings("UnusedVariable")
-public class UnknownFieldBindingTest {
+public class UnknownFieldDiscoveryTest {
     @Test
     public void rejectsInvalidDestinationsDuringDiscovery() {
         assertInvalid(WrongType.class, ".fields annotated with @ProtoUnknownFields must have type com.google.protobuf.UnknownFieldSet");

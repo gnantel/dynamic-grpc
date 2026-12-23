@@ -6,7 +6,11 @@ import com.gerardnantel.grpc.field.writer.FieldWriterFactory;
 import com.gerardnantel.grpc.field.writer.IFieldWriter;
 import com.gerardnantel.grpc.message.MessageMetadata;
 import com.gerardnantel.grpc.message.MessageMetadataRegistry;
+import com.google.protobuf.UnknownFieldSet;
+import java.lang.reflect.Field;
 import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
 
 /**
  * Selects a protobuf field serializer from field metadata.
@@ -18,6 +22,11 @@ public class FieldSerializerFactory {
     public FieldSerializerFactory(MessageMetadataRegistry messageMetadataRegistry, FieldWriterFactory fieldWriterFactory) {
         this.messageMetadataRegistry = messageMetadataRegistry;
         this.fieldWriterFactory = fieldWriterFactory;
+    }
+
+    public static Function<Object, UnknownFieldSet> createUnknownFieldReader(Field target) {
+        FieldValueReader<UnknownFieldSet> reader = new FieldValueReader<>(target, UnknownFieldSet.class);
+        return message -> Objects.requireNonNullElse(reader.read(message), UnknownFieldSet.getDefaultInstance());
     }
 
     public IFieldSerializer create(FieldMetadata fieldMetadata) {

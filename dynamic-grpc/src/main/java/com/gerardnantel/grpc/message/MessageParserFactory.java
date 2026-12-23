@@ -2,8 +2,11 @@ package com.gerardnantel.grpc.message;
 
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.field.parser.IFieldParser;
+import com.gerardnantel.grpc.field.parser.UnknownFieldParser;
+import com.gerardnantel.grpc.field.setter.FieldSetterFactory;
 import com.gerardnantel.grpc.utils.IIntegerKeyedCollection;
 import com.gerardnantel.grpc.utils.IntegerKeyedCollectionFactory;
+import java.util.function.Supplier;
 
 /**
  * Creates parsers for mapped Java message types.
@@ -29,7 +32,15 @@ public class MessageParserFactory {
                 (Class<MessageType>) messageMetadata.getRawType(),
                 fieldParsers,
                 messageFactory,
-                messageMetadata.unknownFieldBinding()
+                unknownFieldParserFactory(messageMetadata)
         );
+    }
+
+    private static Supplier<UnknownFieldParser> unknownFieldParserFactory(MessageMetadata metadata) {
+        if (metadata.unknownFieldTarget().isEmpty()) {
+            return () -> UnknownFieldParser.DISCARD;
+        }
+        var setter = FieldSetterFactory.createUnknownFieldSetter(metadata.unknownFieldTarget().orElseThrow());
+        return () -> UnknownFieldParser.preserving(setter);
     }
 }

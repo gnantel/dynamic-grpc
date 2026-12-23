@@ -5,31 +5,31 @@ import com.gerardnantel.grpc.field.serializer.AnyFieldSerializer;
 import com.gerardnantel.grpc.field.serializer.IFieldSerializer;
 import com.gerardnantel.grpc.utils.IIntegerKeyedCollection;
 import com.google.protobuf.CodedOutputStream;
+import com.google.protobuf.UnknownFieldSet;
 import java.io.IOException;
+import java.util.function.Function;
 
 /**
  * Serializes mapped Java messages to protobuf output.
  */
 public class MessageWriter<MessageType> {
     private final IIntegerKeyedCollection<IFieldSerializer> fieldSerializers;
-    private final UnknownFieldBinding unknownFieldBinding;
+    private final Function<Object, UnknownFieldSet> readUnknownFields;
 
-    MessageWriter(IIntegerKeyedCollection<IFieldSerializer> fieldSerializers, UnknownFieldBinding unknownFieldBinding) {
+    MessageWriter(IIntegerKeyedCollection<IFieldSerializer> fieldSerializers, Function<Object, UnknownFieldSet> readUnknownFields) {
         this.fieldSerializers = fieldSerializers;
-        this.unknownFieldBinding = unknownFieldBinding;
+        this.readUnknownFields = readUnknownFields;
     }
 
     public void write(MessageType message, CodedOutputStream output) throws IOException {
         for (IFieldSerializer fieldSerializer : fieldSerializers) {
             fieldSerializer.serialize(message, output);
         }
-        if (unknownFieldBinding != null) {
-            unknownFieldBinding.read(message).writeTo(output);
-        }
+        readUnknownFields.apply(message).writeTo(output);
     }
 
     public int getSerializedSize(MessageType message) {
-        int size = unknownFieldBinding == null ? 0 : unknownFieldBinding.read(message).getSerializedSize();
+        int size = readUnknownFields.apply(message).getSerializedSize();
         for (IFieldSerializer fieldSerializer : fieldSerializers) {
             size += fieldSerializer.getSerializedSize(message);
         }

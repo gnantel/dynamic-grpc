@@ -5,13 +5,14 @@ import com.gerardnantel.grpc.field.parser.AnyFieldParser;
 import com.gerardnantel.grpc.field.parser.IFieldParser;
 import com.gerardnantel.grpc.field.parser.MessageParsingContext;
 import com.gerardnantel.grpc.field.parser.OneOfFieldParser;
+import com.gerardnantel.grpc.field.parser.UnknownFieldParser;
 import com.gerardnantel.grpc.utils.IIntegerKeyedCollection;
 import com.google.protobuf.AbstractParser;
 import com.google.protobuf.CodedInputStream;
 import com.google.protobuf.ExtensionRegistryLite;
 import com.google.protobuf.InvalidProtocolBufferException;
-import com.google.protobuf.UnknownFieldSet;
 import java.io.IOException;
+import java.util.function.Supplier;
 
 /**
  * Parses protobuf input into mapped Java message instances.
@@ -20,32 +21,28 @@ public class MessageParser<MessageType> extends AbstractParser<ProtoMessageLite<
     private final Class<MessageType> messageType;
     private final IIntegerKeyedCollection<IFieldParser> fieldParsers;
     private final IMessageFactory messageFactory;
-    private final UnknownFieldBinding unknownFieldBinding;
+    private final Supplier<UnknownFieldParser> unknownFieldParserFactory;
 
     MessageParser(
             Class<MessageType> messageType,
             IIntegerKeyedCollection<IFieldParser> fieldParsers,
             IMessageFactory messageFactory,
-            UnknownFieldBinding unknownFieldBinding
+            Supplier<UnknownFieldParser> unknownFieldParserFactory
     ) {
         this.messageType = messageType;
         this.fieldParsers = fieldParsers;
         this.messageFactory = messageFactory;
-        this.unknownFieldBinding = unknownFieldBinding;
+        this.unknownFieldParserFactory = unknownFieldParserFactory;
     }
 
     @Override
     public ProtoMessageLite<MessageType> parsePartialFrom(CodedInputStream input, ExtensionRegistryLite extensionRegistry)
             throws InvalidProtocolBufferException {
         MessageType message = newDefaultInstance();
-        UnknownFieldSet.Builder unknownFields = unknownFieldBinding == null ? null : UnknownFieldSet.newBuilder();
-        MessageParsingContext<MessageType> parsingContext = new MessageParsingContext<>(message, input, unknownFields);
+        MessageParsingContext<MessageType> parsingContext = new MessageParsingContext<>(message, input, unknownFieldParserFactory.get());
         try {
             parseFields(parsingContext);
-            parsingContext.finishArrayFields();
-            if (unknownFieldBinding != null) {
-                unknownFieldBinding.assign(message, unknownFields.build());
-            }
+            parsingContext.finishMessage();
         } catch (IOException e) {
             throw new InvalidProtocolBufferException(e);
         }
