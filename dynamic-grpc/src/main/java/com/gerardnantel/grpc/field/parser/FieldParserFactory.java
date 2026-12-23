@@ -19,7 +19,7 @@ public class FieldParserFactory {
         this.fieldSetterFactory = fieldSetterFactory;
     }
 
-    public Supplier<IUnknownFieldParser> unknownFieldParsersFor(Field target) {
+    public Supplier<IUnknownFieldParser> unknownFieldParserFor(Field target) {
         IFieldSetter<UnknownFieldSet> setter = fieldSetterFactory.create(target);
         return () -> IUnknownFieldParser.preserving(setter);
     }
