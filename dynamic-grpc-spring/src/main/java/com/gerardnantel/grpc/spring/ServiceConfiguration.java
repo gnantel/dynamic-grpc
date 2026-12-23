@@ -8,7 +8,6 @@ import com.gerardnantel.grpc.message.MessageWriterRegistryPopulator;
 import com.gerardnantel.grpc.protobuf.ProtoSchema;
 import com.gerardnantel.grpc.service.RpcServiceFactory;
 import com.gerardnantel.grpc.service.ServerServiceDefinitionFactory;
-import com.gerardnantel.grpc.service.ServiceSchemaValidator;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -21,19 +20,19 @@ class ServiceConfiguration {
     @Bean
     RpcServiceFactory serviceFactory(
             MessageMetadataRegistry messageMetadataRegistry,
-            FieldMetadataFactory fieldMetadataFactory,
             MessageParserRegistryPopulator messageParserRegistryPopulator,
             MessageWriterRegistryPopulator messageWriterRegistryPopulator,
             ServerServiceDefinitionFactory serverServiceDefinitionFactory,
+            FieldMetadataFactory fieldMetadataFactory,
             ObjectProvider<ProtoSchema> schemaProvider
     ) {
         return new RpcServiceFactory(
                 messageMetadataRegistry,
-                fieldMetadataFactory,
                 messageParserRegistryPopulator,
                 messageWriterRegistryPopulator,
                 serverServiceDefinitionFactory,
-                ServiceSchemaValidator.createForOptionalSchema(schemaProvider.getIfAvailable())
+                fieldMetadataFactory,
+                schemaProvider.getIfAvailable()
         );
     }
 

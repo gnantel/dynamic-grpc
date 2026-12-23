@@ -17,7 +17,6 @@ import com.gerardnantel.grpc.message.MessageWriterRegistryPopulator;
 import com.gerardnantel.grpc.protobuf.ProtoSchema;
 import com.gerardnantel.grpc.service.RpcServiceFactory;
 import com.gerardnantel.grpc.service.ServerServiceDefinitionFactory;
-import com.gerardnantel.grpc.service.ServiceSchemaValidator;
 import com.google.protobuf.ExtensionRegistryLite;
 import io.grpc.BindableService;
 import java.util.Objects;
@@ -27,8 +26,8 @@ import java.util.Objects;
  *
  * <p>
  * Each service class uses {@code @GrpcService}; exposed methods use {@code @GrpcMethod}; and request, response, and nested message classes
- * use {@code @ProtoMessage} and {@code @ProtoField}. Creating a bindable service discovers that complete message graph and prepares parsers
- * and serializers for it.
+ * use {@code @ProtoMessage}. Numbered fields require {@code @ProtoField} unless a supplied {@link ProtoSchema} identifies them
+ * unambiguously by name. Creating a bindable service prepares parsers and serializers for the complete message graph.
  *
  * <p>
  * The mapper uses an empty protobuf extension registry. Applications normally create services during startup and register the returned
@@ -102,11 +101,11 @@ public final class ProtoMapper {
         );
         return new RpcServiceFactory(
                 messageMetadataRegistry,
-                fieldMetadataFactory,
                 messageParserRegistryPopulator,
                 messageWriterRegistryPopulator,
                 serverServiceDefinitionFactory,
-                ServiceSchemaValidator.createForOptionalSchema(schema)
+                fieldMetadataFactory,
+                schema
         );
     }
 

@@ -66,8 +66,8 @@ gRPC starter.
 ## Annotated messages
 
 A mapped message is a public class with an accessible no-argument constructor.
-Annotate the class with `@ProtoMessage` and each mapped field with its protobuf
-field number:
+Annotate the class with `@ProtoMessage`. Without a `ProtoSchema`, give each
+mapped field its protobuf number:
 
 ```java
 import com.gerardnantel.grpc.ProtoField;
@@ -90,6 +90,18 @@ prefix is retained; every other value receives the prefix. When `url` is
 empty, the mapper uses the fully qualified Java class name after the prefix.
 
 ### Field mappings
+
+With a `ProtoSchema`, you can omit `@ProtoField` when the Java and protobuf
+names match exactly or differ only by `snake_case` and `camelCase` in either
+direction. For example, `private String displayName;` maps to `display_name`
+using the descriptor's number, not declaration order. As in generated Java,
+letters after digits are capitalized (`version42name` becomes `version42Name`).
+An explicit `@ProtoField` always wins. If multiple names match, even an exact match needs an explicit
+number to disambiguate it.
+
+Every ordinary declared field must match. Mark Java-only state `transient` to
+exclude it. Static, synthetic and `UnknownFieldSet` fields are also excluded
+from name matching. Scalar encoding, `@OneOf` and `@Any` rules still apply.
 
 The current implementation supports:
 

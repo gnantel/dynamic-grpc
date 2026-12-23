@@ -225,7 +225,6 @@ class ProtoMapperAutoConfigurationTest {
     @ProtoMessage(url = "example.Request")
     @SuppressWarnings("UnusedVariable")
     static class ValidatedRequest {
-        @ProtoField(1)
         private int value;
 
         @ProtoField(2)

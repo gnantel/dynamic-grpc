@@ -6,7 +6,6 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.gerardnantel.grpc.ProtoField;
 import com.gerardnantel.grpc.UInt32;
 import com.gerardnantel.grpc.message.MessageMetadata;
 import java.lang.reflect.AnnotatedTypeVariable;
@@ -22,10 +21,7 @@ public class FieldMetadataFactoryTest {
         Field field = arrayErasureField();
         MessageMetadata parentMessage = mock(MessageMetadata.class);
         when(parentMessage.getType()).thenReturn(TestMessage.class);
-        ProtoField protoField = mock(ProtoField.class);
-        when(protoField.value()).thenReturn(1);
-
-        FieldMetadata metadata = new FieldMetadataFactory().create(field, protoField, parentMessage);
+        FieldMetadata metadata = new FieldMetadataFactory().create(field, 1, parentMessage);
 
         assertTrue(metadata.isRepeatedArray());
         assertEquals(Integer.class, metadata.getEffectiveRawType());
