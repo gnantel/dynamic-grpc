@@ -104,8 +104,8 @@ public final class ProtoMapper {
                 messageParserRegistryPopulator,
                 messageWriterRegistryPopulator,
                 serverServiceDefinitionFactory,
-                schema,
-                fieldMetadataFactory
+                fieldMetadataFactory,
+                schema
         );
     }
 

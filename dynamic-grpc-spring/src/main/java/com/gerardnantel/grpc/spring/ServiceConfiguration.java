@@ -23,16 +23,16 @@ class ServiceConfiguration {
             MessageParserRegistryPopulator messageParserRegistryPopulator,
             MessageWriterRegistryPopulator messageWriterRegistryPopulator,
             ServerServiceDefinitionFactory serverServiceDefinitionFactory,
-            ObjectProvider<ProtoSchema> schemaProvider,
-            FieldMetadataFactory fieldMetadataFactory
+            FieldMetadataFactory fieldMetadataFactory,
+            ObjectProvider<ProtoSchema> schemaProvider
     ) {
         return new RpcServiceFactory(
                 messageMetadataRegistry,
                 messageParserRegistryPopulator,
                 messageWriterRegistryPopulator,
                 serverServiceDefinitionFactory,
-                schemaProvider.getIfAvailable(),
-                fieldMetadataFactory
+                fieldMetadataFactory,
+                schemaProvider.getIfAvailable()
         );
     }
 

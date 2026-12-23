@@ -21,8 +21,8 @@ public class RpcServiceFactory {
     private final MessageParserRegistryPopulator messageParserRegistryPopulator;
     private final MessageWriterRegistryPopulator messageWriterRegistryPopulator;
     private final ServerServiceDefinitionFactory serverServiceDefinitionFactory;
-    private final Optional<ProtoSchema> schema;
     private final MessageFieldDiscovery fieldDiscovery;
+    private final Optional<ProtoSchema> schema;
 
     public RpcServiceFactory(
             MessageMetadataRegistry messageMetadataRegistry,
@@ -36,8 +36,8 @@ public class RpcServiceFactory {
                 messageParserRegistryPopulator,
                 messageWriterRegistryPopulator,
                 serverServiceDefinitionFactory,
-                null,
-                fieldMetadataFactory
+                fieldMetadataFactory,
+                null
         );
     }
 
@@ -46,15 +46,16 @@ public class RpcServiceFactory {
             MessageParserRegistryPopulator messageParserRegistryPopulator,
             MessageWriterRegistryPopulator messageWriterRegistryPopulator,
             ServerServiceDefinitionFactory serverServiceDefinitionFactory,
-            ProtoSchema schema,
-            FieldMetadataFactory fieldMetadataFactory
+            FieldMetadataFactory fieldMetadataFactory,
+            ProtoSchema schema
     ) {
         this.messageMetadataRegistry = messageMetadataRegistry;
         this.messageParserRegistryPopulator = messageParserRegistryPopulator;
         this.messageWriterRegistryPopulator = messageWriterRegistryPopulator;
         this.serverServiceDefinitionFactory = serverServiceDefinitionFactory;
-        this.schema = Optional.ofNullable(schema);
-        fieldDiscovery = new MessageFieldDiscovery(fieldMetadataFactory, this.schema);
+        Optional<ProtoSchema> optionalSchema = Optional.ofNullable(schema);
+        fieldDiscovery = new MessageFieldDiscovery(fieldMetadataFactory, optionalSchema);
+        this.schema = optionalSchema;
     }
 
     public RpcService create(Object service) {
