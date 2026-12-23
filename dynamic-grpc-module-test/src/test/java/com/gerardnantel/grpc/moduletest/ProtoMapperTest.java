@@ -9,7 +9,6 @@ import com.gerardnantel.grpc.GrpcMethod;
 import com.gerardnantel.grpc.GrpcService;
 import com.gerardnantel.grpc.ProtoField;
 import com.gerardnantel.grpc.ProtoMessage;
-import com.gerardnantel.grpc.ProtoUnknownFields;
 import com.gerardnantel.grpc.mapper.ProtoMapper;
 import com.gerardnantel.grpc.protobuf.Any;
 import com.gerardnantel.grpc.protobuf.ProtoSchema;
@@ -84,6 +83,7 @@ public class ProtoMapperTest {
             );
             assertEquals("hello", response.text);
             assertEquals("nested", response.any.getValue(PlainJavaAnyPayload.class).text);
+            assertEquals(java.util.List.of(123), response.registeredPayload.unmappedValues.getField(2).getFixed32List());
         } finally {
             channel.shutdownNow();
             server.shutdownNow();
@@ -107,7 +107,7 @@ public class ProtoMapperTest {
         CodedOutputStream codedOutput = CodedOutputStream.newInstance(output);
         codedOutput.writeString(1, "hello");
         codedOutput.writeByteArray(2, anyBytes);
-        codedOutput.writeByteArray(3, createPayloadBytes("registered"));
+        codedOutput.writeByteArray(3, payloadWithUnknownFields());
         codedOutput.flush();
         return output.toByteArray();
     }
@@ -126,6 +126,15 @@ public class ProtoMapperTest {
                 .setValue(ByteString.copyFrom(payloadBytes))
                 .build()
                 .toByteArray();
+    }
+
+    private static byte[] payloadWithUnknownFields() throws IOException {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        CodedOutputStream coded = CodedOutputStream.newInstance(output);
+        coded.writeFixed32(2, 123);
+        coded.writeString(1, "nested");
+        coded.flush();
+        return output.toByteArray();
     }
 
     private ProtoSchema createCompatibleSchema() throws Exception {
@@ -191,18 +200,9 @@ public class ProtoMapperTest {
         assertEquals("hello", message.text);
         PlainJavaAnyPayload decoded = message.any.getValue(PlainJavaAnyPayload.class);
         assertEquals("nested", decoded.text);
-        assertEquals(java.util.List.of(123), decoded.unknownFields.getField(2).getFixed32List());
+        assertEquals(java.util.List.of(123), decoded.unmappedValues.getField(2).getFixed32List());
         assertArrayEquals(payload, message.any.getRawBytes());
         assertArrayEquals(knownFields(envelope), method.streamResponse(message).readAllBytes());
-    }
-
-    private static byte[] payloadWithUnknownFields() throws IOException {
-        ByteArrayOutputStream output = new ByteArrayOutputStream();
-        CodedOutputStream coded = CodedOutputStream.newInstance(output);
-        coded.writeFixed32(2, 123);
-        coded.writeString(1, "nested");
-        coded.flush();
-        return output.toByteArray();
     }
 
     private static byte[] requestWithUnknownFields(byte[] envelope) throws IOException {
@@ -242,7 +242,6 @@ public class ProtoMapperTest {
         private Any any;
 
         @ProtoField(3)
-        @SuppressWarnings("UnusedVariable")
         private PlainJavaAnyPayload registeredPayload;
 
         public PlainJavaEchoMessage() {
@@ -258,8 +257,7 @@ public class ProtoMapperTest {
         @ProtoField(1)
         private String text;
 
-        @ProtoUnknownFields
-        private UnknownFieldSet unknownFields;
+        private UnknownFieldSet unmappedValues;
 
         public PlainJavaAnyPayload() {
         }
