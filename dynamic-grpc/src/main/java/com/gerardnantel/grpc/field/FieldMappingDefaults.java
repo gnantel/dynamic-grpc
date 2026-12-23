@@ -1,5 +1,7 @@
 package com.gerardnantel.grpc.field;
 
+import com.google.protobuf.ByteString;
+
 /**
  * Provides the Java default values used by protobuf field mapping.
  */
@@ -17,10 +19,18 @@ public final class FieldMappingDefaults {
             case Int32, UInt32, Fixed32, SFixed32, SInt32 -> 0;
             case Bool -> false;
             case String -> "";
-            case Bytes -> EMPTY_BYTES;
+            case Bytes -> bytesDefault(fieldMetadata);
             case Enum -> getEnumDefaultValue(fieldMetadata);
             case Message -> null;
             default -> throw new IllegalStateException("Unhandled field protobuf type " + fieldMetadata.getProtoBufType());
+        };
+    }
+
+    private static Object bytesDefault(FieldMetadata field) {
+        return switch (BinaryFieldType.forField(field)) {
+            case BYTE_ARRAY -> EMPTY_BYTES;
+            case BYTE_STRING -> ByteString.EMPTY;
+            case BYTE_BUFFER -> ByteString.EMPTY.asReadOnlyByteBuffer();
         };
     }
 

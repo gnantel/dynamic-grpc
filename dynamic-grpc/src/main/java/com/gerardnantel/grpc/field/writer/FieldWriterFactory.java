@@ -1,5 +1,6 @@
 package com.gerardnantel.grpc.field.writer;
 
+import com.gerardnantel.grpc.field.BinaryFieldType;
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.message.MessageWriterRegistry;
 import java.lang.reflect.Type;
@@ -19,6 +20,8 @@ public class FieldWriterFactory {
     private static final DoubleFieldWriter doubleFieldWriter = new DoubleFieldWriter();
     private static final StringFieldWriter stringFieldWriter = new StringFieldWriter();
     private static final BytesFieldWriter bytesFieldWriter = new BytesFieldWriter();
+    private static final ByteStringFieldWriter byteStringFieldWriter = new ByteStringFieldWriter();
+    private static final ByteBufferFieldWriter byteBufferFieldWriter = new ByteBufferFieldWriter();
     private static final Fixed32FieldWriter fixed32FieldWriter = new Fixed32FieldWriter();
     private static final Fixed64FieldWriter fixed64FieldWriter = new Fixed64FieldWriter();
 
@@ -54,8 +57,7 @@ public class FieldWriterFactory {
             case String:
                 return (IFieldWriter<FieldType>) stringFieldWriter;
             case Bytes:
-                // TODO: ByteString and ByteBuffer field parsers?
-                return (IFieldWriter<FieldType>) bytesFieldWriter;
+                return (IFieldWriter<FieldType>) bytesWriter(field);
             case Message:
                 return createMessageFieldWriter(field.getEffectiveResolvedType());
             case Fixed32:
@@ -67,6 +69,14 @@ public class FieldWriterFactory {
             default:
                 throw new IllegalStateException("Unhandled field protobuf type " + field.getProtoBufType());
         }
+    }
+
+    private static IFieldWriter<?> bytesWriter(FieldMetadata field) {
+        return switch (BinaryFieldType.forField(field)) {
+            case BYTE_ARRAY -> bytesFieldWriter;
+            case BYTE_STRING -> byteStringFieldWriter;
+            case BYTE_BUFFER -> byteBufferFieldWriter;
+        };
     }
 
     private <FieldType> IFieldWriter<FieldType> createMessageFieldWriter(Type messageType) {

@@ -5,6 +5,7 @@ import com.gerardnantel.grpc.field.FieldMappingDefaults;
 import com.google.protobuf.ByteString;
 import com.google.protobuf.Descriptors.EnumValueDescriptor;
 import com.google.protobuf.Descriptors.FieldDescriptor;
+import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.Objects;
 
@@ -68,6 +69,9 @@ final class ProtobufDefaultSchemaValidator {
         if (value instanceof byte[] bytes) {
             return ByteString.copyFrom(bytes);
         }
+        if (value instanceof ByteBuffer buffer) {
+            return ByteString.copyFrom(buffer.duplicate());
+        }
         if (value instanceof Enum<?> enumValue) {
             return javaField.getEnumNumber(enumValue);
         }
@@ -99,6 +103,6 @@ final class ProtobufDefaultSchemaValidator {
             int number = javaField.getEnumNumber(enumValue);
             return protobufField.getEnumType().findValueByNumber(number).getFullName();
         }
-        return describeValue(value);
+        return describeValue(normalizeMappingDefault(value, javaField));
     }
 }

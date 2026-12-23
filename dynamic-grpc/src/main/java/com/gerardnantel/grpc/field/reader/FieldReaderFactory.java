@@ -1,5 +1,6 @@
 package com.gerardnantel.grpc.field.reader;
 
+import com.gerardnantel.grpc.field.BinaryFieldType;
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.message.MessageParserRegistry;
 import com.google.protobuf.ExtensionRegistryLite;
@@ -20,6 +21,8 @@ public class FieldReaderFactory {
     private static final DoubleFieldReader doubleFieldReader = new DoubleFieldReader();
     private static final StringFieldReader stringFieldReader = new StringFieldReader();
     private static final BytesFieldReader bytesFieldReader = new BytesFieldReader();
+    private static final ByteStringFieldReader byteStringFieldReader = new ByteStringFieldReader();
+    private static final ByteBufferFieldReader byteBufferFieldReader = new ByteBufferFieldReader();
     private static final Fixed32FieldReader fixed32FieldReader = new Fixed32FieldReader();
     private static final Fixed64FieldReader fixed64FieldReader = new Fixed64FieldReader();
 
@@ -57,8 +60,7 @@ public class FieldReaderFactory {
             case String:
                 return (IFieldReader<FieldType>) stringFieldReader;
             case Bytes:
-                // TODO: ByteString and ByteBuffer field parsers?
-                return (IFieldReader<FieldType>) bytesFieldReader;
+                return (IFieldReader<FieldType>) bytesReader(field);
             case Message:
                 if (field.isAny()) {
                     return createAnyMessageFieldReader(field.getEffectiveResolvedType());
@@ -75,11 +77,19 @@ public class FieldReaderFactory {
         }
     }
 
-    private <FieldType> IFieldReader<FieldType> createMessageFieldReader(Type messageType) {
-        return new MessageFieldReader<>(messageParserRegistry.getForType(messageType), extensionRegistry);
+    private static IFieldReader<?> bytesReader(FieldMetadata field) {
+        return switch (BinaryFieldType.forField(field)) {
+            case BYTE_ARRAY -> bytesFieldReader;
+            case BYTE_STRING -> byteStringFieldReader;
+            case BYTE_BUFFER -> byteBufferFieldReader;
+        };
     }
 
     private <FieldType> IFieldReader<FieldType> createAnyMessageFieldReader(Type messageType) {
         return new AnyMessageFieldReader<>(messageParserRegistry.getForType(messageType), extensionRegistry);
+    }
+
+    private <FieldType> IFieldReader<FieldType> createMessageFieldReader(Type messageType) {
+        return new MessageFieldReader<>(messageParserRegistry.getForType(messageType), extensionRegistry);
     }
 }
