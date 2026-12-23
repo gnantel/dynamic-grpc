@@ -6,6 +6,7 @@ import com.gerardnantel.grpc.field.writer.FieldWriterFactory;
 import com.gerardnantel.grpc.field.writer.IFieldWriter;
 import com.gerardnantel.grpc.message.MessageMetadata;
 import com.gerardnantel.grpc.message.MessageMetadataRegistry;
+import java.lang.reflect.Field;
 import java.util.Map;
 
 /**
@@ -18,6 +19,10 @@ public class FieldSerializerFactory {
     public FieldSerializerFactory(MessageMetadataRegistry messageMetadataRegistry, FieldWriterFactory fieldWriterFactory) {
         this.messageMetadataRegistry = messageMetadataRegistry;
         this.fieldWriterFactory = fieldWriterFactory;
+    }
+
+    public IFieldSerializer createUnknownFieldSerializer(Field target) {
+        return new UnknownFieldSetSerializer(target);
     }
 
     public IFieldSerializer create(FieldMetadata fieldMetadata) {

@@ -11,14 +11,16 @@ import java.lang.reflect.Field;
  */
 public final class MessageParsingContext<MessageType> {
     private final MessageType message;
+    private final IUnknownFieldParser unknownFieldParser;
     private final ArrayFieldParsingContext arrayFieldParsingContext = new ArrayFieldParsingContext();
     private final OneOfParsingContext oneOfParsingContext = new OneOfParsingContext();
     private CodedInputStream input;
     private int tag;
 
-    public MessageParsingContext(MessageType message, CodedInputStream input) {
+    public MessageParsingContext(MessageType message, CodedInputStream input, IUnknownFieldParser unknownFieldParser) {
         this.message = message;
         this.input = input;
+        this.unknownFieldParser = unknownFieldParser;
     }
 
     public boolean readNextField() throws IOException {
@@ -30,14 +32,18 @@ public final class MessageParsingContext<MessageType> {
         return WireFormat.getTagFieldNumber(tag);
     }
 
-    public void skipUnknownField() throws IOException {
-        skipUnknownField(tag);
+    public void readUnknownField() throws IOException {
+        readUnknownField(tag, unknownFieldParser);
+    }
+
+    private void readUnknownField(int unknownTag, IUnknownFieldParser parser) throws IOException {
+        if (!parser.consume(input, unknownTag)) {
+            throw new InvalidProtocolBufferException("Unexpected end-group tag in protobuf message");
+        }
     }
 
     void skipUnknownField(int unknownTag) throws IOException {
-        if (!input.skipField(unknownTag)) {
-            throw new InvalidProtocolBufferException("Unexpected end-group tag in protobuf message");
-        }
+        readUnknownField(unknownTag, IUnknownFieldParser.DISCARD);
     }
 
     MessageType message() {
@@ -70,7 +76,8 @@ public final class MessageParsingContext<MessageType> {
         }
     }
 
-    public void finishArrayFields() {
+    public void finishMessage() {
         arrayFieldParsingContext.finish();
+        unknownFieldParser.finish(message);
     }
 }

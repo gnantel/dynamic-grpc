@@ -39,7 +39,10 @@ public class MessageWriterRegistryPopulator {
 
     private <MessageType> void createAndRegisterMessageWriter(Type messageType) {
         MessageMetadata messageMetadata = messageMetadataRegistry.getForType(messageType);
-        MessageWriter<MessageType> messageWriter = messageWriterFactory.create(messageMetadata);
+        MessageWriter<MessageType> messageWriter = messageWriterFactory.create(
+                messageMetadata,
+                messageMetadata.unknownFieldTarget().map(fieldSerializerFactory::createUnknownFieldSerializer)
+        );
         messageWriterRegistry.register(messageType, messageWriter);
     }
 

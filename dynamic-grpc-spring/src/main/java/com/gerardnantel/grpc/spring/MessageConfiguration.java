@@ -2,6 +2,7 @@ package com.gerardnantel.grpc.spring;
 
 import com.gerardnantel.grpc.field.parser.FieldParserFactory;
 import com.gerardnantel.grpc.field.serializer.FieldSerializerFactory;
+import com.gerardnantel.grpc.field.setter.FieldSetterFactory;
 import com.gerardnantel.grpc.message.MessageMarshallerFactory;
 import com.gerardnantel.grpc.message.MessageMetadataRegistry;
 import com.gerardnantel.grpc.message.MessageParserFactory;
@@ -27,8 +28,8 @@ class MessageConfiguration {
     }
 
     @Bean
-    MessageParserFactory messageParserFactory(MessageParserRegistry messageParserRegistry) {
-        return new MessageParserFactory(messageParserRegistry);
+    MessageParserFactory messageParserFactory(MessageParserRegistry messageParserRegistry, FieldSetterFactory fieldSetterFactory) {
+        return new MessageParserFactory(messageParserRegistry, fieldSetterFactory);
     }
 
     @Bean

@@ -4,17 +4,25 @@ import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.field.serializer.AnyFieldSerializer;
 import com.gerardnantel.grpc.field.serializer.IFieldSerializer;
 import com.gerardnantel.grpc.utils.IIntegerKeyedCollection;
+import com.google.common.collect.Iterables;
 import com.google.protobuf.CodedOutputStream;
 import java.io.IOException;
+import java.util.List;
+import java.util.Optional;
 
 /**
- * Serializes mapped Java messages to protobuf output.
+ * Uses the same sequence of serializers for sizing and writing. Only numbered fields participate in lookup, since multiple Any alternatives
+ * can share one protobuf field number.
  */
 public class MessageWriter<MessageType> {
-    private final IIntegerKeyedCollection<IFieldSerializer> fieldSerializers;
+    private final IIntegerKeyedCollection<IFieldSerializer> numberedSerializers;
+    private final Iterable<IFieldSerializer> fieldSerializers;
 
-    MessageWriter(IIntegerKeyedCollection<IFieldSerializer> fieldSerializers) {
-        this.fieldSerializers = fieldSerializers;
+    MessageWriter(IIntegerKeyedCollection<IFieldSerializer> numberedSerializers, Optional<IFieldSerializer> unknownFieldSerializer) {
+        this.numberedSerializers = numberedSerializers;
+        fieldSerializers = unknownFieldSerializer
+                .map(serializer -> Iterables.concat(numberedSerializers, List.of(serializer)))
+                .orElse(numberedSerializers);
     }
 
     public void write(MessageType message, CodedOutputStream output) throws IOException {
@@ -32,7 +40,7 @@ public class MessageWriter<MessageType> {
     }
 
     void addFieldSerializer(FieldMetadata fieldMetadata, IFieldSerializer fieldSerializer) {
-        IFieldSerializer existingFieldSerializer = fieldSerializers.get(fieldMetadata.getFieldNumber());
+        IFieldSerializer existingFieldSerializer = numberedSerializers.get(fieldMetadata.getFieldNumber());
         if (existingFieldSerializer != null) {
             if (!(existingFieldSerializer instanceof AnyFieldSerializer)) {
                 throw new IllegalStateException(
@@ -41,7 +49,7 @@ public class MessageWriter<MessageType> {
             }
             ((AnyFieldSerializer) existingFieldSerializer).addFieldSerializer(fieldMetadata.getTypeUrl(), fieldSerializer);
         } else {
-            fieldSerializers.add(fieldMetadata.getFieldNumber(), fieldSerializer);
+            numberedSerializers.add(fieldMetadata.getFieldNumber(), fieldSerializer);
         }
     }
 }

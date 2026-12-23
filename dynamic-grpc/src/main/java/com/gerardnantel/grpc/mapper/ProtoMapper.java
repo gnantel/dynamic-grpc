@@ -62,7 +62,8 @@ public final class ProtoMapper {
 
     private static RpcServiceFactory createServiceFactory(ProtoSchema schema) {
         MessageParserRegistry messageParserRegistry = new MessageParserRegistry();
-        MessageParserFactory messageParserFactory = new MessageParserFactory(messageParserRegistry);
+        FieldSetterFactory fieldSetterFactory = new FieldSetterFactory();
+        MessageParserFactory messageParserFactory = new MessageParserFactory(messageParserRegistry, fieldSetterFactory);
         MessageWriterFactory messageWriterFactory = new MessageWriterFactory();
         MessageWriterRegistry messageWriterRegistry = new MessageWriterRegistry();
         MessageMetadataRegistry messageMetadataRegistry = new MessageMetadataRegistry();
@@ -72,7 +73,6 @@ public final class ProtoMapper {
         );
 
         FieldMetadataFactory fieldMetadataFactory = new FieldMetadataFactory();
-        FieldSetterFactory fieldSetterFactory = new FieldSetterFactory();
         FieldReaderFactory fieldReaderFactory = new FieldReaderFactory(
                 messageParserRegistry,
                 ExtensionRegistryLite.getEmptyRegistry()

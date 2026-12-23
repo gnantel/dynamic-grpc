@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -21,17 +22,23 @@ public final class MessageMetadata {
     private final Class<?> rawType;
     private final Type type;
     private final String typeUrl;
+    private final Optional<Field> unknownFieldTarget;
 
     private final List<FieldMetadata> fields = new ArrayList<>();
 
     MessageMetadata(Class<?> rawType, Type type, String typeUrl) {
+        this(rawType, type, typeUrl, UnknownFieldDiscovery.findTarget(rawType));
+    }
+
+    private MessageMetadata(Class<?> rawType, Type type, String typeUrl, Optional<Field> unknownFieldTarget) {
         this.rawType = rawType;
         this.type = type;
         this.typeUrl = typeUrl;
+        this.unknownFieldTarget = unknownFieldTarget;
     }
 
     MessageMetadata copyForValidation() {
-        MessageMetadata copy = new MessageMetadata(rawType, type, typeUrl);
+        MessageMetadata copy = new MessageMetadata(rawType, type, typeUrl, unknownFieldTarget);
         fields.forEach(copy::addField);
         return copy;
     }
@@ -74,6 +81,10 @@ public final class MessageMetadata {
 
     String getTypeUrl() {
         return typeUrl;
+    }
+
+    Optional<Field> unknownFieldTarget() {
+        return unknownFieldTarget;
     }
 
     public List<FieldMetadata> getFields() {

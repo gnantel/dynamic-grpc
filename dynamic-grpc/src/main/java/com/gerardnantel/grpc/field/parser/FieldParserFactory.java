@@ -18,7 +18,7 @@ public class FieldParserFactory {
 
     public <FieldType> IFieldParser create(FieldMetadata field) {
         IFieldReader<FieldType> fieldReader = fieldReaderFactory.create(field);
-        IFieldSetter<FieldType> fieldSetter = fieldSetterFactory.create(field);
+        IFieldSetter<FieldType> fieldSetter = fieldSetterFactory.create(field.getField());
         IFieldParser fieldParser = createElementParser(field, fieldReader, fieldSetter);
         fieldParser = wrapWithAnyIfNecessary(field, fieldParser);
         if (isPackedRepeatedField(field)) {
