@@ -36,7 +36,7 @@ public class RpcContractFactoryTest {
                 ServiceSchemaValidatorFixture.streamingSchema(true, true)
         );
 
-        RpcContract contract = factory.create(BidiStreamingService.class);
+        RpcContract contract = factory.create(ServiceMetadata.forServer(BidiStreamingService.class));
 
         assertEquals("example.Echo", contract.name());
         assertEquals(1, contract.methods().size());

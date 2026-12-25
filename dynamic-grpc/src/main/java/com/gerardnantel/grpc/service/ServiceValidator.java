@@ -27,7 +27,9 @@ final class ServiceValidator {
     void validate() {
         Map<String, List<MethodMetadata>> javaMethodsByRpcName = javaService.methodsByRpcName();
         validateJavaMethods(javaMethodsByRpcName);
-        reportUnmappedProtobufMethods(javaMethodsByRpcName);
+        if (javaService.isServer()) {
+            reportUnmappedProtobufMethods(javaMethodsByRpcName);
+        }
         validation.throwIfInvalid();
     }
 

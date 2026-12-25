@@ -46,6 +46,10 @@ public final class MessageDiscoverySession {
         }
     }
 
+    public void validateClientMessages(ServiceMetadata service) {
+        new ClientMessageValidator(discoveredMetadataRegistry).validate(service);
+    }
+
     public void commit() {
         sharedMetadataRegistry.registerMessageTypesFrom(discoveredMetadataRegistry, newMessageTypes);
         parserRegistryPopulator.addMessageTypes(newMessageTypes);

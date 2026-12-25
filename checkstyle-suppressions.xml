@@ -6,6 +6,8 @@
   <suppress files="TestMessage.java" checks="FileLength"/>
   <!-- Test fixture names carry the purpose that redundant nested-type Javadocs would restate. -->
   <suppress files="ProtoMapperEnumFixture.java" checks="MissingJavadocType"/>
+  <suppress files="ProtoMapperClientTest.java" checks="MissingJavadocType"/>
+  <suppress files="RpcClientFactoryTest.java" checks="MissingJavadocType"/>
   <suppress files="MessageMetadataRegistryTest.java" checks="MissingJavadocType"/>
   <suppress files="MapEnumMappingConflictFixture.java" checks="MissingJavadocType"/>
   <suppress files="SpringValidationEnumFixture.java" checks="MissingJavadocType"/>

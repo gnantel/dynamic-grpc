@@ -45,8 +45,7 @@ public final class RpcContractFactory {
         this.schema = optionalSchema;
     }
 
-    RpcContract create(Class<?> serviceType) {
-        ServiceMetadata serviceMetadata = new ServiceMetadata(serviceType);
+    RpcContract create(ServiceMetadata serviceMetadata) {
         discoverMethods(serviceMetadata);
         discoverAndValidateMessages(serviceMetadata);
         return new RpcContract(serviceMetadata.getName(), createMethodDescriptors(serviceMetadata));
@@ -84,6 +83,9 @@ public final class RpcContractFactory {
                 schemaValidator -> schemaValidator.validateServiceMappings(discoverySession.discoveredMetadataRegistry()),
                 discoverySession::validateRepeatedFields
         );
+        if (serviceMetadata.isClient()) {
+            discoverySession.validateClientMessages(serviceMetadata);
+        }
         discoverySession.commit();
     }
 

@@ -5,8 +5,6 @@ import static com.gerardnantel.grpc.message.MessageSchemaValidator.protobufNameF
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.google.protobuf.Descriptors.Descriptor;
 import com.google.protobuf.Descriptors.FieldDescriptor;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -57,17 +55,9 @@ final class MessageValidator {
     }
 
     private void validateFields() {
-        Map<Integer, List<FieldMetadata>> javaFieldsByNumber = indexJavaFieldsByNumber();
+        Map<Integer, List<FieldMetadata>> javaFieldsByNumber = javaMessage.fieldsByNumber();
         validateJavaFields(javaFieldsByNumber);
         reportUnmappedProtobufFields(javaFieldsByNumber);
-    }
-
-    private Map<Integer, List<FieldMetadata>> indexJavaFieldsByNumber() {
-        Map<Integer, List<FieldMetadata>> fieldsByNumber = new LinkedHashMap<>();
-        for (FieldMetadata field : javaMessage.getFields()) {
-            fieldsByNumber.computeIfAbsent(field.getFieldNumber(), unused -> new ArrayList<>()).add(field);
-        }
-        return fieldsByNumber;
     }
 
     private void validateJavaFields(Map<Integer, List<FieldMetadata>> javaFieldsByNumber) {

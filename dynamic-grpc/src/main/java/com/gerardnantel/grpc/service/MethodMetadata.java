@@ -31,7 +31,7 @@ public class MethodMetadata {
         responseType = resolveMessageType(serviceMetadata.getType(), determineResponseType(method, callType));
     }
 
-    private static String determineRpcName(Method method, GrpcMethod annotation) {
+    static String determineRpcName(Method method, GrpcMethod annotation) {
         if (StringUtils.isNotBlank(annotation.name())) {
             return annotation.name();
         }

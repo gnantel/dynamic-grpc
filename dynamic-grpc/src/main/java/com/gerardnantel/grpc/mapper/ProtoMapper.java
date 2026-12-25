@@ -15,14 +15,16 @@ import com.gerardnantel.grpc.message.MessageWriterFactory;
 import com.gerardnantel.grpc.message.MessageWriterRegistry;
 import com.gerardnantel.grpc.message.MessageWriterRegistryPopulator;
 import com.gerardnantel.grpc.protobuf.ProtoSchema;
+import com.gerardnantel.grpc.service.RpcClientFactory;
 import com.gerardnantel.grpc.service.RpcContractFactory;
 import com.gerardnantel.grpc.service.RpcServiceFactory;
 import com.google.protobuf.ExtensionRegistryLite;
 import io.grpc.BindableService;
+import io.grpc.Channel;
 import java.util.Objects;
 
 /**
- * Maps annotated Java service objects to gRPC {@link BindableService} instances without generated server classes.
+ * Maps annotated Java contracts to gRPC clients and {@link BindableService} instances without generated stubs.
  *
  * <p>
  * Each service class or shared interface uses {@code @GrpcService}; exposed methods use {@code @GrpcMethod}; and request, response, and
@@ -35,6 +37,7 @@ import java.util.Objects;
  */
 public final class ProtoMapper {
     private final RpcServiceFactory serviceFactory;
+    private final RpcClientFactory clientFactory;
 
     /**
      * Creates a mapper without protobuf schema validation.
@@ -44,7 +47,7 @@ public final class ProtoMapper {
      * descriptors rather than Java ordinals.
      */
     public ProtoMapper() {
-        serviceFactory = createServiceFactory(null);
+        this(createContractFactory(null));
     }
 
     /**
@@ -56,10 +59,15 @@ public final class ProtoMapper {
      *             when {@code schema} is {@code null}
      */
     public ProtoMapper(ProtoSchema schema) {
-        serviceFactory = createServiceFactory(Objects.requireNonNull(schema, "schema"));
+        this(createContractFactory(Objects.requireNonNull(schema, "schema")));
     }
 
-    private static RpcServiceFactory createServiceFactory(ProtoSchema schema) {
+    private ProtoMapper(RpcContractFactory contractFactory) {
+        serviceFactory = new RpcServiceFactory(contractFactory);
+        clientFactory = new RpcClientFactory(contractFactory);
+    }
+
+    private static RpcContractFactory createContractFactory(ProtoSchema schema) {
         MessageParserRegistry messageParserRegistry = new MessageParserRegistry();
         FieldSetterFactory fieldSetterFactory = new FieldSetterFactory();
         MessageParserFactory messageParserFactory = new MessageParserFactory(messageParserRegistry, fieldSetterFactory);
@@ -96,7 +104,7 @@ public final class ProtoMapper {
                 fieldSerializerFactory
         );
 
-        RpcContractFactory contractFactory = new RpcContractFactory(
+        return new RpcContractFactory(
                 messageMetadataRegistry,
                 messageParserRegistryPopulator,
                 messageWriterRegistryPopulator,
@@ -104,7 +112,6 @@ public final class ProtoMapper {
                 fieldMetadataFactory,
                 schema
         );
-        return new RpcServiceFactory(contractFactory);
     }
 
     /**
@@ -124,5 +131,25 @@ public final class ProtoMapper {
      */
     public <ServiceType> BindableService createBindableService(ServiceType service) {
         return serviceFactory.create(service);
+    }
+
+    /**
+     * Binds a unary observer interface without making a call. The caller owns the channel and its lifetime. A supplied schema validates the
+     * declared RPCs without requiring the client to implement the entire service.
+     *
+     * @param contract
+     *            an {@code @GrpcClient} or shared {@code @GrpcService} interface
+     * @param channel
+     *            channel used for each invocation
+     * @param <Client>
+     *            client interface type
+     * @return a client that forwards annotated calls to the channel
+     * @throws NullPointerException
+     *             if either argument is null
+     * @throws IllegalArgumentException
+     *             if the contract or its RPCs are unsupported
+     */
+    public <Client> Client createClient(Class<Client> contract, Channel channel) {
+        return clientFactory.create(Objects.requireNonNull(contract, "contract"), Objects.requireNonNull(channel, "channel"));
     }
 }
