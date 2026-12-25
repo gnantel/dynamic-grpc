@@ -104,13 +104,19 @@ public class ProtoMapperClientTest {
     }
 
     @Test
-    public void validatesOnlyDeclaredRpcsAndRecoversAfterFailedBinding() throws Exception {
+    public void sharedSubsetBindsAsClientButNotAsServerOnTheSameMapper() throws Exception {
         var mapper = new ProtoMapper(schema());
-        var failure = assertThrows(IllegalArgumentException.class, () -> mapper.createClient(InvalidNumbers.class, channel));
-        assertTrue(failure.getMessage(), failure.getMessage().contains("incompatible response"));
-        SharedNumbers client = mapper.createClient(SharedNumbers.class, channel);
-        assertCalls(client::format);
-        assertCalls(mapper.createClient(Numbers.class, channel));
+        SharedSubset server = (request, responses) -> responses.onCompleted();
+        SharedSubset client = mapper.createClient(SharedSubset.class, channel);
+
+        var failure = assertThrows(IllegalArgumentException.class, () -> mapper.createBindableService(server));
+        assertTrue(
+                failure.getMessage(),
+                failure.getMessage().contains("no Java method mapped to protobuf descriptor example.Numbers.Other")
+        );
+
+        assertCalls(client);
+        assertCalls(mapper.createClient(SharedSubset.class, channel));
     }
 
     private static ProtoSchema schema() throws Exception {
@@ -129,6 +135,16 @@ public class ProtoMapperClientTest {
         return ProtoSchema.from(FileDescriptor.buildFrom(file.build(), new FileDescriptor[] {WrappersProto.getDescriptor()}));
     }
 
+    @Test
+    public void validatesOnlyDeclaredRpcsAndRecoversAfterFailedBinding() throws Exception {
+        var mapper = new ProtoMapper(schema());
+        var failure = assertThrows(IllegalArgumentException.class, () -> mapper.createClient(InvalidNumbers.class, channel));
+        assertTrue(failure.getMessage(), failure.getMessage().contains("incompatible response"));
+        SharedNumbers client = mapper.createClient(SharedNumbers.class, channel);
+        assertCalls(client::format);
+        assertCalls(mapper.createClient(Numbers.class, channel));
+    }
+
     private interface FormatOperation<T> {
         @GrpcMethod(name = "Format")
         void render(T request, StreamObserver<StringResponse> responses);
@@ -136,6 +152,10 @@ public class ProtoMapperClientTest {
 
     @GrpcClient(name = "example.Numbers")
     private interface Numbers extends FormatOperation<IntegerRequest> {
+    }
+
+    @GrpcService(name = "example.Numbers")
+    private interface SharedSubset extends FormatOperation<IntegerRequest> {
     }
 
     @GrpcClient(name = "example.Numbers")

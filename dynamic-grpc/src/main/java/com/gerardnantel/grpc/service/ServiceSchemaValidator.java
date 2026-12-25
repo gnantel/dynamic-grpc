@@ -34,7 +34,7 @@ final class ServiceSchemaValidator {
         }
     }
 
-    void validateServiceMappings(MessageMetadataRegistry messageMetadataRegistry) {
-        validatorFactory.create(javaService, protobufService, messageMetadataRegistry).validate();
+    ServiceValidator forMessages(MessageMetadataRegistry messageMetadataRegistry) {
+        return validatorFactory.create(javaService, protobufService, messageMetadataRegistry);
     }
 }

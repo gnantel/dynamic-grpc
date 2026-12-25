@@ -13,13 +13,11 @@ import org.apache.commons.lang3.StringUtils;
  */
 public class ServiceMetadata {
     private final Class<?> type;
-    private final boolean client;
     private final String name;
     private final List<MethodMetadata> methods = new ArrayList<>();
 
-    private ServiceMetadata(Class<?> type, boolean client, String configuredName) {
+    private ServiceMetadata(Class<?> type, String configuredName) {
         this.type = type;
-        this.client = client;
         name = StringUtils.defaultIfBlank(configuredName, StringUtils.capitalize(type.getName()));
     }
 
@@ -28,19 +26,11 @@ public class ServiceMetadata {
         if (annotation == null) {
             throw new IllegalArgumentException("Service class has no GrpcService annotation");
         }
-        return new ServiceMetadata(serviceType, false, annotation.name());
+        return new ServiceMetadata(serviceType, annotation.name());
     }
 
     static ServiceMetadata forClient(Class<?> type, String configuredName) {
-        return new ServiceMetadata(type, true, configuredName);
-    }
-
-    boolean isClient() {
-        return client;
-    }
-
-    boolean isServer() {
-        return !isClient();
+        return new ServiceMetadata(type, configuredName);
     }
 
     void addMethod(MethodMetadata method) {

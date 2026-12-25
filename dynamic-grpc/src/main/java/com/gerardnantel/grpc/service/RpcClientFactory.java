@@ -18,7 +18,7 @@ public final class RpcClientFactory {
     public <Client> Client create(Class<Client> type, Channel channel) {
         ClientContractValidator.validate(type);
         ServiceMetadata service = ServiceMetadata.forClient(type, serviceName(type));
-        RpcContract contract = contractFactory.create(service);
+        RpcContract contract = contractFactory.createClientContract(service);
         return createProxy(type, channel, contract);
     }
 
