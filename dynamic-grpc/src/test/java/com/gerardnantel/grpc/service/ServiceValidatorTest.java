@@ -34,7 +34,7 @@ public class ServiceValidatorTest {
         when(methodValidatorFactory.create(same(javaMethod), same(protobufMethod), any(ServiceValidation.class)))
                 .thenReturn(methodValidator);
 
-        new ServiceValidator(javaService, protobufService, methodValidatorFactory).validate();
+        new ServiceValidator(javaService, protobufService, methodValidatorFactory).validateCompleteService();
 
         verify(methodValidatorFactory).create(same(javaMethod), same(protobufMethod), any(ServiceValidation.class));
         verify(methodValidator).validate();

@@ -24,12 +24,10 @@ final class ServiceValidator {
         validation = new ServiceValidation(javaService, protobufService);
     }
 
-    void validate() {
+    void validateCompleteService() {
         Map<String, List<MethodMetadata>> javaMethodsByRpcName = javaService.methodsByRpcName();
         validateJavaMethods(javaMethodsByRpcName);
-        if (javaService.isServer()) {
-            reportUnmappedProtobufMethods(javaMethodsByRpcName);
-        }
+        reportUnmappedProtobufMethods(javaMethodsByRpcName);
         validation.throwIfInvalid();
     }
 
@@ -86,12 +84,21 @@ final class ServiceValidator {
 
     private void reportUnmappedProtobufMethods(Map<String, List<MethodMetadata>> javaMethodsByRpcName) {
         for (MethodDescriptor protobufMethod : validation.protobufService().getMethods()) {
-            if (!javaMethodsByRpcName.containsKey(protobufMethod.getName())) {
+            if (isUnmapped(protobufMethod, javaMethodsByRpcName)) {
                 validation.addMismatch(
                         validation.javaServiceLocation() + " has no Java method mapped to protobuf descriptor "
                                 + protobufMethod.getFullName()
                 );
             }
         }
+    }
+
+    private static boolean isUnmapped(MethodDescriptor method, Map<String, List<MethodMetadata>> methodsByName) {
+        return !methodsByName.containsKey(method.getName());
+    }
+
+    void validateDeclaredMethods() {
+        validateJavaMethods(javaService.methodsByRpcName());
+        validation.throwIfInvalid();
     }
 }

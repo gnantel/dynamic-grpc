@@ -15,6 +15,7 @@ import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 /**
  * Prepares the wire contract from an annotated type without requiring a service implementation. Descriptors use the parsers and writers
@@ -45,15 +46,15 @@ public final class RpcContractFactory {
         this.schema = optionalSchema;
     }
 
-    RpcContract create(ServiceMetadata serviceMetadata) {
-        discoverMethods(serviceMetadata);
-        discoverAndValidateMessages(serviceMetadata);
-        return new RpcContract(serviceMetadata.getName(), createMethodDescriptors(serviceMetadata));
+    RpcContract createServerContract(ServiceMetadata service) {
+        discoverServerMethods(service);
+        MessageDiscoverySession messages = discoverAndValidateMessages(service, ServiceValidator::validateCompleteService);
+        return bind(service, messages);
     }
 
-    private static void discoverMethods(ServiceMetadata serviceMetadata) {
+    private static void discoverServerMethods(ServiceMetadata serviceMetadata) {
         if (serviceMetadata.getType().isInterface()) {
-            InterfaceMethodDiscovery.discover(serviceMetadata);
+            new InterfaceMethodDiscovery(serviceMetadata).discoverServerMethods();
         } else {
             discoverClassMethods(serviceMetadata);
         }
@@ -70,23 +71,23 @@ public final class RpcContractFactory {
         }
     }
 
-    private void discoverAndValidateMessages(ServiceMetadata serviceMetadata) {
-        Optional<ServiceSchemaValidator> validator = schema.map(descriptors -> new ServiceSchemaValidator(serviceMetadata, descriptors));
+    private MessageDiscoverySession discoverAndValidateMessages(ServiceMetadata service, Consumer<ServiceValidator> validateSchema) {
+        Optional<ServiceSchemaValidator> validator = schema.map(descriptors -> new ServiceSchemaValidator(service, descriptors));
         MessageDiscoverySession discoverySession = new MessageDiscoverySession(
                 messageMetadataRegistry,
                 messageParserRegistryPopulator,
                 messageWriterRegistryPopulator,
                 fieldDiscovery,
-                serviceMetadata
+                service
         );
-        validator.ifPresentOrElse(
-                schemaValidator -> schemaValidator.validateServiceMappings(discoverySession.discoveredMetadataRegistry()),
-                discoverySession::validateRepeatedFields
-        );
-        if (serviceMetadata.isClient()) {
-            discoverySession.validateClientMessages(serviceMetadata);
-        }
-        discoverySession.commit();
+        validator.map(schemaValidator -> schemaValidator.forMessages(discoverySession.discoveredMetadataRegistry()))
+                .ifPresentOrElse(validateSchema, discoverySession::validateRepeatedFields);
+        return discoverySession;
+    }
+
+    private RpcContract bind(ServiceMetadata service, MessageDiscoverySession messages) {
+        messages.commit();
+        return new RpcContract(service.getName(), createMethodDescriptors(service));
     }
 
     private Map<MethodMetadata, MethodDescriptor<?, ?>> createMethodDescriptors(ServiceMetadata service) {
@@ -105,5 +106,12 @@ public final class RpcContractFactory {
                 .setRequestMarshaller(messageMarshallerFactory.create(method.getRequestType()))
                 .setResponseMarshaller(messageMarshallerFactory.create(method.getResponseType()))
                 .build();
+    }
+
+    RpcContract createClientContract(ServiceMetadata service) {
+        new InterfaceMethodDiscovery(service).discoverClientMethods();
+        MessageDiscoverySession messages = discoverAndValidateMessages(service, ServiceValidator::validateDeclaredMethods);
+        messages.validateClientMessages(service);
+        return bind(service, messages);
     }
 }
