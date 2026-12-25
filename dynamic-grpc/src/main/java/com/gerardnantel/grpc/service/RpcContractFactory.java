@@ -45,10 +45,6 @@ public final class RpcContractFactory {
         this.schema = optionalSchema;
     }
 
-    RpcContract create(Class<?> serviceType) {
-        return create(new ServiceMetadata(serviceType));
-    }
-
     RpcContract create(ServiceMetadata serviceMetadata) {
         discoverMethods(serviceMetadata);
         discoverAndValidateMessages(serviceMetadata);

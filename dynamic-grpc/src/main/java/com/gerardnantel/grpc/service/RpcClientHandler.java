@@ -32,7 +32,7 @@ final class RpcClientHandler extends AbstractInvocationHandler {
                 byMethod.put(method, bridgeDescriptor(method, contract));
             }
         }
-        return Map.copyOf(byMethod);
+        return byMethod;
     }
 
     private static MethodDescriptor<?, ?> bridgeDescriptor(Method bridge, RpcContract contract) {

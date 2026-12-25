@@ -17,22 +17,18 @@ public class ServiceMetadata {
     private final String name;
     private final List<MethodMetadata> methods = new ArrayList<>();
 
-    ServiceMetadata(Class<?> type) {
-        this(type, false, getAnnotation(type).name());
-    }
-
     private ServiceMetadata(Class<?> type, boolean client, String configuredName) {
         this.type = type;
         this.client = client;
         name = StringUtils.defaultIfBlank(configuredName, StringUtils.capitalize(type.getName()));
     }
 
-    private static GrpcService getAnnotation(Class<?> serviceType) {
+    static ServiceMetadata forServer(Class<?> serviceType) {
         GrpcService annotation = serviceType.getAnnotation(GrpcService.class);
         if (annotation == null) {
             throw new IllegalArgumentException("Service class has no GrpcService annotation");
         }
-        return annotation;
+        return new ServiceMetadata(serviceType, false, annotation.name());
     }
 
     static ServiceMetadata forClient(Class<?> type, String configuredName) {
