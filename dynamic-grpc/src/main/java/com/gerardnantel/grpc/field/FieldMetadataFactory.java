@@ -22,6 +22,7 @@ import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.Map;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.reflect.TypeUtils;
 
 /**
  * Derives protobuf field metadata from reflected Java fields and mapping annotations.
@@ -55,8 +56,8 @@ public class FieldMetadataFactory {
         if (FieldMetadata.isRepeatedArrayType(field.getType())) {
             return ArrayElementTypeResolver.resolve(field, resolvedType, owner);
         }
-        if (Map.class.isAssignableFrom(field.getType()) && field.getAnnotatedType() instanceof AnnotatedParameterizedType mapType) {
-            return ParameterizedTypeResolver.resolveAs(owner, MapEntry.class, mapType);
+        if (Map.class.isAssignableFrom(field.getType())) {
+            return resolveMapEntry(field, owner, resolvedType);
         }
         return ParameterizedTypeResolver.resolveTypeWithScalarAnnotations(owner, field.getAnnotatedType(), resolvedType);
     }
@@ -73,6 +74,23 @@ public class FieldMetadataFactory {
             return collection.getAnnotatedActualTypeArguments()[0];
         }
         return null;
+    }
+
+    private static TypeToken<?> resolveMapEntry(Field field, TypeToken<?> owner, TypeToken<?> resolvedMapType) {
+        if (field.getAnnotatedType() instanceof AnnotatedParameterizedType mapType) {
+            return ParameterizedTypeResolver.resolveAs(owner, MapEntry.class, mapType);
+        }
+        if (resolvedMapType.getType() instanceof ParameterizedType) {
+            return resolveParameterizedMapEntry(resolvedMapType);
+        }
+        throw new IllegalArgumentException("Expected a parameterized map field: " + field);
+    }
+
+    private static TypeToken<?> resolveParameterizedMapEntry(TypeToken<?> resolvedMapType) {
+        Type[] arguments = Map.class.getTypeParameters();
+        Type key = resolvedMapType.resolveType(arguments[0]).getType();
+        Type value = resolvedMapType.resolveType(arguments[1]).getType();
+        return TypeToken.of(TypeUtils.parameterize(MapEntry.class, key, value));
     }
 
     private static ProtoBufType getFieldProtoBufType(Field field, Class<?> fieldClass) {

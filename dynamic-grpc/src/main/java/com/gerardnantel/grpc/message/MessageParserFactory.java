@@ -8,6 +8,7 @@ import com.gerardnantel.grpc.field.setter.IFieldSetter;
 import com.gerardnantel.grpc.utils.IIntegerKeyedCollection;
 import com.gerardnantel.grpc.utils.IntegerKeyedCollectionFactory;
 import com.google.protobuf.UnknownFieldSet;
+import com.google.common.reflect.TypeToken;
 import java.lang.reflect.Field;
 import java.util.function.Supplier;
 
@@ -42,7 +43,7 @@ public class MessageParserFactory {
     }
 
     private Supplier<IUnknownFieldParser> createPreservingParserSupplier(Field target) {
-        IFieldSetter<UnknownFieldSet> setter = fieldSetterFactory.create(target);
+        IFieldSetter<UnknownFieldSet> setter = fieldSetterFactory.create(target, TypeToken.of(UnknownFieldSet.class));
         return () -> IUnknownFieldParser.preserving(setter);
     }
 }

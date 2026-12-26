@@ -16,10 +16,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
-import java.util.LinkedList;
 import java.util.Set;
 import java.util.SortedSet;
-import java.util.SortedMap;
+import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CopyOnWriteArraySet;
 
 /** Provides collection and array declarations used by repeated-field schema validation tests. */
@@ -81,18 +81,16 @@ final class MessageSchemaCollectionFixture {
                 .build();
     }
 
-    /** Declares collection implementations incompatible with parser-created storage. */
     @ProtoMessage(url = "example.IncompatibleCollectionsMessage")
     @SuppressWarnings("UnusedVariable")
     static final class IncompatibleCollectionsMessage {
         @ProtoField(1)
-        private LinkedList<String> names;
+        private CopyOnWriteArrayList<String> names;
 
         @ProtoField(2)
-        private SortedMap<String, String> values;
+        private ConcurrentMap<String, String> values;
     }
 
-    /** Declares collection implementations that accept parser-created storage. */
     @ProtoMessage(url = "example.CompatibleCollectionsMessage")
     @SuppressWarnings("UnusedVariable")
     static final class CompatibleCollectionsMessage {

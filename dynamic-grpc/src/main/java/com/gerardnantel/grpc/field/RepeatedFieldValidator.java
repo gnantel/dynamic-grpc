@@ -4,8 +4,6 @@ import com.google.common.reflect.TypeToken;
 import java.lang.reflect.Field;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -22,26 +20,26 @@ public final class RepeatedFieldValidator {
     private RepeatedFieldValidator() {
     }
 
-    static void requireElementType(Field field, TypeToken<?> declaration) {
-        if (declaration.getType() instanceof ParameterizedType) {
+    static void requireElementType(Field field, TypeToken<?> resolvedFieldType) {
+        if (resolvedFieldType.getType() instanceof ParameterizedType) {
             return;
         }
-        validateAssignment(declaration, failOnMismatch(field));
+        validateAssignment(resolvedFieldType, failOnMismatch(field));
         throw invalidField(
                 field,
-                "declares raw repeated Java type " + declaration.getType().getTypeName()
+                "declares raw repeated Java type " + resolvedFieldType.getType().getTypeName()
                         + " whose element type cannot be determined; declare a parameterized "
-                        + collectionInterface(declaration.getRawType()).getName() + "<T> type"
+                        + collectionInterface(resolvedFieldType.getRawType()).getName() + "<T> type"
         );
     }
 
-    private static void validateAssignment(TypeToken<?> declaration, Consumer<String> report) {
-        Class<?> declaredType = declaration.getRawType();
+    private static void validateAssignment(TypeToken<?> resolvedFieldType, Consumer<String> report) {
+        Class<?> declaredType = resolvedFieldType.getRawType();
         Class<?> collectionType = collectionInterface(declaredType);
-        Class<?> implementation = collectionType == Set.class ? LinkedHashSet.class : ArrayList.class;
+        Class<?> implementation = CollectionImplementation.forFieldType(declaredType).implementationClass();
         if (!declaredType.isAssignableFrom(implementation)) {
             report.accept(
-                    "declares repeated Java type " + declaration.getType().getTypeName()
+                    "declares repeated Java type " + resolvedFieldType.getType().getTypeName()
                             + " which cannot accept parser-created " + implementation.getName()
                             + "; declare a compatible " + collectionType.getName() + " type"
             );
@@ -62,19 +60,19 @@ public final class RepeatedFieldValidator {
         return new IllegalArgumentException("Java field " + field.getDeclaringClass().getName() + "." + field.getName() + " " + detail);
     }
 
-    public static void validateWithoutSchema(FieldMetadata field, TypeToken<?> declaration) {
-        if (field.isRepeated() || FieldMetadata.isRepeatedCollectionType(declaration.getRawType())) {
-            validate(field, declaration, failOnMismatch(field.getField()));
+    public static void validateWithoutSchema(FieldMetadata field, TypeToken<?> resolvedFieldType) {
+        if (field.isRepeated() || FieldMetadata.isRepeatedCollectionType(resolvedFieldType.getRawType())) {
+            validate(field, resolvedFieldType, failOnMismatch(field.getField()));
         }
     }
 
-    public static void validate(FieldMetadata field, TypeToken<?> declaration, Consumer<String> report) {
+    public static void validate(FieldMetadata field, TypeToken<?> resolvedFieldType, Consumer<String> report) {
         if (!field.isRepeated()) {
-            report.accept(singularCollectionMessage(declaration.getType()));
+            report.accept(singularCollectionMessage(resolvedFieldType.getType()));
             return;
         }
         if (!field.isRepeatedArray()) {
-            validateAssignment(declaration, report);
+            validateAssignment(resolvedFieldType, report);
         }
         validateElement(field, report);
     }

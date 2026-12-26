@@ -5,6 +5,7 @@ import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
+import com.google.common.reflect.TypeToken;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -97,10 +98,10 @@ public class CollectionFieldSetterTest {
         assertTrue(message.immutableValues.add("mutable"));
     }
 
-    private static CollectionFieldSetter<String> setter(String fieldName) throws Exception {
+    private static IFieldSetter<String> setter(String fieldName) throws Exception {
         Field field = TestMessage.class.getDeclaredField(fieldName);
         field.setAccessible(true);
-        return new CollectionFieldSetter<>(field);
+        return new FieldSetterFactory().create(field, TypeToken.of(field.getGenericType()));
     }
 
     private static final class TestMessage {

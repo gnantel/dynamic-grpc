@@ -9,6 +9,7 @@
   <suppress files="ProtoMapperClientTest.java" checks="MissingJavadocType"/>
   <suppress files="RpcClientFactoryTest.java" checks="MissingJavadocType"/>
   <suppress files="WritableFieldsTest.java" checks="MissingJavadocType"/>
+  <suppress files="CollectionStorageTest.java" checks="MissingJavadocType"/>
   <suppress files="MessageMetadataRegistryTest.java" checks="MissingJavadocType"/>
   <suppress files="MapEnumMappingConflictFixture.java" checks="MissingJavadocType"/>
   <suppress files="SpringValidationEnumFixture.java" checks="MissingJavadocType"/>

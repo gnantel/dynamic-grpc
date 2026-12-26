@@ -1,6 +1,8 @@
 package com.gerardnantel.grpc.field.setter;
 
+import com.gerardnantel.grpc.field.CollectionImplementation;
 import com.gerardnantel.grpc.field.FieldMetadata;
+import com.google.common.reflect.TypeToken;
 import java.lang.reflect.Field;
 import java.util.Map;
 
@@ -10,18 +12,14 @@ import java.util.Map;
  */
 public class FieldSetterFactory {
     @SuppressWarnings("unchecked")
-    public <FieldType> IFieldSetter<FieldType> create(Field field) {
+    public <FieldType> IFieldSetter<FieldType> create(Field field, TypeToken<?> resolvedFieldType) {
         Class<?> rawFieldType = field.getType();
         if (FieldMetadata.isRepeatedCollectionType(rawFieldType)) {
-            return new CollectionFieldSetter<>(field);
+            return new CollectionFieldSetter<>(field, CollectionImplementation.forFieldType(resolvedFieldType.getRawType()));
         }
         if (Map.class.isAssignableFrom(rawFieldType)) {
-            return (IFieldSetter<FieldType>) newMapFieldSetter(field);
+            return (IFieldSetter<FieldType>) new MapFieldSetter<>(field, resolvedFieldType);
         }
         return new DefaultFieldSetter<>(field);
-    }
-
-    private <KeyType, ValueType> MapFieldSetter<KeyType, ValueType> newMapFieldSetter(Field field) {
-        return new MapFieldSetter<>(field);
     }
 }

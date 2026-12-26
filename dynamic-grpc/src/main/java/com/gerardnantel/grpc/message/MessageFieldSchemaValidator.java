@@ -48,7 +48,7 @@ final class MessageFieldSchemaValidator {
             return;
         }
         if (javaField().isMap()) {
-            DecodedMessageValidator.mapAssignmentMismatch(resolvedFieldType).ifPresent(fieldValidation::addMismatch);
+            MapFieldValidator.validateAssignment(resolvedFieldType, fieldValidation::addMismatch);
             validateMapComponentTypes(resolvedFieldType);
             return;
         }

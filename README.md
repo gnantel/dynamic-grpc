@@ -164,10 +164,22 @@ array. Serialization reads elements in array index order. An absent repeated
 field leaves the Java field at its default, normally `null`; `null` and empty
 arrays both serialize without field values.
 
-Decoded list and map declarations must accept `ArrayList` and `HashMap`,
-respectively. For example, `SortedMap` is rejected at binding even if the
-field normally starts with a `TreeMap`. Binding does not run constructors to
-inspect initializers.
+When a field needs mutable storage, the parser uses its resolved declaration:
+
+| Java declaration | Parser-created storage | Order |
+| --- | --- | --- |
+| `List`, `ArrayList` | `ArrayList` | Wire order, including duplicates |
+| `LinkedList` | `LinkedList` | Wire order, including duplicates |
+| `Map`, `HashMap` | `HashMap` | Unspecified |
+| `LinkedHashMap` | `LinkedHashMap` | First insertion of each key |
+| `SortedMap`, `NavigableMap`, `TreeMap` | `TreeMap` | Natural Java key order |
+
+Sorted maps require `String`, `Boolean`, `Integer` or `Long` keys, including
+the corresponding protobuf integer encodings. An initialized sorted map
+retains its comparator, even when copied. Keys must be mutually comparable;
+do not use null keys. Omitted wire keys use the protobuf default (`""`,
+`false` or zero). Concurrent maps and incompatible declarations fail at
+binding, before any initializer runs.
 
 Decoding appends to existing lists and puts entries into existing maps,
 replacing values for matching keys. Mutable initializers keep their identity.
