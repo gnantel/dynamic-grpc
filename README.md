@@ -84,6 +84,10 @@ public class Greeting {
 ```
 
 The mapper reads and writes fields reflectively, including private fields.
+When binding a server request or client response, it checks that mapped fields
+can be assigned, including fields of nested messages. Static or final fields
+are rejected, even if a final collection has a mutable initializer. Final
+fields are allowed when only serializing a client request or server response.
 `@ProtoMessage(url = "...")` can provide the type name used after the standard
 `type.googleapis.com/` prefix. A value already beginning with that exact
 prefix is retained; every other value receives the prefix. When `url` is
@@ -159,6 +163,19 @@ Parsing preserves wire order and duplicates, then assigns one fixed-length
 array. Serialization reads elements in array index order. An absent repeated
 field leaves the Java field at its default, normally `null`; `null` and empty
 arrays both serialize without field values.
+
+Decoded list and map declarations must accept `ArrayList` and `HashMap`,
+respectively. For example, `SortedMap` is rejected at binding even if the
+field normally starts with a `TreeMap`. Binding does not run constructors to
+inspect initializers.
+
+Decoding appends to existing lists and puts entries into existing maps,
+replacing values for matching keys. Mutable initializers keep their identity.
+If `add` or `put` throws `UnsupportedOperationException`, the parser copies
+the contents into mutable storage on that message and retries once. For
+example, `List.of(10)` followed by wire values `20, 30` becomes `[10, 20, 30]`.
+Absent fields and empty packed blocks leave initializers untouched. Custom
+collections that mutate before throwing are not supported.
 
 Repeated sets parse into mutable `LinkedHashSet` instances. The first occurrence
 of each value determines iteration order, later equal values are discarded, and

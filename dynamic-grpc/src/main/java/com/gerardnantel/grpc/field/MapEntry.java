@@ -7,15 +7,10 @@ import com.gerardnantel.grpc.ProtoField;
  */
 public class MapEntry<KeyType, ValueType> {
     @ProtoField(1)
-    private final KeyType key;
+    private KeyType key;
 
     @ProtoField(2)
-    private final ValueType value;
-
-    public MapEntry() {
-        this.key = null;
-        this.value = null;
-    }
+    private ValueType value;
 
     public KeyType getKey() {
         return key;

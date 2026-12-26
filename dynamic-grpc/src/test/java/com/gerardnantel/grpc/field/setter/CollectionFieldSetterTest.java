@@ -29,6 +29,34 @@ public class CollectionFieldSetterTest {
     }
 
     @Test
+    public void reusesOneSetterAcrossMutableAndImmutableInitializersInBothOrders() throws Exception {
+        var setter = setter("alternatingValues");
+        var first = new TestMessage();
+        var second = new TestMessage();
+        var third = new TestMessage();
+        List<String> firstList = new ArrayList<>(List.of("first"));
+        List<String> secondList = List.of("second");
+        List<String> thirdList = new ArrayList<>(List.of("third"));
+        first.alternatingValues = firstList;
+        second.alternatingValues = secondList;
+        third.alternatingValues = thirdList;
+
+        setter.set(first, "a");
+        setter.set(second, "b");
+        List<String> replacement = second.alternatingValues;
+        setter.set(third, "c");
+        setter.set(second, "d");
+
+        assertSame(firstList, first.alternatingValues);
+        assertEquals(List.of("first", "a"), firstList);
+        assertNotSame(secondList, replacement);
+        assertSame(replacement, second.alternatingValues);
+        assertEquals(List.of("second", "b", "d"), replacement);
+        assertSame(thirdList, third.alternatingValues);
+        assertEquals(List.of("third", "c"), thirdList);
+    }
+
+    @Test
     public void preservesExistingLinkedHashSetIdentity() throws Exception {
         TestMessage message = new TestMessage();
         Set<String> originalValues = message.linkedValues;
@@ -76,6 +104,7 @@ public class CollectionFieldSetterTest {
     }
 
     private static final class TestMessage {
+        private List<String> alternatingValues;
         private final List<String> values = new ExistingList();
         private Set<String> linkedValues = new LinkedHashSet<>(List.of("initial"));
         private Set<String> hashValues = new HashSet<>(List.of("first", "second"));

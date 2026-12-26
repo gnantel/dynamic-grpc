@@ -7,38 +7,34 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * Appends decoded elements to Java lists and sets. Lists keep their existing implementation. Sets need insertion order and mutability, so
- * the first element triggers a copy only if the initializer did not already provide a LinkedHashSet.
+ * Retains mutable lists and LinkedHashSet instances. Other sets need a copy to preserve insertion order as elements arrive.
  */
-final class CollectionFieldSetter<ElementType> implements IFieldSetter<ElementType> {
-    private final Field field;
+final class CollectionFieldSetter<ElementType> extends ContainerFieldSetter<Collection<ElementType>, ElementType> {
     private final boolean setField;
 
     CollectionFieldSetter(Field field) {
-        this.field = field;
+        super(field);
         setField = Set.class.isAssignableFrom(field.getType());
     }
 
     @Override
-    public <MessageType> void set(MessageType message, ElementType value) {
-        try {
-            valuesForAppend(message).add(value);
-        } catch (IllegalAccessException exception) {
-            throw new IllegalStateException(exception);
+    Collection<ElementType> storageFor(Collection<ElementType> original) {
+        if (original == null) {
+            return setField ? new LinkedHashSet<>() : new ArrayList<>();
         }
+        if (setField && !(original instanceof LinkedHashSet<?>)) {
+            return mutableCopy(original);
+        }
+        return original;
     }
 
-    @SuppressWarnings("unchecked")
-    private Collection<ElementType> valuesForAppend(Object message) throws IllegalAccessException {
-        Collection<ElementType> values = (Collection<ElementType>) field.get(message);
-        if (values == null) {
-            values = setField ? new LinkedHashSet<>() : new ArrayList<>();
-        } else if (setField && !(values instanceof LinkedHashSet<?>)) {
-            values = new LinkedHashSet<>(values);
-        } else {
-            return values;
-        }
-        field.set(message, values);
-        return values;
+    @Override
+    void add(Collection<ElementType> target, ElementType element) {
+        target.add(element);
+    }
+
+    @Override
+    Collection<ElementType> mutableCopy(Collection<ElementType> original) {
+        return setField ? new LinkedHashSet<>(original) : new ArrayList<>(original);
     }
 }

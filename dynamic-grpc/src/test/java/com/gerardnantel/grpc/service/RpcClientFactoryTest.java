@@ -83,7 +83,7 @@ public class RpcClientFactoryTest {
         assertRejected(WildcardOwner.class, "@ProtoMessage");
         assertRejected(NestedWildcard.class, "Unresolved client message");
         assertRejected(RecordResponse.class, "record components");
-        assertRejected(StaticResponse.class, "static response field");
+        assertRejected(StaticResponse.class, "static field");
     }
 
     @Test
