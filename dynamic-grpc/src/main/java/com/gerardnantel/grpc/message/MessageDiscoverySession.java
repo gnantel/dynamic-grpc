@@ -46,6 +46,11 @@ public final class MessageDiscoverySession {
         }
     }
 
+    public void validateServerRequests(ServiceMetadata service) {
+        MessageGraph graph = new MessageGraph(discoveredMetadataRegistry);
+        service.getMethods().forEach(method -> graph.visit(method.getRequestType(), DecodedMessageValidator::validate));
+    }
+
     public void validateClientMessages(ServiceMetadata service) {
         new ClientMessageValidator(discoveredMetadataRegistry).validate(service);
     }

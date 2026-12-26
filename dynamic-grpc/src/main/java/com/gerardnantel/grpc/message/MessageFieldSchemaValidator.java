@@ -7,7 +7,6 @@ import com.google.common.base.Ascii;
 import com.google.common.reflect.TypeToken;
 import com.google.protobuf.Descriptors.FieldDescriptor;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -49,7 +48,7 @@ final class MessageFieldSchemaValidator {
             return;
         }
         if (javaField().isMap()) {
-            validateMapAssignment(resolvedFieldType);
+            DecodedMessageValidator.mapAssignmentMismatch(resolvedFieldType).ifPresent(fieldValidation::addMismatch);
             validateMapComponentTypes(resolvedFieldType);
             return;
         }
@@ -76,17 +75,6 @@ final class MessageFieldSchemaValidator {
                 "has unsupported Java collection type "
                         + resolvedFieldType.getType().getTypeName()
                         + "; repeated fields require java.util.List or java.util.Set and maps require java.util.Map"
-        );
-    }
-
-    private void validateMapAssignment(TypeToken<?> resolvedFieldType) {
-        if (resolvedFieldType.getRawType().isAssignableFrom(HashMap.class)) {
-            return;
-        }
-        fieldValidation.addMismatch(
-                "declares map Java type "
-                        + resolvedFieldType.getType().getTypeName() + " which cannot accept parser-created "
-                        + HashMap.class.getName() + "; declare a compatible " + Map.class.getName() + " type"
         );
     }
 

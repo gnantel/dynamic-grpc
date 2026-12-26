@@ -49,6 +49,7 @@ public final class RpcContractFactory {
     RpcContract createServerContract(ServiceMetadata service) {
         discoverServerMethods(service);
         MessageDiscoverySession messages = discoverAndValidateMessages(service, ServiceValidator::validateCompleteService);
+        messages.validateServerRequests(service);
         return bind(service, messages);
     }
 

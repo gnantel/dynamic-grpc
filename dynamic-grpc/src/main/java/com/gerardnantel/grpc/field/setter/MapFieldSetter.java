@@ -6,27 +6,25 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Adds decoded protobuf map entries to Java map fields.
+ * Adds decoded entries to initialized maps or to parser-owned storage when the original map is absent or immutable.
  */
-class MapFieldSetter<KeyType, ValueType> implements IFieldSetter<MapEntry<KeyType, ValueType>> {
-    private final Field field;
-
+final class MapFieldSetter<K, V> extends ContainerFieldSetter<Map<K, V>, MapEntry<K, V>> {
     MapFieldSetter(Field field) {
-        this.field = field;
+        super(field);
     }
 
     @Override
-    @SuppressWarnings("unchecked")
-    public <MessageType> void set(MessageType message, MapEntry<KeyType, ValueType> mapEntry) {
-        try {
-            Map<KeyType, ValueType> map = (Map<KeyType, ValueType>) field.get(message);
-            if (map == null) {
-                map = new HashMap<>();
-                field.set(message, map);
-            }
-            map.put(mapEntry.getKey(), mapEntry.getValue());
-        } catch (IllegalAccessException e) {
-            throw new IllegalStateException(e);
-        }
+    Map<K, V> storageFor(Map<K, V> original) {
+        return original == null ? new HashMap<>() : original;
+    }
+
+    @Override
+    void add(Map<K, V> target, MapEntry<K, V> entry) {
+        target.put(entry.getKey(), entry.getValue());
+    }
+
+    @Override
+    Map<K, V> mutableCopy(Map<K, V> original) {
+        return new HashMap<>(original);
     }
 }
