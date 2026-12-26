@@ -1,13 +1,12 @@
 package com.gerardnantel.grpc.service;
 
 import com.gerardnantel.grpc.GrpcMethod;
-import com.gerardnantel.grpc.MethodType;
 import com.gerardnantel.grpc.message.ClientMessageValidator;
 import io.grpc.stub.StreamObserver;
 import java.lang.reflect.Method;
 import org.apache.commons.lang3.Validate;
 
-/** Rejects methods that cannot be dispatched as unary observer calls before message discovery can change the mapper's registries. */
+/** Checks the client argument layout before shared method discovery resolves the request and response message types. */
 final class ClientContractValidator {
     private ClientContractValidator() {
     }
@@ -21,12 +20,22 @@ final class ClientContractValidator {
 
     static void validateMethod(Method method, GrpcMethod rpc) {
         Validate.isTrue(rpc != null, "Missing @GrpcMethod on %s", method);
-        Validate.isTrue(rpc.type() == MethodType.UNARY, "Only unary client calls are supported: %s", method);
-        Validate.isTrue(hasObserverSignature(method), "Expected void method(Request, StreamObserver<Response>): %s", method);
+        switch (rpc.type()) {
+            case UNARY, SERVER_STREAMING -> Validate.isTrue(
+                    hasResponseObserver(method, 2),
+                    "Expected void method(Request, StreamObserver<Response>): %s",
+                    method
+            );
+            case CLIENT_STREAMING, BIDI_STREAMING -> Validate.isTrue(
+                    hasResponseObserver(method, 1),
+                    "Expected StreamObserver<Request> method(StreamObserver<Response>): %s",
+                    method
+            );
+        }
     }
 
-    private static boolean hasObserverSignature(Method method) {
-        return method.getParameterCount() == 2 && method.getParameterTypes()[1] == StreamObserver.class;
+    private static boolean hasResponseObserver(Method method, int parameterCount) {
+        return method.getParameterCount() == parameterCount && method.getParameterTypes()[parameterCount - 1] == StreamObserver.class;
     }
 
     static void validateMessages(ServiceMetadata service) {

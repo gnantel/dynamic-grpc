@@ -50,15 +50,32 @@ final class RpcClientHandler extends AbstractInvocationHandler {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     protected Object handleInvocation(Object proxy, Method method, Object[] arguments) {
-        invokeUnary(descriptors.get(method), arguments);
-        return null;
+        MethodDescriptor<Object, Object> descriptor = (MethodDescriptor<Object, Object>) descriptors.get(method);
+        StreamObserver<Object> responses = (StreamObserver<Object>) arguments[arguments.length - 1];
+        Object request = descriptor.getType().clientSendsOneMessage() ? arguments[0] : null;
+        return invokeRpc(descriptor, request, responses);
     }
 
-    @SuppressWarnings("unchecked")
-    private <Request, Response> void invokeUnary(MethodDescriptor<Request, Response> descriptor, Object[] arguments) {
-        Request request = (Request) arguments[0];
-        StreamObserver<Response> responses = (StreamObserver<Response>) arguments[1];
-        ClientCalls.asyncUnaryCall(channel.newCall(descriptor, CallOptions.DEFAULT), request, responses);
+    private <Request, Response> StreamObserver<Request> invokeRpc(
+            MethodDescriptor<Request, Response> descriptor,
+            Request request,
+            StreamObserver<Response> responses
+    ) {
+        var call = channel.newCall(descriptor, CallOptions.DEFAULT);
+        return switch (descriptor.getType()) {
+            case UNARY -> {
+                ClientCalls.asyncUnaryCall(call, request, responses);
+                yield null;
+            }
+            case SERVER_STREAMING -> {
+                ClientCalls.asyncServerStreamingCall(call, request, responses);
+                yield null;
+            }
+            case CLIENT_STREAMING -> ClientCalls.asyncClientStreamingCall(call, responses);
+            case BIDI_STREAMING -> ClientCalls.asyncBidiStreamingCall(call, responses);
+            case UNKNOWN -> throw new IllegalArgumentException("Unknown RPC type for " + descriptor.getFullMethodName());
+        };
     }
 }

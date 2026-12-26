@@ -7,8 +7,7 @@ import com.gerardnantel.grpc.ProtoMessage;
 @ProtoMessage(url = "google.protobuf.StringValue")
 public class StreamResult {
     @ProtoField(1)
-    @SuppressWarnings("UnusedVariable")
-    private String value;
+    String value;
 
     public StreamResult() {
     }

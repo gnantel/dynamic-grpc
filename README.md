@@ -1,7 +1,7 @@
 # dynamic-grpc
 
 `dynamic-grpc` maps annotated Java types directly to protobuf messages,
-gRPC services and unary clients at runtime. It is an experimental proof of concept
+gRPC services and observer clients at runtime. It is an experimental proof of concept
 being modernized into a maintained library; it is not yet published as a
 release artifact.
 
@@ -366,7 +366,7 @@ The application owns the gRPC server lifecycle. The core library has no Spring
 runtime dependency, and this call path is verified by an executable test that
 starts and calls a Netty-backed service without a Spring application context.
 
-### Unary clients
+### Observer clients
 
 Declare an independent interface for the RPCs you need, or use a shared
 `@GrpcService` interface such as `GreetingContract` above. Use exactly one
@@ -375,12 +375,22 @@ of the two annotations. No server implementation or generated stub is needed.
 ```java
 import com.gerardnantel.grpc.GrpcClient;
 import com.gerardnantel.grpc.GrpcMethod;
+import com.gerardnantel.grpc.MethodType;
 import io.grpc.stub.StreamObserver;
 
 @GrpcClient(name = "example.GreetingService")
 public interface GreetingClient {
     @GrpcMethod
     void greet(Greeting request, StreamObserver<Greeting> responses);
+
+    @GrpcMethod(type = MethodType.SERVER_STREAMING)
+    void watch(Greeting request, StreamObserver<Greeting> responses);
+
+    @GrpcMethod(type = MethodType.CLIENT_STREAMING)
+    StreamObserver<Greeting> collect(StreamObserver<Greeting> responses);
+
+    @GrpcMethod(type = MethodType.BIDI_STREAMING)
+    StreamObserver<Greeting> chat(StreamObserver<Greeting> responses);
 }
 ```
 
@@ -392,14 +402,31 @@ client.greet(request, responses);
 ```
 
 Binding validates the interface without contacting the server. Each public
-instance method must declare a unary `@GrpcMethod` with the signature above
+instance method must declare an `@GrpcMethod` with the corresponding signature above
 and concrete `@ProtoMessage` types. By default `greet` calls `Greet`; use
 `@GrpcMethod(name = "...")` to override the RPC name. A `ProtoSchema` checks
 only the RPCs declared by the client, not every RPC offered by the server.
 
-Each call returns immediately. The observer receives the response followed
-by `onCompleted()`, or a gRPC failure through `onError()`. The application
-configures and owns the channel. Keep it open until calls finish and shut
+Each invocation starts an independent asynchronous call. Give each call a
+fresh response observer. `watch` can deliver zero or more replies. `collect`
+and `chat` return a request observer for sending messages on that call:
+
+```java
+StreamObserver<Greeting> requests = client.chat(chatResponses);
+requests.onNext(firstGreeting);
+requests.onNext(secondGreeting);
+requests.onCompleted();
+```
+
+`requests.onCompleted()` closes only the sending side. `collect` returns one
+reply after this half-close; `chat` can deliver replies between writes or
+after half-close. Serialize writes to each request observer and stop writing
+after completion or failure. To abort a request stream, call `requests.onError(cause)`.
+For explicit cancellation or flow control, pass a gRPC `ClientResponseObserver`
+and retain the `ClientCallStreamObserver` supplied to `beforeStart`.
+
+The response observer's `onCompleted()` or `onError()` ends the call.
+The application owns the channel; keep it open until calls finish and shut
 down any `ManagedChannel` you created when it is no longer needed.
 
 ### Optional schema validation
@@ -537,7 +564,7 @@ The current code and executable tests establish these limitations:
   [#55](https://github.com/gnantel/dynamic-grpc/issues/55).
 - Extension parsing always uses an empty extension registry. Configuration is
   tracked by [#56](https://github.com/gnantel/dynamic-grpc/issues/56).
-- Dynamic clients support unary observer methods only. See
+- Dynamic clients use observer signatures, not blocking or future-based methods. See
   [#59](https://github.com/gnantel/dynamic-grpc/issues/59).
 ## Roadmap
 

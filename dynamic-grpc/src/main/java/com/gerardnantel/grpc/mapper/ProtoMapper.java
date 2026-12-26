@@ -134,8 +134,9 @@ public final class ProtoMapper {
     }
 
     /**
-     * Binds a unary observer interface without making a call. The caller owns the channel and its lifetime. A supplied schema validates the
-     * declared RPCs without requiring the client to implement the entire service.
+     * Binds an observer interface without making a call. Each client-streaming or bidirectional call returns its own request observer. The
+     * caller owns the channel and its lifetime. A supplied schema validates the declared RPCs without requiring the client to implement the
+     * entire service.
      *
      * @param contract
      *            an {@code @GrpcClient} or shared {@code @GrpcService} interface
