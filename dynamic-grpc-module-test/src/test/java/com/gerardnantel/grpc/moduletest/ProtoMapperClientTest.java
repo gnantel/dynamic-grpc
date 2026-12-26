@@ -160,11 +160,25 @@ public class ProtoMapperClientTest {
         assertCalls(client);
     }
 
-    @GrpcClient(name = "example.Numbers")
-    private interface MixedNumbersClient extends FormatOperation<IntegerRequest>, BlockingOperation<IntegerRequest, StringResponse> {
+    @Test(timeout = 10000)
+    public void resolvesInheritedFutureReturnTypeWithSchema() throws Exception {
+        var client = new ProtoMapper(schema()).createClient(FutureNumbersClient.class, channel);
+        assertEquals("value=23", client.other(input(23)).get(5, TimeUnit.SECONDS).value);
+        assertCalls(client);
     }
 
-    private interface BlockingOperation<Request, Response> {
+    @GrpcClient(name = "example.Numbers")
+    private interface FutureNumbersClient
+            extends
+                FormatOperation<IntegerRequest>,
+                UnaryOperation<IntegerRequest, CompletableFuture<StringResponse>> {
+    }
+
+    @GrpcClient(name = "example.Numbers")
+    private interface MixedNumbersClient extends FormatOperation<IntegerRequest>, UnaryOperation<IntegerRequest, StringResponse> {
+    }
+
+    private interface UnaryOperation<Request, Response> {
         @GrpcMethod
         Response other(Request request);
     }

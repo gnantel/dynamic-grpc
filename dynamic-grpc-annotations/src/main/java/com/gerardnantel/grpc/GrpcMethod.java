@@ -14,8 +14,8 @@ import java.lang.annotation.Target;
  * must be mapped protobuf messages.
  *
  * <p>
- * Independent {@link GrpcClient} interfaces may instead take a single request and return the response for blocking unary calls or an
- * {@link java.util.Iterator} of responses for blocking server streams.
+ * Independent {@link GrpcClient} interfaces may instead take a single request and return the response directly or in a
+ * {@link java.util.concurrent.CompletableFuture} for unary calls, or an {@link java.util.Iterator} for blocking server streams.
  */
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
