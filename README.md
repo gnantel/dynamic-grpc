@@ -1,7 +1,7 @@
 # dynamic-grpc
 
 `dynamic-grpc` maps annotated Java types directly to protobuf messages,
-gRPC services and observer clients at runtime. It is an experimental proof of concept
+gRPC services and clients at runtime. It is an experimental proof of concept
 being modernized into a maintained library; it is not yet published as a
 release artifact.
 
@@ -429,6 +429,52 @@ The response observer's `onCompleted()` or `onError()` ends the call.
 The application owns the channel; keep it open until calls finish and shut
 down any `ManagedChannel` you created when it is no longer needed.
 
+### Blocking clients
+
+On an independent `@GrpcClient`, the Java signature selects the calling style.
+Use a single request parameter and return the response for unary calls or
+`java.util.Iterator<Response>` for server streams. Distinct RPCs can mix
+blocking and observer signatures. Shared `@GrpcService` interfaces still use
+observer signatures only.
+
+```java
+@GrpcClient(name = "example.GreetingService")
+public interface BlockingGreetingClient {
+    @GrpcMethod
+    Greeting greet(Greeting request);
+
+    @GrpcMethod(type = MethodType.SERVER_STREAMING)
+    java.util.Iterator<Greeting> watch(Greeting request);
+}
+```
+
+`greet` waits on the calling thread. `watch` starts the RPC immediately;
+`hasNext()` and `next()` wait for replies as needed. Consume the iterator on
+one thread. A failed RPC throws `io.grpc.StatusRuntimeException` on the unary
+call or during iteration, possibly after some replies have been delivered.
+
+An iterator has no `close()` method. If you may stop early, start the call
+inside a cancellable gRPC context. Closing the context cancels the unfinished
+stream without shutting down the shared channel:
+
+```java
+var client = mapper.createClient(BlockingGreetingClient.class, channel);
+try (var context = io.grpc.Context.current().withCancellation()) {
+    var replies = context.call(() -> client.watch(request));
+    if (replies.hasNext()) {
+        handleFirst(replies.next());
+    }
+}
+```
+
+Blocking calls work on Java 17. On Java 21 or later, the application can
+choose a virtual thread without changing the interface or the mapper:
+
+```java
+Thread worker = Thread.startVirtualThread(() -> handle(client.greet(request)));
+worker.join();
+```
+
 ### Optional schema validation
 
 Pass a `ProtoSchema` to `ProtoMapper` to validate annotated services before a
@@ -564,7 +610,8 @@ The current code and executable tests establish these limitations:
   [#55](https://github.com/gnantel/dynamic-grpc/issues/55).
 - Extension parsing always uses an empty extension registry. Configuration is
   tracked by [#56](https://github.com/gnantel/dynamic-grpc/issues/56).
-- Dynamic clients use observer signatures, not blocking or future-based methods. See
+- Client-streaming and bidirectional calls require observers. Future-based
+  methods are not supported. See
   [#59](https://github.com/gnantel/dynamic-grpc/issues/59).
 ## Roadmap
 

@@ -1,5 +1,6 @@
 package com.gerardnantel.grpc.test;
 
+import static com.gerardnantel.grpc.test.StreamNumber.number;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -110,12 +111,6 @@ class StreamingClientIntegrationTest {
         right.onNext(number(7));
         right.onCompleted();
         second.assertCompletedWith("10", "17");
-    }
-
-    private static StreamNumber number(int value) {
-        var request = new StreamNumber();
-        request.value = value;
-        return request;
     }
 
     @GrpcClient(name = "com.gerardnantel.Streaming")
