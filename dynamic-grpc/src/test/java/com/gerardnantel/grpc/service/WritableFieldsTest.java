@@ -25,7 +25,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.SortedMap;
+import java.util.concurrent.ConcurrentMap;
 import org.junit.Test;
 
 /** Exercises field assignment through bound RPC marshallers, including types first registered in the opposite direction. */
@@ -62,9 +62,9 @@ public class WritableFieldsTest {
         assertRejected(() -> mapper.createClient(NestedService.class, channel), "final field");
         NestedService nested = (request, responses) -> responses.onCompleted();
         assertRejected(() -> bind(mapper, nested), "final field");
-        SortedMapService sorted = (request, responses) -> responses.onCompleted();
-        assertRejected(() -> bind(mapper, sorted), "cannot accept parser-created java.util.HashMap");
-        assertRejected(() -> mapper.createClient(SortedMapService.class, channel), "cannot accept parser-created java.util.HashMap");
+        ConcurrentMapService concurrent = (request, responses) -> responses.onCompleted();
+        assertRejected(() -> bind(mapper, concurrent), "cannot accept parser-created java.util.HashMap");
+        assertRejected(() -> mapper.createClient(ConcurrentMapService.class, channel), "cannot accept parser-created java.util.HashMap");
         ContainersService valid = (request, responses) -> responses.onCompleted();
         MethodDescriptor<Containers, Containers> method = bind(mapper, valid);
         assertEquals(Map.of("x", 7, "y", 8, "seed", 1), method.parseRequest(populatedFields()).counts);
@@ -187,13 +187,13 @@ public class WritableFieldsTest {
     }
 
     @GrpcService
-    private interface SortedMapService extends Echo<SortedCounts, SortedCounts> {
+    private interface ConcurrentMapService extends Echo<ConcurrentCounts, ConcurrentCounts> {
     }
 
     @ProtoMessage
-    public static class SortedCounts {
+    public static class ConcurrentCounts {
         @ProtoField(2)
-        SortedMap<String, Integer> counts;
+        ConcurrentMap<String, Integer> counts;
     }
 
     @GrpcService

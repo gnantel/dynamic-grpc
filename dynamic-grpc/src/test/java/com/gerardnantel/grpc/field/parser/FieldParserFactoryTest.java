@@ -11,6 +11,7 @@ import com.gerardnantel.grpc.field.reader.FieldReaderFactory;
 import com.gerardnantel.grpc.field.reader.IFieldReader;
 import com.gerardnantel.grpc.field.setter.FieldSetterFactory;
 import com.gerardnantel.grpc.field.setter.IFieldSetter;
+import com.google.common.reflect.TypeToken;
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Set;
@@ -60,8 +61,9 @@ public class FieldParserFactoryTest {
     private IFieldParser parserFor(String fieldName, Class<?> effectiveRawType) throws Exception {
         FieldMetadata metadata = metadataFor(fieldName, effectiveRawType);
         when(fieldReaderFactory.create(metadata)).thenReturn((IFieldReader) fieldReader);
-        when(fieldSetterFactory.create(metadata.getField())).thenReturn((IFieldSetter) fieldSetter);
-        return factory.create(metadata);
+        var declaration = TypeToken.of(metadata.getField().getGenericType());
+        when(fieldSetterFactory.create(metadata.getField(), declaration)).thenReturn((IFieldSetter) fieldSetter);
+        return factory.create(metadata, declaration);
     }
 
     private FieldMetadata metadataFor(String fieldName, Class<?> effectiveRawType) throws Exception {

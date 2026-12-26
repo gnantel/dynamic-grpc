@@ -4,8 +4,6 @@ import com.google.common.reflect.TypeToken;
 import java.lang.reflect.Field;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -38,7 +36,7 @@ public final class RepeatedFieldValidator {
     private static void validateAssignment(TypeToken<?> declaration, Consumer<String> report) {
         Class<?> declaredType = declaration.getRawType();
         Class<?> collectionType = collectionInterface(declaredType);
-        Class<?> implementation = collectionType == Set.class ? LinkedHashSet.class : ArrayList.class;
+        Class<?> implementation = CollectionStorage.forType(declaredType).implementation();
         if (!declaredType.isAssignableFrom(implementation)) {
             report.accept(
                     "declares repeated Java type " + declaration.getType().getTypeName()

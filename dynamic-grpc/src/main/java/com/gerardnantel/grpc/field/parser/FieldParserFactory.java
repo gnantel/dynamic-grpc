@@ -5,6 +5,7 @@ import com.gerardnantel.grpc.field.reader.FieldReaderFactory;
 import com.gerardnantel.grpc.field.reader.IFieldReader;
 import com.gerardnantel.grpc.field.setter.FieldSetterFactory;
 import com.gerardnantel.grpc.field.setter.IFieldSetter;
+import com.google.common.reflect.TypeToken;
 
 /** Creates and composes field parsers from protobuf field metadata. */
 public class FieldParserFactory {
@@ -16,9 +17,9 @@ public class FieldParserFactory {
         this.fieldSetterFactory = fieldSetterFactory;
     }
 
-    public <FieldType> IFieldParser create(FieldMetadata field) {
+    public <FieldType> IFieldParser create(FieldMetadata field, TypeToken<?> declaration) {
         IFieldReader<FieldType> fieldReader = fieldReaderFactory.create(field);
-        IFieldSetter<FieldType> fieldSetter = fieldSetterFactory.create(field.getField());
+        IFieldSetter<FieldType> fieldSetter = fieldSetterFactory.create(field.getField(), declaration);
         IFieldParser fieldParser = createElementParser(field, fieldReader, fieldSetter);
         fieldParser = wrapWithAnyIfNecessary(field, fieldParser);
         if (isPackedRepeatedField(field)) {

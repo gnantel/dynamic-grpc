@@ -1,12 +1,9 @@
 package com.gerardnantel.grpc.message;
 
 import com.gerardnantel.grpc.field.FieldMetadata;
-import com.google.common.reflect.TypeToken;
+import com.gerardnantel.grpc.field.MapStorage;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
 
 /**
  * Decoded fields must accept assignment without relying on an application constructor to supply mutable storage. Reflectively writing a
@@ -38,19 +35,10 @@ final class DecodedMessageValidator {
     }
 
     private static void validateMap(MessageMetadata message, FieldMetadata field) {
-        var mismatch = mapAssignmentMismatch(message.resolveDeclaredFieldType(field));
+        var mismatch = MapStorage.assignmentMismatch(message.resolveDeclaredFieldType(field));
         if (mismatch.isPresent()) {
             throw new IllegalArgumentException("Java field " + field.getField() + " " + mismatch.get());
         }
     }
 
-    static Optional<String> mapAssignmentMismatch(TypeToken<?> declaration) {
-        if (declaration.getRawType().isAssignableFrom(HashMap.class)) {
-            return Optional.empty();
-        }
-        return Optional.of(
-                "declares map Java type " + declaration.getType().getTypeName() + " which cannot accept parser-created "
-                        + HashMap.class.getName() + "; declare a compatible " + Map.class.getName() + " type"
-        );
-    }
 }

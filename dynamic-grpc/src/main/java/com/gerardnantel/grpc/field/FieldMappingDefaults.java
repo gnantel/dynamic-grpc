@@ -7,6 +7,10 @@ import com.google.protobuf.ByteString;
  */
 public final class FieldMappingDefaults {
     private static final byte[] EMPTY_BYTES = new byte[] {};
+    private static final long DEFAULT_LONG = 0L;
+    private static final int DEFAULT_INT = 0;
+    private static final boolean DEFAULT_BOOL = false;
+    private static final String DEFAULT_STRING = "";
 
     private FieldMappingDefaults() {
     }
@@ -15,10 +19,10 @@ public final class FieldMappingDefaults {
         return switch (fieldMetadata.getProtoBufType()) {
             case Double -> 0.0;
             case Float -> 0.0f;
-            case Int64, UInt64, Fixed64, SFixed64, SInt64 -> 0L;
-            case Int32, UInt32, Fixed32, SFixed32, SInt32 -> 0;
-            case Bool -> false;
-            case String -> "";
+            case Int64, UInt64, Fixed64, SFixed64, SInt64 -> DEFAULT_LONG;
+            case Int32, UInt32, Fixed32, SFixed32, SInt32 -> DEFAULT_INT;
+            case Bool -> DEFAULT_BOOL;
+            case String -> DEFAULT_STRING;
             case Bytes -> bytesDefault(fieldMetadata);
             case Enum -> getEnumDefaultValue(fieldMetadata);
             case Message -> null;
@@ -39,5 +43,19 @@ public final class FieldMappingDefaults {
             return fieldMetadata.getEnumDefaultValue();
         }
         return null;
+    }
+
+    static Object mapKeyDefault(Class<?> type) {
+        var keyType = ScalarAnnotationTypeResolver.runtimeType(type);
+        if (keyType == Integer.class) {
+            return DEFAULT_INT;
+        }
+        if (keyType == Long.class) {
+            return DEFAULT_LONG;
+        }
+        if (keyType == Boolean.class) {
+            return DEFAULT_BOOL;
+        }
+        return keyType == String.class ? DEFAULT_STRING : null;
     }
 }

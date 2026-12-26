@@ -149,9 +149,9 @@ public class MessageSchemaValidatorMappingRulesTest {
                 collectionFile("IncompatibleCollectionsMessage"),
                 IncompatibleCollectionsMessage.class,
                 "example.IncompatibleCollectionsMessage",
-                "field 'names' (#1) declares repeated Java type java.util.LinkedList<java.lang.String>",
+                "field 'names' (#1) declares repeated Java type java.util.concurrent.CopyOnWriteArrayList<java.lang.String>",
                 "cannot accept parser-created java.util.ArrayList",
-                "field 'values' (#2) declares map Java type java.util.SortedMap<java.lang.String, java.lang.String>",
+                "field 'values' (#2) declares map Java type java.util.concurrent.ConcurrentMap<java.lang.String, java.lang.String>",
                 "cannot accept parser-created java.util.HashMap"
         );
     }
