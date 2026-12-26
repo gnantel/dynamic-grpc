@@ -17,9 +17,9 @@ public class FieldParserFactory {
         this.fieldSetterFactory = fieldSetterFactory;
     }
 
-    public <FieldType> IFieldParser create(FieldMetadata field, TypeToken<?> declaration) {
+    public <FieldType> IFieldParser create(FieldMetadata field, TypeToken<?> resolvedFieldType) {
         IFieldReader<FieldType> fieldReader = fieldReaderFactory.create(field);
-        IFieldSetter<FieldType> fieldSetter = fieldSetterFactory.create(field.getField(), declaration);
+        IFieldSetter<FieldType> fieldSetter = fieldSetterFactory.create(field.getField(), resolvedFieldType);
         IFieldParser fieldParser = createElementParser(field, fieldReader, fieldSetter);
         fieldParser = wrapWithAnyIfNecessary(field, fieldParser);
         if (isPackedRepeatedField(field)) {

@@ -1,7 +1,6 @@
 package com.gerardnantel.grpc.message;
 
 import com.gerardnantel.grpc.field.FieldMetadata;
-import com.gerardnantel.grpc.field.MapStorage;
 import com.gerardnantel.grpc.field.ProtoBufType;
 import com.gerardnantel.grpc.field.RepeatedFieldValidator;
 import com.google.common.base.Ascii;
@@ -49,7 +48,7 @@ final class MessageFieldSchemaValidator {
             return;
         }
         if (javaField().isMap()) {
-            MapStorage.assignmentMismatch(resolvedFieldType).ifPresent(fieldValidation::addMismatch);
+            MapFieldValidator.validateAssignment(resolvedFieldType, fieldValidation::addMismatch);
             validateMapComponentTypes(resolvedFieldType);
             return;
         }

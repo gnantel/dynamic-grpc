@@ -1,6 +1,6 @@
 package com.gerardnantel.grpc.field.setter;
 
-import com.gerardnantel.grpc.field.CollectionStorage;
+import com.gerardnantel.grpc.field.CollectionImplementation;
 import java.lang.reflect.Field;
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -9,19 +9,19 @@ import java.util.LinkedHashSet;
  * Retains mutable lists and LinkedHashSet instances. Other sets need a copy to preserve insertion order as elements arrive.
  */
 final class CollectionFieldSetter<ElementType> extends ContainerFieldSetter<Collection<ElementType>, ElementType> {
-    private final CollectionStorage storage;
+    private final CollectionImplementation implementation;
 
-    CollectionFieldSetter(Field field, CollectionStorage storage) {
+    CollectionFieldSetter(Field field, CollectionImplementation implementation) {
         super(field);
-        this.storage = storage;
+        this.implementation = implementation;
     }
 
     @Override
     Collection<ElementType> storageFor(Collection<ElementType> original) {
         if (original == null) {
-            return storage.create();
+            return implementation.createCollection();
         }
-        if (storage == CollectionStorage.ORDERED_SET && !(original instanceof LinkedHashSet<?>)) {
+        if (implementation == CollectionImplementation.LINKED_HASH_SET && !(original instanceof LinkedHashSet<?>)) {
             return mutableCopy(original);
         }
         return original;
@@ -29,7 +29,7 @@ final class CollectionFieldSetter<ElementType> extends ContainerFieldSetter<Coll
 
     @Override
     Collection<ElementType> mutableCopy(Collection<ElementType> original) {
-        Collection<ElementType> copy = storage.create();
+        Collection<ElementType> copy = implementation.createCollection();
         copy.addAll(original);
         return copy;
     }

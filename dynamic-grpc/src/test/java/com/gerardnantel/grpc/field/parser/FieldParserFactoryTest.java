@@ -61,9 +61,9 @@ public class FieldParserFactoryTest {
     private IFieldParser parserFor(String fieldName, Class<?> effectiveRawType) throws Exception {
         FieldMetadata metadata = metadataFor(fieldName, effectiveRawType);
         when(fieldReaderFactory.create(metadata)).thenReturn((IFieldReader) fieldReader);
-        var declaration = TypeToken.of(metadata.getField().getGenericType());
-        when(fieldSetterFactory.create(metadata.getField(), declaration)).thenReturn((IFieldSetter) fieldSetter);
-        return factory.create(metadata, declaration);
+        var resolvedFieldType = TypeToken.of(metadata.getField().getGenericType());
+        when(fieldSetterFactory.create(metadata.getField(), resolvedFieldType)).thenReturn((IFieldSetter) fieldSetter);
+        return factory.create(metadata, resolvedFieldType);
     }
 
     private FieldMetadata metadataFor(String fieldName, Class<?> effectiveRawType) throws Exception {

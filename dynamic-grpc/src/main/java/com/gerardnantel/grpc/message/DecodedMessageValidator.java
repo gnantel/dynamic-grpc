@@ -1,7 +1,6 @@
 package com.gerardnantel.grpc.message;
 
 import com.gerardnantel.grpc.field.FieldMetadata;
-import com.gerardnantel.grpc.field.MapStorage;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 
@@ -35,10 +34,8 @@ final class DecodedMessageValidator {
     }
 
     private static void validateMap(MessageMetadata message, FieldMetadata field) {
-        var mismatch = MapStorage.assignmentMismatch(message.resolveDeclaredFieldType(field));
-        if (mismatch.isPresent()) {
-            throw new IllegalArgumentException("Java field " + field.getField() + " " + mismatch.get());
-        }
+        MapFieldValidator.validateAssignment(message.resolveDeclaredFieldType(field), detail -> {
+            throw new IllegalArgumentException("Java field " + field.getField() + " " + detail);
+        });
     }
-
 }

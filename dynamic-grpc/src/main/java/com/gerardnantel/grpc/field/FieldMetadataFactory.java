@@ -76,20 +76,20 @@ public class FieldMetadataFactory {
         return null;
     }
 
-    private static TypeToken<?> resolveMapEntry(Field field, TypeToken<?> owner, TypeToken<?> declaration) {
+    private static TypeToken<?> resolveMapEntry(Field field, TypeToken<?> owner, TypeToken<?> resolvedMapType) {
         if (field.getAnnotatedType() instanceof AnnotatedParameterizedType mapType) {
             return ParameterizedTypeResolver.resolveAs(owner, MapEntry.class, mapType);
         }
-        if (declaration.getType() instanceof ParameterizedType) {
-            return resolveParameterizedMapEntry(declaration);
+        if (resolvedMapType.getType() instanceof ParameterizedType) {
+            return resolveParameterizedMapEntry(resolvedMapType);
         }
         throw new IllegalArgumentException("Expected a parameterized map field: " + field);
     }
 
-    private static TypeToken<?> resolveParameterizedMapEntry(TypeToken<?> declaration) {
+    private static TypeToken<?> resolveParameterizedMapEntry(TypeToken<?> resolvedMapType) {
         Type[] arguments = Map.class.getTypeParameters();
-        Type key = declaration.resolveType(arguments[0]).getType();
-        Type value = declaration.resolveType(arguments[1]).getType();
+        Type key = resolvedMapType.resolveType(arguments[0]).getType();
+        Type value = resolvedMapType.resolveType(arguments[1]).getType();
         return TypeToken.of(TypeUtils.parameterize(MapEntry.class, key, value));
     }
 

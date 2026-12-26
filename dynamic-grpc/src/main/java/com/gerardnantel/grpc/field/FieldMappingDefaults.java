@@ -1,6 +1,8 @@
 package com.gerardnantel.grpc.field;
 
+import com.google.common.reflect.TypeToken;
 import com.google.protobuf.ByteString;
+import java.util.Map;
 
 /**
  * Provides the Java default values used by protobuf field mapping.
@@ -45,8 +47,9 @@ public final class FieldMappingDefaults {
         return null;
     }
 
-    static Object mapKeyDefault(Class<?> type) {
-        var keyType = ScalarAnnotationTypeResolver.runtimeType(type);
+    public static Object mapKeyDefault(TypeToken<?> resolvedMapType) {
+        Class<?> declaredKeyType = resolvedMapType.resolveType(Map.class.getTypeParameters()[0]).getRawType();
+        var keyType = ScalarAnnotationTypeResolver.runtimeType(declaredKeyType);
         if (keyType == Integer.class) {
             return DEFAULT_INT;
         }

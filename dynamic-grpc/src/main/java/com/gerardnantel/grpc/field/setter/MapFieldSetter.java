@@ -1,7 +1,8 @@
 package com.gerardnantel.grpc.field.setter;
 
+import com.gerardnantel.grpc.field.FieldMappingDefaults;
 import com.gerardnantel.grpc.field.MapEntry;
-import com.gerardnantel.grpc.field.MapStorage;
+import com.gerardnantel.grpc.field.MapImplementation;
 import com.google.common.reflect.TypeToken;
 import java.lang.reflect.Field;
 import java.util.Map;
@@ -10,19 +11,19 @@ import java.util.Map;
  * Adds decoded entries to initialized maps or to parser-owned storage when the original map is absent or immutable.
  */
 final class MapFieldSetter<K, V> extends ContainerFieldSetter<Map<K, V>, MapEntry<K, V>> {
-    private final MapStorage storage;
+    private final MapImplementation implementation;
     private final K defaultKey;
 
     @SuppressWarnings("unchecked")
-    MapFieldSetter(Field field, TypeToken<?> declaration) {
+    MapFieldSetter(Field field, TypeToken<?> resolvedMapType) {
         super(field);
-        storage = MapStorage.forType(declaration.getRawType());
-        defaultKey = (K) MapStorage.defaultKey(declaration);
+        implementation = MapImplementation.forFieldType(resolvedMapType.getRawType());
+        defaultKey = (K) FieldMappingDefaults.mapKeyDefault(resolvedMapType);
     }
 
     @Override
     Map<K, V> storageFor(Map<K, V> original) {
-        return original == null ? storage.create() : original;
+        return original == null ? implementation.createMap() : original;
     }
 
     @Override
@@ -33,6 +34,6 @@ final class MapFieldSetter<K, V> extends ContainerFieldSetter<Map<K, V>, MapEntr
 
     @Override
     Map<K, V> mutableCopy(Map<K, V> original) {
-        return storage.copy(original);
+        return implementation.copyMap(original);
     }
 }
