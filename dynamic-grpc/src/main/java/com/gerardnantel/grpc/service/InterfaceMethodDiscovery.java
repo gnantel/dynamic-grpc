@@ -26,9 +26,7 @@ final class InterfaceMethodDiscovery {
 
     void discoverClientMethods() {
         for (Method method : instanceMethods()) {
-            GrpcMethod rpc = method.getAnnotation(GrpcMethod.class);
-            ClientContractValidator.validateMethod(method, rpc);
-            register(method, rpc);
+            register(ClientContractValidator.resolveMethod(service, method));
         }
         rejectDuplicateRpcNames();
         ClientContractValidator.validateMessages(service);
@@ -42,12 +40,13 @@ final class InterfaceMethodDiscovery {
         return method.isBridge() || Modifier.isStatic(method.getModifiers());
     }
 
-    private void register(Method method, GrpcMethod rpc) {
+    private void register(MethodMetadata metadata) {
+        Method method = metadata.getMethod();
         Method previous = declarations.put(signature(method), method);
         if (previous != null) {
             throw conflict(method.getName(), previous, method);
         }
-        service.addMethod(new MethodMetadata(method, service, rpc));
+        service.addMethod(metadata);
     }
 
     private Signature signature(Method method) {
@@ -73,7 +72,7 @@ final class InterfaceMethodDiscovery {
             GrpcMethod rpc = method.getAnnotation(GrpcMethod.class);
             if (rpc != null) {
                 method.setAccessible(true);
-                register(method, rpc);
+                register(new MethodMetadata(method, service, rpc));
             }
         }
         rejectDuplicateRpcNames();

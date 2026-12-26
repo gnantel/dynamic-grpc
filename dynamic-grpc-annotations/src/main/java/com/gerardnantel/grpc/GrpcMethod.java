@@ -9,9 +9,13 @@ import java.lang.annotation.Target;
  * Declares a Java method as a dynamically bound gRPC method.
  *
  * <p>
- * Unary and server-streaming methods accept a request followed by a response observer and return {@code void}. Client-streaming and
- * bidirectional-streaming methods accept a response observer and return a request observer. Request and response types must be mapped
- * protobuf messages.
+ * Observer-based unary and server-streaming methods accept a request followed by a response observer and return {@code void}.
+ * Client-streaming and bidirectional-streaming methods accept a response observer and return a request observer. Request and response types
+ * must be mapped protobuf messages.
+ *
+ * <p>
+ * Independent {@link GrpcClient} interfaces may instead take a single request and return the response for blocking unary calls or an
+ * {@link java.util.Iterator} of responses for blocking server streams.
  */
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)

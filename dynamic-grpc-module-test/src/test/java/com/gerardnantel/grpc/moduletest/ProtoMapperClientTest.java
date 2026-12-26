@@ -25,6 +25,7 @@ import io.grpc.Server;
 import io.grpc.ServerBuilder;
 import io.grpc.ServerServiceDefinition;
 import io.grpc.Status;
+import io.grpc.StatusRuntimeException;
 import io.grpc.protobuf.ProtoUtils;
 import io.grpc.stub.ServerCalls;
 import io.grpc.stub.StreamObserver;
@@ -51,6 +52,10 @@ public class ProtoMapperClientTest {
                 .build();
         var service = ServerServiceDefinition.builder("example.Numbers")
                 .addMethod(method, ServerCalls.asyncUnaryCall(ProtoMapperClientTest::format))
+                .addMethod(
+                        method.toBuilder().setFullMethodName("example.Numbers/Other").build(),
+                        ServerCalls.asyncUnaryCall(ProtoMapperClientTest::format)
+                )
                 .build();
         server = ServerBuilder.forPort(0).addService(service).build().start();
         channel = ManagedChannelBuilder.forAddress("localhost", server.getPort()).usePlaintext().build();
@@ -143,6 +148,25 @@ public class ProtoMapperClientTest {
         SharedNumbers client = mapper.createClient(SharedNumbers.class, channel);
         assertCalls(client::format);
         assertCalls(mapper.createClient(Numbers.class, channel));
+    }
+
+    @Test(timeout = 10000)
+    public void mixesBlockingAndObserverMethodsOnOneClient() throws Exception {
+        var client = new ProtoMapper(schema()).createClient(MixedNumbersClient.class, channel);
+        var failure = assertThrows(StatusRuntimeException.class, () -> client.other(input(-1)));
+        assertEquals(Status.Code.INVALID_ARGUMENT, failure.getStatus().getCode());
+        assertEquals("negative number", failure.getStatus().getDescription());
+        assertEquals("value=17", client.other(input(17)).value);
+        assertCalls(client);
+    }
+
+    @GrpcClient(name = "example.Numbers")
+    private interface MixedNumbersClient extends FormatOperation<IntegerRequest>, BlockingOperation<IntegerRequest, StringResponse> {
+    }
+
+    private interface BlockingOperation<Request, Response> {
+        @GrpcMethod
+        Response other(Request request);
     }
 
     private interface FormatOperation<T> {

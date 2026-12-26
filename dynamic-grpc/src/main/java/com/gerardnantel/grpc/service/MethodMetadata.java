@@ -22,13 +22,22 @@ public class MethodMetadata {
     private final Type responseType;
 
     MethodMetadata(Method method, ServiceMetadata serviceMetadata, GrpcMethod annotation) {
+        this(
+                method,
+                serviceMetadata,
+                annotation,
+                determineRequestType(method, annotation.type()),
+                determineResponseType(method, annotation.type())
+        );
+    }
+
+    MethodMetadata(Method method, ServiceMetadata serviceMetadata, GrpcMethod annotation, Type request, Type response) {
         this.method = method;
-        // TODO: Validate method metadata. Ensure that signature matches the expected for the method call callType.
         rpcName = determineRpcName(method, annotation);
         name = serviceMetadata.getName() + "/" + rpcName;
         callType = annotation.type();
-        requestType = resolveMessageType(serviceMetadata.getType(), determineRequestType(method, callType));
-        responseType = resolveMessageType(serviceMetadata.getType(), determineResponseType(method, callType));
+        requestType = resolveMessageType(serviceMetadata.getType(), request);
+        responseType = resolveMessageType(serviceMetadata.getType(), response);
     }
 
     static String determineRpcName(Method method, GrpcMethod annotation) {
