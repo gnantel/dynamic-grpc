@@ -134,9 +134,10 @@ public final class ProtoMapper {
     }
 
     /**
-     * Binds a client interface without making a call. Independent {@code @GrpcClient} interfaces can mix observer methods with blocking
-     * unary and server-streaming calls. Shared {@code @GrpcService} interfaces use observer signatures only. The caller owns the channel
-     * and its lifetime. A supplied schema validates the declared RPCs without requiring the client to implement the entire service.
+     * Binds a client interface without making a call. Independent {@code @GrpcClient} interfaces can mix observer methods, blocking unary
+     * and server-streaming calls, and unary {@link java.util.concurrent.CompletableFuture} methods. Cancelling the returned future cancels
+     * its RPC. Shared {@code @GrpcService} interfaces use observer signatures only. The caller owns the channel and its lifetime. A
+     * supplied schema validates the declared RPCs without requiring the client to implement the entire service.
      *
      * @param contract
      *            an {@code @GrpcClient} or shared {@code @GrpcService} interface

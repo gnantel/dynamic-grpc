@@ -10,6 +10,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.Iterator;
+import java.util.concurrent.CompletableFuture;
 import org.apache.commons.lang3.Validate;
 
 /** Resolves client signatures while keeping shared service interfaces callable by observer-based server implementations. */
@@ -27,36 +28,41 @@ final class ClientContractValidator {
     static MethodMetadata resolveMethod(ServiceMetadata service, Method method) {
         GrpcMethod rpc = method.getAnnotation(GrpcMethod.class);
         Validate.isTrue(rpc != null, "Missing @GrpcMethod on %s", method);
-        if (isBlocking(method, rpc.type())) {
-            return blockingMethod(service, method, rpc);
+        if (returnsResponse(method, rpc.type())) {
+            return responseReturningMethod(service, method, rpc);
         }
         validateObserverParameters(method, rpc);
         return new MethodMetadata(method, service, rpc);
     }
 
-    static boolean isBlocking(Method method, MethodType type) {
+    private static boolean returnsResponse(Method method, MethodType type) {
         return method.getParameterCount() == 1 && (type == MethodType.UNARY || type == MethodType.SERVER_STREAMING);
     }
 
-    private static MethodMetadata blockingMethod(ServiceMetadata service, Method method, GrpcMethod rpc) {
+    private static MethodMetadata responseReturningMethod(ServiceMetadata service, Method method, GrpcMethod rpc) {
         Validate.isTrue(
                 service.getType().isAnnotationPresent(GrpcClient.class),
                 "Shared services require a StreamObserver response parameter: %s",
                 method
         );
-        Type response = method.getGenericReturnType();
+        Type request = method.getGenericParameterTypes()[0];
+        var result = TypeToken.of(service.getType()).resolveType(method.getGenericReturnType());
         if (rpc.type() == MethodType.SERVER_STREAMING) {
-            response = iteratorElement(service, method);
+            Type response = wrappedResponse(result.getType(), Iterator.class, method);
+            return new MethodMetadata(method, CallStyle.BLOCKING, service, rpc, request, response);
         }
-        return new MethodMetadata(method, service, rpc, method.getGenericParameterTypes()[0], response);
+        if (result.getRawType() == CompletableFuture.class) {
+            Type response = wrappedResponse(result.getType(), CompletableFuture.class, method);
+            return new MethodMetadata(method, CallStyle.FUTURE, service, rpc, request, response);
+        }
+        return new MethodMetadata(method, CallStyle.BLOCKING, service, rpc, request, result.getType());
     }
 
-    private static Type iteratorElement(ServiceMetadata service, Method method) {
-        Type result = TypeToken.of(service.getType()).resolveType(method.getGenericReturnType()).getType();
-        if (result instanceof ParameterizedType iterator && iterator.getRawType() == Iterator.class) {
-            return iterator.getActualTypeArguments()[0];
+    private static Type wrappedResponse(Type result, Class<?> wrapper, Method method) {
+        if (result instanceof ParameterizedType parameterized && parameterized.getRawType() == wrapper) {
+            return parameterized.getActualTypeArguments()[0];
         }
-        throw new IllegalArgumentException("Expected Iterator<Response> for blocking server streaming: " + method);
+        throw new IllegalArgumentException("Expected " + wrapper.getSimpleName() + "<Response> on " + method);
     }
 
     private static void validateObserverParameters(Method method, GrpcMethod rpc) {

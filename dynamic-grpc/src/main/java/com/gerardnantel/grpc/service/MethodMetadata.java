@@ -15,6 +15,7 @@ import org.apache.commons.lang3.Validate;
  */
 public class MethodMetadata {
     private final Method method;
+    private final CallStyle callStyle;
     private final String name;
     private final String rpcName;
     private final MethodType callType;
@@ -24,6 +25,7 @@ public class MethodMetadata {
     MethodMetadata(Method method, ServiceMetadata serviceMetadata, GrpcMethod annotation) {
         this(
                 method,
+                CallStyle.OBSERVER,
                 serviceMetadata,
                 annotation,
                 determineRequestType(method, annotation.type()),
@@ -31,8 +33,16 @@ public class MethodMetadata {
         );
     }
 
-    MethodMetadata(Method method, ServiceMetadata serviceMetadata, GrpcMethod annotation, Type request, Type response) {
+    MethodMetadata(
+            Method method,
+            CallStyle callStyle,
+            ServiceMetadata serviceMetadata,
+            GrpcMethod annotation,
+            Type request,
+            Type response
+    ) {
         this.method = method;
+        this.callStyle = callStyle;
         rpcName = determineRpcName(method, annotation);
         name = serviceMetadata.getName() + "/" + rpcName;
         callType = annotation.type();
@@ -109,6 +119,10 @@ public class MethodMetadata {
 
     Method getMethod() {
         return method;
+    }
+
+    CallStyle getCallStyle() {
+        return callStyle;
     }
 
     String getName() {

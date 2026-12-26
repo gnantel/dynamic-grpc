@@ -475,6 +475,40 @@ Thread worker = Thread.startVirtualThread(() -> handle(client.greet(request)));
 worker.join();
 ```
 
+### Nonblocking unary clients
+
+An independent `@GrpcClient` can return `CompletableFuture<Response>` from a
+unary method. Declare the concrete response type, not a raw future, wildcard
+or `CompletionStage`. Other RPCs on the same interface can use blocking or
+observer signatures.
+
+```java
+import java.util.concurrent.CompletableFuture;
+
+@GrpcClient(name = "example.GreetingService")
+public interface AsyncGreetingClient {
+    @GrpcMethod
+    CompletableFuture<Greeting> greet(Greeting request);
+}
+```
+
+```java
+var client = mapper.createClient(AsyncGreetingClient.class, channel);
+var call = client.greet(request);
+var handled = call.thenAccept(this::handleGreeting);
+```
+
+The method starts the RPC without waiting for a reply. The future completes
+with the response only after the call succeeds. A gRPC error, including
+server-side cancellation, completes it exceptionally with the original
+`StatusRuntimeException`. `get()` and `join()` wrap that failure.
+
+To stop an outstanding RPC, cancel the **original** future with `call.cancel(false)`,
+not a dependent stage such as `handled`. Local cancellation yields
+`CancellationException` and leaves the channel and other calls open.
+Non-async continuations may run on the gRPC callback thread; use an async
+stage with your own executor for blocking work.
+
 ### Optional schema validation
 
 Pass a `ProtoSchema` to `ProtoMapper` to validate annotated services before a
@@ -610,8 +644,8 @@ The current code and executable tests establish these limitations:
   [#55](https://github.com/gnantel/dynamic-grpc/issues/55).
 - Extension parsing always uses an empty extension registry. Configuration is
   tracked by [#56](https://github.com/gnantel/dynamic-grpc/issues/56).
-- Client-streaming and bidirectional calls require observers. Future-based
-  methods are not supported. See
+- Client-streaming and bidirectional calls require observers. Futures are
+  supported only for unary calls. See
   [#59](https://github.com/gnantel/dynamic-grpc/issues/59).
 ## Roadmap
 

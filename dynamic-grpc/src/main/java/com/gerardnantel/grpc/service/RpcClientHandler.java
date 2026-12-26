@@ -10,6 +10,7 @@ import io.grpc.stub.StreamObserver;
 import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 
 /**
@@ -18,15 +19,15 @@ import java.util.function.Function;
  */
 final class RpcClientHandler extends AbstractInvocationHandler {
     private final Channel channel;
-    private final Map<Method, Function<Object[], Object>> calls;
+    private final Map<Method, Function<Object[], ?>> calls;
 
     RpcClientHandler(Channel channel, Class<?> type, RpcContract contract) {
         this.channel = channel;
         calls = indexMethods(type, contract);
     }
 
-    private Map<Method, Function<Object[], Object>> indexMethods(Class<?> type, RpcContract contract) {
-        Map<Method, Function<Object[], Object>> byMethod = new HashMap<>();
+    private Map<Method, Function<Object[], ?>> indexMethods(Class<?> type, RpcContract contract) {
+        Map<Method, Function<Object[], ?>> byMethod = new HashMap<>();
         contract.methods().forEach((method, descriptor) -> byMethod.put(method.getMethod(), bind(method, descriptor)));
         for (Method method : type.getMethods()) {
             if (method.isBridge()) {
@@ -37,12 +38,17 @@ final class RpcClientHandler extends AbstractInvocationHandler {
     }
 
     @SuppressWarnings("unchecked")
-    private Function<Object[], Object> bind(MethodMetadata method, MethodDescriptor<?, ?> descriptor) {
+    private Function<Object[], ?> bind(MethodMetadata method, MethodDescriptor<?, ?> descriptor) {
         var rpc = (MethodDescriptor<Object, Object>) descriptor;
-        if (ClientContractValidator.isBlocking(method.getMethod(), method.getCallType())) {
-            return bindBlocking(rpc);
-        }
-        return arguments -> invokeObserverRpc(rpc, arguments);
+        return switch (method.getCallStyle()) {
+            case FUTURE -> bindFuture(rpc);
+            case BLOCKING -> bindBlocking(rpc);
+            case OBSERVER -> arguments -> invokeObserverRpc(rpc, arguments);
+        };
+    }
+
+    private Function<Object[], CompletableFuture<Object>> bindFuture(MethodDescriptor<Object, Object> rpc) {
+        return arguments -> UnaryFutureCall.start(channel.newCall(rpc, CallOptions.DEFAULT), arguments[0]);
     }
 
     private Function<Object[], Object> bindBlocking(MethodDescriptor<Object, Object> rpc) {
