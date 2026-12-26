@@ -2,7 +2,6 @@ package com.gerardnantel.grpc.service;
 
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -10,7 +9,6 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import com.gerardnantel.grpc.GrpcClient;
 import com.gerardnantel.grpc.GrpcMethod;
 import com.gerardnantel.grpc.GrpcService;
-import com.gerardnantel.grpc.MethodType;
 import com.gerardnantel.grpc.ProtoField;
 import com.gerardnantel.grpc.ProtoMessage;
 import com.gerardnantel.grpc.mapper.ProtoMapper;
@@ -47,16 +45,13 @@ public class RpcClientFactoryTest {
     }
 
     private void assertRejected(Class<?> type, String detail) {
-        var failure = assertThrows(IllegalArgumentException.class, () -> mapper.createClient(type, channel));
-        assertTrue(failure.getMessage(), failure.getMessage().contains(detail));
-        verifyNoInteractions(channel);
+        ClientBindingAssertions.assertRejected(mapper, channel, type, detail);
     }
 
     @Test
     public void rejectsUnsupportedMethodsBeforeRegisteringMessages() {
         assertRejected(Empty.class, "No RPC");
         assertRejected(Unmapped.class, "Missing @GrpcMethod");
-        assertRejected(Streaming.class, "unary");
         assertRejected(ExtraArgument.class, "StreamObserver");
         assertRejected(Unresolved.class, "@ProtoMessage");
         assertRejected(InvalidMessage.class, "@ProtoMessage");
@@ -117,13 +112,6 @@ public class RpcClientFactoryTest {
 
     @GrpcClient
     private interface Unmapped extends Runnable {
-    }
-
-    @GrpcService
-    private interface Streaming {
-        @GrpcMethod(type = MethodType.SERVER_STREAMING)
-        @SuppressWarnings("UnusedMethod")
-        void watch(CompatibleRequest request, StreamObserver<CompatibleResponse> responses);
     }
 
     @GrpcClient

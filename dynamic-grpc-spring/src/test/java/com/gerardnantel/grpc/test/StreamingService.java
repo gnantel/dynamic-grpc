@@ -1,5 +1,6 @@
 package com.gerardnantel.grpc.test;
 
+import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
 
 /**
@@ -9,6 +10,10 @@ import io.grpc.stub.StreamObserver;
 public class StreamingService implements StreamingContract {
     @Override
     public void countDown(StreamNumber request, StreamObserver<StreamResult> responses) {
+        if (request.value < 0) {
+            responses.onError(Status.INVALID_ARGUMENT.withDescription("negative count").asRuntimeException());
+            return;
+        }
         for (int remaining = request.value; remaining > 0; remaining--) {
             responses.onNext(new StreamResult(remaining));
         }
