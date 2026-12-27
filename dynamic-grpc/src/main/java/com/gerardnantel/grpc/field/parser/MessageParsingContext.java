@@ -1,10 +1,10 @@
 package com.gerardnantel.grpc.field.parser;
 
+import com.gerardnantel.grpc.field.setter.DecodedFieldAccessor;
 import com.google.protobuf.CodedInputStream;
 import com.google.protobuf.InvalidProtocolBufferException;
 import com.google.protobuf.WireFormat;
 import java.io.IOException;
-import java.lang.reflect.Field;
 
 /**
  * Holds the mutable state for parsing one protobuf message.
@@ -58,7 +58,7 @@ public final class MessageParsingContext<MessageType> {
         return tag;
     }
 
-    void appendArrayElement(Field field, Class<?> componentType, Object value) {
+    void appendArrayElement(DecodedFieldAccessor field, Class<?> componentType, Object value) {
         arrayFieldParsingContext.appendArrayElement(field, message, componentType, value);
     }
 

@@ -5,14 +5,17 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 
 /**
- * Decoded fields must accept assignment without relying on an application constructor to supply mutable storage. Reflectively writing a
- * final field can leave ordinary Java reads returning an inlined constant.
+ * Decoding requires a mapping for every record constructor argument and writable fields on ordinary classes. Reflectively writing a final
+ * field can leave ordinary Java reads returning an inlined constant.
  */
 final class DecodedMessageValidator {
     private DecodedMessageValidator() {
     }
 
     static void validate(MessageMetadata message) {
+        if (message.getRawType().isRecord()) {
+            RecordConstructor.validateComponents(message);
+        }
         for (FieldMetadata field : message.getFields()) {
             validateWritable(field.getField());
             if (field.isMap()) {
@@ -25,12 +28,17 @@ final class DecodedMessageValidator {
         if (Modifier.isStatic(field.getModifiers())) {
             throw new IllegalArgumentException("Cannot assign static field " + field);
         }
-        if (field.getDeclaringClass().isRecord()) {
-            throw new IllegalArgumentException("Cannot assign mapped record components: " + field);
-        }
-        if (Modifier.isFinal(field.getModifiers())) {
+        if (isFinalOrdinaryField(field)) {
             throw new IllegalArgumentException("Cannot assign final field " + field);
         }
+    }
+
+    static boolean isFinalOrdinaryField(Field field) {
+        return Modifier.isFinal(field.getModifiers()) && isOrdinaryField(field);
+    }
+
+    private static boolean isOrdinaryField(Field field) {
+        return !field.getDeclaringClass().isRecord();
     }
 
     private static void validateMap(MessageMetadata message, FieldMetadata field) {

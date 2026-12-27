@@ -6,7 +6,7 @@ mapped field unless you use [schema validation](schema-validation.md).
 
 ## Message types and writable fields
 
-The mapper reads and writes fields reflectively, including private fields.
+For ordinary classes the mapper reads and writes fields reflectively, including private fields.
 When binding a server request or client response, it checks that mapped fields
 can be assigned, including fields of nested messages. Static or final fields
 are rejected, even if a final collection has a mutable initializer. Final
@@ -15,6 +15,39 @@ fields are allowed when only serializing a client request or server response.
 `type.googleapis.com/` prefix. A value already beginning with that exact
 prefix is retained; every other value receives the prefix. When `url` is
 empty, the mapper uses the fully qualified Java class name after the prefix.
+
+## Java records
+
+Use an `@ProtoMessage` record for a request, response or nested message.
+Every decoded component needs a field number (explicit or inferred from a
+schema) or must be the [unknown-field target](#unknown-fields).
+
+```java
+@ProtoMessage
+public record Order(
+        @ProtoField(3) int quantity,
+        @ProtoField(1) String customer,
+        @ProtoField(2) List<String> tags) {
+    public Order {
+        if (quantity < 0) {
+            throw new IllegalArgumentException("Negative quantity");
+        }
+        tags = tags == null ? List.of() : List.copyOf(tags);
+    }
+}
+```
+
+Binding checks access without running the constructor. Open the record's
+package in [named modules](../README.md#java-modules). After parsing, the
+mapper calls the canonical constructor once in component order, regardless
+of wire order. A constructor that rejects its arguments fails decoding.
+
+Absent primitives receive Java zero or `false`. Absent references, including
+collections, maps, arrays and unselected `oneof` members, receive `null`.
+An `UnknownFieldSet` component receives an empty set when nothing was retained.
+Repeated values and maps follow the same ordering and duplicate rules as
+ordinary fields. Use a compact constructor to normalize defaults or make
+defensive copies; a record does not make its contents immutable.
 
 ## Field numbers
 
@@ -219,7 +252,8 @@ private com.google.protobuf.UnknownFieldSet unknownFields;
 ```
 
 The field name doesn't matter and no `ProtoSchema` is required. Inference
-ignores static, final, transient, synthetic and `@ProtoField` members. If
+ignores static, transient, synthetic and `@ProtoField` members, and final
+fields other than record components. If
 multiple fields qualify, mark one with `@ProtoUnknownFields` to disambiguate.
 The selected field has no number. Parsing assigns an empty set if nothing was retained.
 Writing a `null` or empty set emits nothing. When constructing a new response

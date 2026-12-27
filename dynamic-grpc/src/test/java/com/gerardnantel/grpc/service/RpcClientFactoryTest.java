@@ -77,7 +77,7 @@ public class RpcClientFactoryTest {
         assertRejected(WildcardRequest.class, "@ProtoMessage");
         assertRejected(WildcardOwner.class, "@ProtoMessage");
         assertRejected(NestedWildcard.class, "Unresolved client message");
-        assertRejected(RecordResponse.class, "record components");
+        assertNotNull(mapper.createClient(RecordResponse.class, channel));
         assertRejected(StaticResponse.class, "static field");
     }
 
@@ -143,7 +143,13 @@ public class RpcClientFactoryTest {
     }
 
     @ProtoMessage
-    private record MissingConstructor(int value) {
+    public static class MissingConstructor {
+        @ProtoField(1)
+        int value;
+
+        public MissingConstructor(int value) {
+            this.value = value;
+        }
     }
 
     @GrpcClient

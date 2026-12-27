@@ -9,9 +9,12 @@ import java.lang.annotation.Target;
  * Declares a Java class as a protobuf message that dynamic-grpc can parse and serialize.
  *
  * <p>
- * Mapped classes require an accessible no-argument constructor. Without a schema, use {@link ProtoField} to select numbered fields. With a
- * schema, ordinary declared fields also match by exact name or by the snake_case and camelCase convention. Explicit field numbers take
- * precedence.
+ * Ordinary classes require an accessible no-argument constructor for decoding. Records use the canonical constructor after all fields have
+ * been parsed. Map every record component to a numbered field or the unknown-field target.
+ *
+ * <p>
+ * Without a schema, use {@link ProtoField} to select numbered fields. With a schema, ordinary declared fields also match by exact name or
+ * by the snake_case and camelCase convention. Explicit field numbers take precedence.
  *
  * <p>
  * Inference excludes static, synthetic, transient and {@code com.google.protobuf.UnknownFieldSet} fields. Mark Java-only state
