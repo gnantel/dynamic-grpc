@@ -9,9 +9,12 @@ import java.lang.annotation.Target;
  * Associates a mapped field with a protobuf {@code oneof} group.
  *
  * <p>
- * Every member of the same group uses the same non-blank name. Members must have non-primitive Java types so an unset member can be
- * represented by {@code null}. Parsing one member clears the previously selected member. Callers must keep at most one member non-null
- * before serialization, which emits every non-null member.
+ * With a protobuf schema the mapper infers membership in real oneof groups, even for explicitly numbered fields. An explicit name must
+ * match the descriptor. Without a schema, annotate every member with the same non-blank group name.
+ *
+ * <p>
+ * Members must have non-primitive Java types so an unset member can be represented by {@code null}. Parsing one member clears the
+ * previously selected member. Callers must keep at most one member non-null before serialization, which emits every non-null member.
  */
 @Target(ElementType.FIELD)
 @Retention(RetentionPolicy.RUNTIME)

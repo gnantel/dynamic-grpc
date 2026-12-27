@@ -8,6 +8,7 @@ import com.google.common.reflect.TypeToken;
 import com.google.protobuf.Descriptors.FieldDescriptor;
 import java.util.Collection;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Validates one mapped Java field against its protobuf descriptor.
@@ -35,8 +36,7 @@ final class MessageFieldSchemaValidator {
         if (validateType()) {
             validatedJavaField = validateEnumMappingAndDefault();
         }
-        validateOneOf();
-        return validatedJavaField;
+        return resolveOneOf(validatedJavaField);
     }
 
     @SuppressWarnings("UnstableApiUsage")
@@ -186,27 +186,29 @@ final class MessageFieldSchemaValidator {
         }
     }
 
-    private void validateOneOf() {
-        String protobufOneOfName = protobufField.getRealContainingOneof() == null
-                ? null
-                : protobufField.getRealContainingOneof().getName();
-        if (hasMatchingOneOf(protobufOneOfName)) {
-            return;
+    private FieldMetadata resolveOneOf(FieldMetadata field) {
+        var group = protobufField.getRealContainingOneof();
+        String groupName = group == null ? null : group.getName();
+        if (Objects.equals(field.getOneOfName(), groupName)) {
+            return field;
         }
-
-        String expected = javaField().isOneOf() ? "oneof '" + javaField().getOneOfName() + "'" : "no oneof";
-        String actual = protobufOneOfName == null ? "no oneof" : "oneof '" + protobufOneOfName + "'";
-        fieldValidation.addMismatch(
-                "mapped to protobuf descriptor " + protobufField.getFullName()
-                        + " expects membership in " + expected + " but descriptor has " + actual
-        );
+        if (field.isOneOf()) {
+            reportOneOfMismatch(field.getOneOfName(), groupName);
+            return field;
+        }
+        if (field.getEffectiveRawType().isPrimitive()) {
+            fieldValidation.addMismatch("must use a nullable Java type for oneof '" + groupName + "'");
+            return field;
+        }
+        return field.withInferredOneOf(groupName);
     }
 
-    private boolean hasMatchingOneOf(String protobufOneOfName) {
-        if (javaField().isOneOf()) {
-            return javaField().getOneOfName().equals(protobufOneOfName);
-        }
-        return protobufOneOfName == null;
+    private void reportOneOfMismatch(String expectedName, String actualName) {
+        String actual = actualName == null ? "no oneof" : "oneof '" + actualName + "'";
+        fieldValidation.addMismatch(
+                "mapped to protobuf descriptor " + protobufField.getFullName()
+                        + " expects membership in oneof '" + expectedName + "' but descriptor has " + actual
+        );
     }
 
     private FieldMetadata javaField() {

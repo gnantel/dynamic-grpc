@@ -67,10 +67,10 @@ final class MessageValidator {
     }
 
     private void validateJavaFieldsSharingNumber(List<FieldMetadata> javaFieldsWithNumber) {
-        MessageFieldNumberValidator.validate(javaMessage, javaFieldsWithNumber, validation);
         for (FieldMetadata javaField : javaFieldsWithNumber) {
             validateJavaField(javaField);
         }
+        MessageFieldNumberValidator.validate(javaMessage, javaFieldsWithNumber, validation);
     }
 
     private void validateJavaField(FieldMetadata discoveredJavaField) {

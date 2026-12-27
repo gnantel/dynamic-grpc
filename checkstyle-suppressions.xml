@@ -7,6 +7,7 @@
   <!-- Test fixture names carry the purpose that redundant nested-type Javadocs would restate. -->
   <suppress files="ProtoMapperEnumFixture.java" checks="MissingJavadocType"/>
   <suppress files="ProtoMapperClientTest.java" checks="MissingJavadocType"/>
+  <suppress files="ProtoMapperOneOfTest.java" checks="MissingJavadocType"/>
   <suppress files="RpcClientFactoryTest.java" checks="MissingJavadocType"/>
   <suppress files="WritableFieldsTest.java" checks="MissingJavadocType"/>
   <suppress files="CollectionStorageTest.java" checks="MissingJavadocType"/>

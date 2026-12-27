@@ -134,19 +134,27 @@ public class FieldMetadata {
         return oneOfName;
     }
 
+    public FieldMetadata withInferredOneOf(String groupName) {
+        return withMappings(groupName, enumMapping);
+    }
+
+    private FieldMetadata withMappings(String groupName, EnumMapping validatedEnumMapping) {
+        return new FieldMetadata(
+                field,
+                effectiveRawType,
+                effectiveResolvedType,
+                protoBufType,
+                fieldNumber,
+                typeUrl,
+                groupName,
+                validatedEnumMapping
+        );
+    }
+
     public FieldMetadata withValidatedEnumMapping(EnumDescriptor protobufEnum) {
         EnumMapping candidate = EnumMapping.create(effectiveRawType, protobufEnum);
         if (enumMapping == null) {
-            return new FieldMetadata(
-                    field,
-                    effectiveRawType,
-                    effectiveResolvedType,
-                    protoBufType,
-                    fieldNumber,
-                    typeUrl,
-                    oneOfName,
-                    candidate
-            );
+            return withMappings(oneOfName, candidate);
         }
         if (!enumMapping.isEquivalentTo(candidate)) {
             throw new IllegalArgumentException(
