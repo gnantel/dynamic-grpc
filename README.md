@@ -53,7 +53,7 @@ constraints.
 | --- | --- |
 | `dynamic-grpc-annotations` | Message, field, service, RPC, and protobuf scalar annotations |
 | `dynamic-grpc` | Spring-free runtime message mapping and service binding |
-| `dynamic-grpc-spring` | Optional Spring Boot auto-configuration and service discovery |
+| `dynamic-grpc-spring` | Optional Spring Boot client registration and server discovery |
 | `dynamic-grpc-test-fixtures` | Shared annotated messages, services, and generated protobuf fixtures |
 | `dynamic-grpc-perf-test` | Generated-versus-dynamic service performance harness |
 | `dynamic-grpc-parent` | Reactor and shared build configuration |
@@ -583,14 +583,19 @@ service implementation packages are not exported.
 ## Spring Boot usage
 
 The Spring adapter supports Spring Boot 4.1 as its baseline and is tested
-against Spring Boot 4.2. It uses Boot's official Spring gRPC server starter.
-Spring applications add `dynamic-grpc-spring`; the adapter supplies the starter
-and core dependencies.
+against Spring Boot 4.2. Add `dynamic-grpc-spring` for the core runtime,
+Boot's gRPC server starter and gRPC client auto-configuration.
+
+Use Spring's `@ImportGrpcClients` with `DynamicGrpcStubFactory` to inject
+independent or shared clients on named channels. See [Spring clients](docs/spring-clients.md)
+for client-only applications, qualifiers, schema validation and custom beans.
+
+### Server discovery
 
 `dynamic-grpc-spring` registers `ProtoMapperAutoConfiguration` through
 Boot's auto-configuration imports. A Spring bean annotated with `@GrpcService`
 or implementing a shared service interface is registered before Boot configures
-the server:
+the server. Dynamic client proxies are excluded:
 
 ```java
 @Configuration
