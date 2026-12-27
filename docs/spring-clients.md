@@ -56,7 +56,7 @@ different server even when both beans implement the same interface.
 
 ## Schema and overrides
 
-The default client `ProtoMapper` uses the optional [ProtoSchema bean](../README.md#server-discovery).
+The default client `ProtoMapper` uses the optional [ProtoSchema bean](schema-validation.md#spring-boot).
 When Spring resolves an imported client, the mapper checks its declared RPCs;
 the client does not have to cover every RPC in the service. An application
 `ProtoMapper` bean takes precedence and controls its own schema configuration.
