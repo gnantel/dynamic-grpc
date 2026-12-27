@@ -38,7 +38,8 @@ public class MessageParserFactory {
                 (Class<MessageType>) messageMetadata.getRawType(),
                 fieldParsers,
                 messageFactory,
-                unknownFieldParserFactory
+                unknownFieldParserFactory,
+                messageMetadata.recordConstructor()
         );
     }
 

@@ -3,19 +3,19 @@ package com.gerardnantel.grpc.field.setter;
 import java.lang.reflect.Field;
 
 /**
- * Assigns parsed values directly to a reflected Java field.
+ * Assigns a singular value to the current decoding target.
  */
 class DefaultFieldSetter<FieldType> implements IFieldSetter<FieldType> {
-    private final Field field;
+    private final DecodedFieldAccessor field;
 
     DefaultFieldSetter(Field field) {
-        this.field = field;
+        this.field = new DecodedFieldAccessor(field);
     }
 
     @Override
     public <MessageType> void set(MessageType message, FieldType value) {
         try {
-            field.set(message, value);
+            field.write(message, value);
         } catch (IllegalAccessException e) {
             throw new IllegalStateException(e);
         }

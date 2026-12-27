@@ -67,9 +67,9 @@ gRPC starter.
 
 ## Annotated messages
 
-A mapped message is a public class with an accessible no-argument constructor.
-Annotate the class with `@ProtoMessage`. Without a `ProtoSchema`, give each
-mapped field its protobuf number:
+Use a [Java record](docs/field-mappings.md#java-records) or a public class
+with an accessible no-argument constructor. Annotate the type with
+`@ProtoMessage`. Without a `ProtoSchema`, give each mapped field its number:
 
 ```java
 import com.gerardnantel.grpc.ProtoField;
@@ -85,9 +85,9 @@ public class Greeting {
 }
 ```
 
-Use writable fields for server requests and client responses. Private fields
-are fine; final fields are only supported for serialization. With a schema,
-the mapper can infer field numbers from unambiguous names.
+Records use their canonical constructor. Ordinary classes need writable
+fields for server requests and client responses. With a schema, the mapper
+can infer field numbers from unambiguous names.
 
 See [field mappings](docs/field-mappings.md) for scalar encodings, binary
 ownership, collections, enums, `oneof`, `Any` and unknown-field preservation.

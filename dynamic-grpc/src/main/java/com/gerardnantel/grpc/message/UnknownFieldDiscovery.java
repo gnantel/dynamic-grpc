@@ -52,7 +52,7 @@ final class UnknownFieldDiscovery {
     }
 
     private static boolean isReadOnlyOrShared(Field field) {
-        return Modifier.isStatic(field.getModifiers()) || Modifier.isFinal(field.getModifiers());
+        return Modifier.isStatic(field.getModifiers()) || DecodedMessageValidator.isFinalOrdinaryField(field);
     }
 
     private static Optional<Field> inferredTarget(Class<?> messageType) {

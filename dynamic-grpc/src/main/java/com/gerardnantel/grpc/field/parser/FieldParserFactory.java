@@ -3,6 +3,7 @@ package com.gerardnantel.grpc.field.parser;
 import com.gerardnantel.grpc.field.FieldMetadata;
 import com.gerardnantel.grpc.field.reader.FieldReaderFactory;
 import com.gerardnantel.grpc.field.reader.IFieldReader;
+import com.gerardnantel.grpc.field.setter.DecodedFieldAccessor;
 import com.gerardnantel.grpc.field.setter.FieldSetterFactory;
 import com.gerardnantel.grpc.field.setter.IFieldSetter;
 import com.google.common.reflect.TypeToken;
@@ -28,13 +29,13 @@ public class FieldParserFactory {
         return wrapWithOneOfIfNecessary(field, fieldParser, fieldSetter);
     }
 
-    private <FieldType> IFieldParser createElementParser(
+    private static <FieldType> IFieldParser createElementParser(
             FieldMetadata field,
             IFieldReader<FieldType> fieldReader,
             IFieldSetter<FieldType> fieldSetter
     ) {
         if (field.isRepeatedArray()) {
-            return new ArrayFieldParser<>(fieldReader, field.getField(), field.getEffectiveRawType());
+            return new ArrayFieldParser<>(fieldReader, new DecodedFieldAccessor(field.getField()), field.getEffectiveRawType());
         }
         return new FieldParser<>(fieldReader, fieldSetter);
     }

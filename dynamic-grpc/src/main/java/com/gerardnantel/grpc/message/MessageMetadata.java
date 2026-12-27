@@ -25,22 +25,36 @@ public final class MessageMetadata {
     private final Type type;
     private final String typeUrl;
     private final Optional<Field> unknownFieldTarget;
+    private final Optional<RecordConstructor<?>> recordConstructor;
 
     private final List<FieldMetadata> fields = new ArrayList<>();
 
     MessageMetadata(Class<?> rawType, Type type, String typeUrl) {
-        this(rawType, type, typeUrl, UnknownFieldDiscovery.findTarget(rawType));
+        this(
+                rawType,
+                type,
+                typeUrl,
+                UnknownFieldDiscovery.findTarget(rawType),
+                rawType.isRecord() ? Optional.of(new RecordConstructor<>(rawType)) : Optional.empty()
+        );
     }
 
-    private MessageMetadata(Class<?> rawType, Type type, String typeUrl, Optional<Field> unknownFieldTarget) {
+    private MessageMetadata(
+            Class<?> rawType,
+            Type type,
+            String typeUrl,
+            Optional<Field> unknownFieldTarget,
+            Optional<RecordConstructor<?>> recordConstructor
+    ) {
         this.rawType = rawType;
         this.type = type;
         this.typeUrl = typeUrl;
         this.unknownFieldTarget = unknownFieldTarget;
+        this.recordConstructor = recordConstructor;
     }
 
     MessageMetadata copyForValidation() {
-        MessageMetadata copy = new MessageMetadata(rawType, type, typeUrl, unknownFieldTarget);
+        MessageMetadata copy = new MessageMetadata(rawType, type, typeUrl, unknownFieldTarget, recordConstructor);
         fields.forEach(copy::addField);
         return copy;
     }
@@ -87,6 +101,10 @@ public final class MessageMetadata {
 
     Optional<Field> unknownFieldTarget() {
         return unknownFieldTarget;
+    }
+
+    Optional<RecordConstructor<?>> recordConstructor() {
+        return recordConstructor;
     }
 
     public List<FieldMetadata> getFields() {

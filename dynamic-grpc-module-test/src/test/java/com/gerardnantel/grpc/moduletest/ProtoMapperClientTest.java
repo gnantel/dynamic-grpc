@@ -17,6 +17,7 @@ import com.google.protobuf.Descriptors.FileDescriptor;
 import com.google.protobuf.Int32Value;
 import com.google.protobuf.StringValue;
 import com.google.protobuf.TextFormat;
+import com.google.protobuf.UnknownFieldSet;
 import com.google.protobuf.WrappersProto;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
@@ -165,6 +166,28 @@ public class ProtoMapperClientTest {
         var client = new ProtoMapper(schema()).createClient(FutureNumbersClient.class, channel);
         assertEquals("value=23", client.other(input(23)).get(5, TimeUnit.SECONDS).value);
         assertCalls(client);
+    }
+
+    @Test(timeout = 10000)
+    public void infersRecordComponentsForClientCalls() throws Exception {
+        var client = new ProtoMapper(schema()).createClient(RecordClient.class, channel);
+        var reply = client.format(new NumberRequest(42));
+        assertEquals("value=42", reply.value());
+        assertEquals(UnknownFieldSet.getDefaultInstance(), reply.unknown());
+    }
+
+    @GrpcClient(name = "example.Numbers")
+    private interface RecordClient {
+        @GrpcMethod
+        NumberReply format(NumberRequest request);
+    }
+
+    @ProtoMessage(url = "google.protobuf.Int32Value")
+    private record NumberRequest(int value) {
+    }
+
+    @ProtoMessage(url = "google.protobuf.StringValue")
+    private record NumberReply(UnknownFieldSet unknown, String value) {
     }
 
     @GrpcClient(name = "example.Numbers")

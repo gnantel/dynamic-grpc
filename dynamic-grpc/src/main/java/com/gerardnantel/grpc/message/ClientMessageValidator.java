@@ -73,7 +73,7 @@ public final class ClientMessageValidator {
     }
 
     private static boolean canConstruct(Class<?> type) {
-        if (type == Any.class) {
+        if (type == Any.class || type.isRecord()) {
             return true;
         }
         if (Modifier.isAbstract(type.getModifiers())) {

@@ -10,13 +10,13 @@ import java.lang.annotation.Target;
  *
  * <p>
  * A {@link ProtoMessage} with a single eligible {@code com.google.protobuf.UnknownFieldSet} field needs no annotation or schema. Inference
- * ignores static, final, transient, synthetic and {@link ProtoField} members. If several fields qualify, use this annotation to select one
- * explicitly.
+ * ignores static, transient, synthetic and {@link ProtoField} members, and final fields other than record components. If several fields
+ * qualify, use this annotation to select one explicitly.
  *
  * <p>
- * Annotate at most one writable instance field of type {@code com.google.protobuf.UnknownFieldSet} per message. Do not combine it with
- * {@link ProtoField}: it has no field number of its own. Parsing assigns an empty set when there are no unknown fields. A null or empty set
- * writes nothing.
+ * Annotate at most one writable instance field or record component of type {@code com.google.protobuf.UnknownFieldSet} per message. Do not
+ * combine it with {@link ProtoField}: it has no field number of its own. Parsing assigns an empty set when there are no unknown fields. A
+ * null or empty set writes nothing.
  *
  * <p>
  * Preservation applies only to this message, not to its nested messages or an enclosing {@link Any} envelope. Field values are preserved,

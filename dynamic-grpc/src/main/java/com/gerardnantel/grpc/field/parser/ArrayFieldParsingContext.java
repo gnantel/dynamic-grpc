@@ -1,7 +1,7 @@
 package com.gerardnantel.grpc.field.parser;
 
+import com.gerardnantel.grpc.field.setter.DecodedFieldAccessor;
 import java.lang.reflect.Array;
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -13,9 +13,9 @@ import java.util.Map;
  * Array lengths are known only after every packed and unpacked occurrence is parsed, so arrays are assigned once at message completion.
  */
 final class ArrayFieldParsingContext {
-    private final Map<Field, ArrayAccumulator> arrayAccumulatorsByField = new LinkedHashMap<>();
+    private final Map<DecodedFieldAccessor, ArrayAccumulator> arrayAccumulatorsByField = new LinkedHashMap<>();
 
-    void appendArrayElement(Field field, Object message, Class<?> componentType, Object value) {
+    void appendArrayElement(DecodedFieldAccessor field, Object message, Class<?> componentType, Object value) {
         arrayAccumulatorsByField
                 .computeIfAbsent(field, ignored -> new ArrayAccumulator(field, message, componentType))
                 .add(value);
@@ -26,12 +26,12 @@ final class ArrayFieldParsingContext {
     }
 
     private static final class ArrayAccumulator {
-        private final Field field;
+        private final DecodedFieldAccessor field;
         private final Object message;
         private final Class<?> componentType;
         private final List<Object> values = new ArrayList<>();
 
-        private ArrayAccumulator(Field field, Object message, Class<?> componentType) {
+        private ArrayAccumulator(DecodedFieldAccessor field, Object message, Class<?> componentType) {
             this.field = field;
             this.message = message;
             this.componentType = componentType;
@@ -40,7 +40,7 @@ final class ArrayFieldParsingContext {
 
         private void addExistingValues() {
             try {
-                Object existingArray = field.get(message);
+                Object existingArray = field.read(message);
                 if (existingArray == null) {
                     return;
                 }
@@ -62,7 +62,7 @@ final class ArrayFieldParsingContext {
                 Array.set(array, index, values.get(index));
             }
             try {
-                field.set(message, array);
+                field.write(message, array);
             } catch (IllegalAccessException exception) {
                 throw new IllegalStateException(exception);
             }
