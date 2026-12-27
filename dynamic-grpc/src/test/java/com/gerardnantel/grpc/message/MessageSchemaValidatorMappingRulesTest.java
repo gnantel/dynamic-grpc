@@ -233,9 +233,9 @@ public class MessageSchemaValidatorMappingRulesTest {
                 OneOfAnyAlternativesMessage.class,
                 "example.OneOfAnyAlternativesMessage",
                 "maps @Any alternatives 'first', 'second' to duplicate protobuf field #1",
-                "@OneOf marks 'first', 'second'",
-                "duplicate-number @Any alternatives cannot use @OneOf because parsing retains only the first alternative's clearing wrapper",
-                "remove @OneOf or map each alternative to a distinct protobuf field number"
+                "oneof membership applies to 'first', 'second'",
+                "duplicate-number @Any alternatives cannot participate in a oneof",
+                "map each alternative to a distinct protobuf field number"
         );
     }
 
@@ -246,9 +246,19 @@ public class MessageSchemaValidatorMappingRulesTest {
                 PartialOneOfAnyAlternativesMessage.class,
                 "example.PartialOneOfAnyAlternativesMessage",
                 "maps @Any alternatives 'first', 'second' to duplicate protobuf field #1",
-                "@OneOf marks 'first'",
-                "duplicate-number @Any alternatives cannot use @OneOf because parsing retains only the first alternative's clearing wrapper",
-                "remove @OneOf or map each alternative to a distinct protobuf field number"
+                "oneof membership applies to 'first', 'second'",
+                "duplicate-number @Any alternatives cannot participate in a oneof",
+                "map each alternative to a distinct protobuf field number"
+        );
+    }
+
+    @Test
+    public void rejectsDuplicateAnyAlternativesWhenBothMembershipsAreInferred() throws Exception {
+        assertMismatch(
+                duplicateAnyOneOfFieldsFile("AnyAlternativesMessage"),
+                AnyAlternativesMessage.class,
+                "example.AnyAlternativesMessage",
+                "duplicate-number @Any alternatives cannot participate in a oneof"
         );
     }
 }

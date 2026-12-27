@@ -155,14 +155,13 @@ declaration order. A numeric value with no Java mapping fails with
 
 ## `oneof`
 
-`ProtoSchema` can infer [field numbers](#field-numbers), but not `oneof`
-membership. Annotate every member with `@OneOf` using the exact protobuf
-group name. With a schema, a missing or mismatched group name fails binding.
-Proto3 `optional` fields do not need `@OneOf`: their synthetic group is not
-a user-declared `oneof`.
+With a `ProtoSchema`, the descriptor supplies the `oneof` group when you omit
+`@OneOf`. This works whether you specify `@ProtoField` or let the mapper
+[infer the field number](#field-numbers). An explicit `@OneOf` must match
+the protobuf group name. Synthetic groups for proto3 `optional` fields do
+not count as `oneof` groups.
 
-Members must use nullable Java types so an unset member can be distinguished
-from its protobuf default:
+Without a schema, annotate each member explicitly. For example:
 
 ```java
 @ProtoField(4)
@@ -173,6 +172,11 @@ private String text;
 @OneOf(name = "payload")
 private Greeting greeting;
 ```
+
+With a schema, both `@OneOf` annotations above can be omitted. In either
+case use nullable Java types, such as `Integer` instead of `int`. Parsing
+a new selection clears the previous one. Set at most one member before
+serialization; a selected default such as `""` or `0` is written to the wire.
 
 ## `Any`
 

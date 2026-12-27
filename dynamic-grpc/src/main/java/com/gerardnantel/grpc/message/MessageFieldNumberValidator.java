@@ -7,16 +7,18 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Validates groups of Java fields mapped to the same protobuf field number.
+ * Validates groups of Java fields mapped to the same protobuf field number. Schema validation can replace individual fields with inferred
+ * oneof membership after the initial grouping, so duplicate checks need the current mappings.
  */
 final class MessageFieldNumberValidator {
     private MessageFieldNumberValidator() {
     }
 
-    static void validate(MessageMetadata javaMessage, List<FieldMetadata> javaFields, MessageValidation validation) {
-        if (javaFields.size() < 2) {
+    static void validate(MessageMetadata javaMessage, List<FieldMetadata> discoveredFields, MessageValidation validation) {
+        if (discoveredFields.size() < 2) {
             return;
         }
+        var javaFields = discoveredFields.stream().map(field -> javaMessage.getFieldMetadata(field.getField())).toList();
         if (areSupportedAnyAlternatives(javaMessage, javaFields)) {
             validateAnyAlternatives(javaMessage, javaFields, validation);
             return;
@@ -91,10 +93,10 @@ final class MessageFieldNumberValidator {
                 "Java type " + javaMessage.getRawType().getName() + " maps @Any alternatives " + fieldNames(javaFields)
                         + " to duplicate protobuf field #"
                         + javaFields.get(0).getFieldNumber()
-                        + " while @OneOf marks "
+                        + " while oneof membership applies to "
                         + fieldNames(oneOfFields)
-                        + "; duplicate-number @Any alternatives cannot use @OneOf because parsing retains only the first alternative's"
-                        + " clearing wrapper; remove @OneOf or map each alternative to a distinct protobuf field number"
+                        + "; duplicate-number @Any alternatives cannot participate in a oneof because parsing retains only the first alternative's"
+                        + " clearing wrapper; map each alternative to a distinct protobuf field number"
         );
     }
 
