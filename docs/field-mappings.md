@@ -155,7 +155,12 @@ declaration order. A numeric value with no Java mapping fails with
 
 ## `oneof`
 
-Use the same non-blank `@OneOf` name on every member of a protobuf `oneof`.
+`ProtoSchema` can infer [field numbers](#field-numbers), but not `oneof`
+membership. Annotate every member with `@OneOf` using the exact protobuf
+group name. With a schema, a missing or mismatched group name fails binding.
+Proto3 `optional` fields do not need `@OneOf`: their synthetic group is not
+a user-declared `oneof`.
+
 Members must use nullable Java types so an unset member can be distinguished
 from its protobuf default:
 
@@ -171,9 +176,23 @@ private Greeting greeting;
 
 ## `Any`
 
-Annotate singular concrete mapped message fields with `@Any`. Several Java fields may
-share the same protobuf field number when their mapped type URLs identify the
-possible `Any` payloads:
+`ProtoSchema` identifies the `google.protobuf.Any` envelope, but does not
+infer the Java payload type or add `@Any`. Choose how to map the field:
+
+- **Keep the envelope:** use the library's `com.gerardnantel.grpc.protobuf.Any`
+  type without `@Any` to access the type URL and raw bytes or decode later.
+- **Decode a concrete payload:** put `@Any` on each singular mapped payload
+  field. With a schema, the payload's descriptor must also be present.
+
+For example, to keep the envelope:
+
+```java
+@ProtoField(6)
+private com.gerardnantel.grpc.protobuf.Any payload;
+```
+
+Alternatively, map the same field to concrete alternatives with distinct
+type URLs. Do not combine these same-number alternatives with `@OneOf`:
 
 ```java
 @ProtoField(6)
