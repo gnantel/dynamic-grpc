@@ -413,3 +413,7 @@ The current code and executable tests establish these limitations:
 Modernization and feature work are tracked in
 [#6: Modernize dynamic-grpc and complete its supported gRPC surface](https://github.com/gnantel/dynamic-grpc/issues/6).
 The README documents only behavior that exists in the current code.
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE).
