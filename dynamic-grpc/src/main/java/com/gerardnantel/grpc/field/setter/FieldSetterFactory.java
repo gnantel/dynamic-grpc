@@ -13,6 +13,15 @@ import java.util.Map;
 public class FieldSetterFactory {
     @SuppressWarnings("unchecked")
     public <FieldType> IFieldSetter<FieldType> create(Field field, TypeToken<?> resolvedFieldType) {
+        return create(field, resolvedFieldType, new DecodedFieldAccessor(field));
+    }
+
+    @SuppressWarnings("unchecked")
+    public <FieldType> IFieldSetter<FieldType> create(
+            Field field,
+            TypeToken<?> resolvedFieldType,
+            DecodedFieldAccessor accessor
+    ) {
         Class<?> rawFieldType = field.getType();
         if (FieldMetadata.isRepeatedCollectionType(rawFieldType)) {
             return new CollectionFieldSetter<>(field, CollectionImplementation.forFieldType(resolvedFieldType.getRawType()));
@@ -20,6 +29,6 @@ public class FieldSetterFactory {
         if (Map.class.isAssignableFrom(rawFieldType)) {
             return (IFieldSetter<FieldType>) new MapFieldSetter<>(field, resolvedFieldType);
         }
-        return new DefaultFieldSetter<>(field);
+        return new DefaultFieldSetter<>(accessor);
     }
 }

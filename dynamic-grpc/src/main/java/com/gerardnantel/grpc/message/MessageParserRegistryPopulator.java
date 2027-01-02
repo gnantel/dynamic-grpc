@@ -53,7 +53,11 @@ public class MessageParserRegistryPopulator {
         MessageMetadata messageMetadata = messageMetadataRegistry.getForType(messageType);
         MessageParser<MessageType> messageParser = messageParserRegistry.getForType(messageType);
         for (FieldMetadata field : messageMetadata.getFields()) {
-            IFieldParser parser = fieldParserFactory.create(field, messageMetadata.resolveDeclaredFieldType(field));
+            IFieldParser parser = fieldParserFactory.create(
+                    field,
+                    messageMetadata.resolveDeclaredFieldType(field),
+                    messageMetadata.decodedFieldAccessor(field.getField())
+            );
             messageParser.addFieldParser(field, parser);
         }
     }
