@@ -8,13 +8,56 @@ mapped field unless you use [schema validation](schema-validation.md).
 
 For ordinary classes the mapper reads and writes fields reflectively, including private fields.
 When binding a server request or client response, it checks that mapped fields
-can be assigned, including fields of nested messages. Static or final fields
-are rejected, even if a final collection has a mutable initializer. Final
-fields are allowed when only serializing a client request or server response.
+can be assigned, including fields of nested messages. Static fields are
+rejected. Final fields are rejected unless decoding uses an
+[explicit constructor](#immutable-classes), even if a final collection has a
+mutable initializer. Final fields are allowed when only serializing a client
+request or server response.
 `@ProtoMessage(url = "...")` can provide the type name used after the standard
 `type.googleapis.com/` prefix. A value already beginning with that exact
 prefix is retained; every other value receives the prefix. When `url` is
 empty, the mapper uses the fully qualified Java class name after the prefix.
+
+## Immutable classes
+
+Use `@ProtoConstructor` on exactly one constructor to decode an ordinary class
+whose mapped fields are final. Annotate every constructor parameter with
+`@ProtoField(number)`. Parameter names are ignored, so the mapping is portable
+without the compiler's `-parameters` option.
+
+```java
+@ProtoMessage
+public final class Order {
+    @ProtoField(3)
+    private final int quantity;
+    @ProtoField(1)
+    private final String customer;
+
+    @ProtoConstructor
+    private Order(
+            @ProtoField(1) String customer,
+            @ProtoField(3) int quantity) {
+        this.quantity = quantity;
+        this.customer = customer;
+    }
+}
+```
+
+Each numbered parameter must match exactly one mapped field with the same
+resolved Java type, and every mapped field needs one parameter. Fields remain
+the serialization source. Constructor order is independent of field
+declaration, field-number and wire order.
+
+Binding checks constructor access without invoking it. Open the class's package
+in [named modules](../README.md#java-modules). Parsing validates the complete
+wire message before invoking the constructor once. A constructor that rejects
+its arguments fails decoding.
+
+Constructor parameters may be scalar values or singular nested messages.
+Absent primitives receive Java zero or `false`; absent references receive
+`null`. Collections, maps, arrays, `oneof`, `Any`, unknown-field parameters and
+inherited generic mappings are not supported. The scalar protobuf `bytes`
+mapping to `byte[]` is supported; repeated Java arrays are not.
 
 ## Java records
 

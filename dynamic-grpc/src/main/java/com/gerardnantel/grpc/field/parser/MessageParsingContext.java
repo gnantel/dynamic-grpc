@@ -32,6 +32,10 @@ public final class MessageParsingContext<MessageType> {
         return WireFormat.getTagFieldNumber(tag);
     }
 
+    public int getWireType() {
+        return WireFormat.getTagWireType(tag);
+    }
+
     public void readUnknownField() throws IOException {
         readUnknownField(tag, unknownFieldParser);
     }

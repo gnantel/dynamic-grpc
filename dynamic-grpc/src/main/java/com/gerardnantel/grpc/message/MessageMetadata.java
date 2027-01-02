@@ -1,6 +1,7 @@
 package com.gerardnantel.grpc.message;
 
 import com.gerardnantel.grpc.field.FieldMetadata;
+import com.gerardnantel.grpc.field.setter.DecodedFieldAccessor;
 import com.google.common.reflect.TypeToken;
 import java.lang.reflect.Field;
 import java.lang.reflect.Type;
@@ -26,6 +27,7 @@ public final class MessageMetadata {
     private final String typeUrl;
     private final Optional<Field> unknownFieldTarget;
     private final Optional<RecordConstructor<?>> recordConstructor;
+    private final Optional<ExplicitConstructor<?>> explicitConstructor;
 
     private final List<FieldMetadata> fields = new ArrayList<>();
 
@@ -35,7 +37,8 @@ public final class MessageMetadata {
                 type,
                 typeUrl,
                 UnknownFieldDiscovery.findTarget(rawType),
-                rawType.isRecord() ? Optional.of(new RecordConstructor<>(rawType)) : Optional.empty()
+                rawType.isRecord() ? Optional.of(new RecordConstructor<>(rawType)) : Optional.empty(),
+                ExplicitConstructor.find(rawType)
         );
     }
 
@@ -44,17 +47,19 @@ public final class MessageMetadata {
             Type type,
             String typeUrl,
             Optional<Field> unknownFieldTarget,
-            Optional<RecordConstructor<?>> recordConstructor
+            Optional<RecordConstructor<?>> recordConstructor,
+            Optional<ExplicitConstructor<?>> explicitConstructor
     ) {
         this.rawType = rawType;
         this.type = type;
         this.typeUrl = typeUrl;
         this.unknownFieldTarget = unknownFieldTarget;
         this.recordConstructor = recordConstructor;
+        this.explicitConstructor = explicitConstructor;
     }
 
     MessageMetadata copyForValidation() {
-        MessageMetadata copy = new MessageMetadata(rawType, type, typeUrl, unknownFieldTarget, recordConstructor);
+        MessageMetadata copy = new MessageMetadata(rawType, type, typeUrl, unknownFieldTarget, recordConstructor, explicitConstructor);
         fields.forEach(copy::addField);
         return copy;
     }
@@ -103,16 +108,43 @@ public final class MessageMetadata {
         return unknownFieldTarget;
     }
 
-    Optional<RecordConstructor<?>> recordConstructor() {
-        return recordConstructor;
+    Optional<FieldMetadata> fieldForNumber(int fieldNumber) {
+        List<FieldMetadata> matchingFields = fieldsByNumber().get(fieldNumber);
+        if (matchingFields == null || matchingFields.size() != 1) {
+            return Optional.empty();
+        }
+        return Optional.of(matchingFields.get(0));
+    }
+
+    Map<Integer, List<FieldMetadata>> fieldsByNumber() {
+        return getFields().stream().collect(Collectors.groupingBy(FieldMetadata::getFieldNumber, LinkedHashMap::new, Collectors.toList()));
     }
 
     public List<FieldMetadata> getFields() {
         return fields.stream().sorted(Comparator.comparingInt(FieldMetadata::getFieldNumber)).collect(Collectors.toList());
     }
 
-    Map<Integer, List<FieldMetadata>> fieldsByNumber() {
-        return getFields().stream().collect(Collectors.groupingBy(FieldMetadata::getFieldNumber, LinkedHashMap::new, Collectors.toList()));
+    boolean hasExplicitConstructor() {
+        return explicitConstructor.isPresent();
+    }
+
+    void bindExplicitConstructor() {
+        explicitConstructor.ifPresent(constructor -> constructor.bind(this));
+    }
+
+    Optional<RecordConstructor<?>> recordConstructor() {
+        return recordConstructor;
+    }
+
+    Optional<ExplicitConstructor<?>> explicitConstructor() {
+        return explicitConstructor;
+    }
+
+    DecodedFieldAccessor decodedFieldAccessor(Field field) {
+        if (explicitConstructor.isPresent()) {
+            return new DecodedFieldAccessor(field, explicitConstructor.get().argumentIndex(field));
+        }
+        return new DecodedFieldAccessor(field);
     }
 
     @Override

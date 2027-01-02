@@ -67,7 +67,11 @@ public final class ClientMessageValidator {
 
     private void validateResponse(MessageMetadata message) {
         Class<?> type = message.getRawType();
-        Validate.isTrue(canConstruct(type), "Response message %s needs an accessible no-argument constructor", type.getName());
+        Validate.isTrue(
+                message.hasExplicitConstructor() || canConstruct(type),
+                "Response message %s needs an accessible no-argument constructor or @ProtoConstructor",
+                type.getName()
+        );
         DecodedMessageValidator.validate(message);
         validateFields(message);
     }

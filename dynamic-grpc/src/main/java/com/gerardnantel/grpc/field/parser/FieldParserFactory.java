@@ -19,11 +19,19 @@ public class FieldParserFactory {
     }
 
     public <FieldType> IFieldParser create(FieldMetadata field, TypeToken<?> resolvedFieldType) {
+        return create(field, resolvedFieldType, new DecodedFieldAccessor(field.getField()));
+    }
+
+    public <FieldType> IFieldParser create(
+            FieldMetadata field,
+            TypeToken<?> resolvedFieldType,
+            DecodedFieldAccessor accessor
+    ) {
         IFieldReader<FieldType> fieldReader = fieldReaderFactory.create(field);
-        IFieldSetter<FieldType> fieldSetter = fieldSetterFactory.create(field.getField(), resolvedFieldType);
-        IFieldParser fieldParser = createElementParser(field, fieldReader, fieldSetter);
+        IFieldSetter<FieldType> fieldSetter = fieldSetterFactory.create(field.getField(), resolvedFieldType, accessor);
+        IFieldParser fieldParser = createElementParser(field, fieldReader, fieldSetter, accessor);
         fieldParser = wrapWithAnyIfNecessary(field, fieldParser);
-        if (isPackedRepeatedField(field)) {
+        if (field.acceptsPackedEncoding()) {
             fieldParser = new PackedRepeatedFieldParser(fieldParser);
         }
         return wrapWithOneOfIfNecessary(field, fieldParser, fieldSetter);
@@ -32,10 +40,11 @@ public class FieldParserFactory {
     private static <FieldType> IFieldParser createElementParser(
             FieldMetadata field,
             IFieldReader<FieldType> fieldReader,
-            IFieldSetter<FieldType> fieldSetter
+            IFieldSetter<FieldType> fieldSetter,
+            DecodedFieldAccessor accessor
     ) {
         if (field.isRepeatedArray()) {
-            return new ArrayFieldParser<>(fieldReader, new DecodedFieldAccessor(field.getField()), field.getEffectiveRawType());
+            return new ArrayFieldParser<>(fieldReader, accessor, field.getEffectiveRawType());
         }
         return new FieldParser<>(fieldReader, fieldSetter);
     }
@@ -47,10 +56,6 @@ public class FieldParserFactory {
             return anyFieldParser;
         }
         return fieldParser;
-    }
-
-    private boolean isPackedRepeatedField(FieldMetadata field) {
-        return field.isRepeated() && field.getProtoBufType().isPackable();
     }
 
     private <FieldType> IFieldParser wrapWithOneOfIfNecessary(

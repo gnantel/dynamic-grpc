@@ -3,14 +3,18 @@ package com.gerardnantel.grpc.field.setter;
 import java.lang.reflect.Field;
 import java.lang.reflect.RecordComponent;
 
-/** A decoded value belongs either to a mutable instance field or to a canonical constructor argument, never to a record's final field. */
+/** Reads and writes a decoded value in either an instance field or a constructor argument array. */
 public final class DecodedFieldAccessor {
     private final Field field;
-    private final int componentIndex;
+    private final int argumentIndex;
 
     public DecodedFieldAccessor(Field field) {
+        this(field, componentIndex(field));
+    }
+
+    public DecodedFieldAccessor(Field field, int argumentIndex) {
         this.field = field;
-        componentIndex = componentIndex(field);
+        this.argumentIndex = argumentIndex;
     }
 
     private static int componentIndex(Field field) {
@@ -27,18 +31,18 @@ public final class DecodedFieldAccessor {
     }
 
     public Object read(Object target) throws IllegalAccessException {
-        return isInstanceField() ? field.get(target) : ((Object[]) target)[componentIndex];
+        return isInstanceField() ? field.get(target) : ((Object[]) target)[argumentIndex];
     }
 
     private boolean isInstanceField() {
-        return componentIndex < 0;
+        return argumentIndex < 0;
     }
 
     public void write(Object target, Object value) throws IllegalAccessException {
         if (isInstanceField()) {
             field.set(target, value);
         } else {
-            ((Object[]) target)[componentIndex] = value;
+            ((Object[]) target)[argumentIndex] = value;
         }
     }
 }

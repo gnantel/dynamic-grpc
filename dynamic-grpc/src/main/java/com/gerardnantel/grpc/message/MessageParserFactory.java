@@ -32,19 +32,24 @@ public class MessageParserFactory {
                 FieldMetadata::getFieldNumber
         );
         Supplier<IUnknownFieldParser> unknownFieldParserFactory = messageMetadata.unknownFieldTarget()
-                .map(this::createPreservingParserSupplier)
+                .map(target -> createPreservingParserSupplier(messageMetadata, target))
                 .orElse(() -> IUnknownFieldParser.DISCARD);
         return new MessageParser<>(
                 (Class<MessageType>) messageMetadata.getRawType(),
                 fieldParsers,
                 messageFactory,
                 unknownFieldParserFactory,
-                messageMetadata.recordConstructor()
+                messageMetadata.recordConstructor(),
+                messageMetadata.explicitConstructor()
         );
     }
 
-    private Supplier<IUnknownFieldParser> createPreservingParserSupplier(Field target) {
-        IFieldSetter<UnknownFieldSet> setter = fieldSetterFactory.create(target, TypeToken.of(UnknownFieldSet.class));
+    private Supplier<IUnknownFieldParser> createPreservingParserSupplier(MessageMetadata messageMetadata, Field target) {
+        IFieldSetter<UnknownFieldSet> setter = fieldSetterFactory.create(
+                target,
+                TypeToken.of(UnknownFieldSet.class),
+                messageMetadata.decodedFieldAccessor(target)
+        );
         return () -> IUnknownFieldParser.preserving(setter);
     }
 }

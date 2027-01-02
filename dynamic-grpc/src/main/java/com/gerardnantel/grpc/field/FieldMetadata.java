@@ -88,6 +88,10 @@ public class FieldMetadata {
         return isRepeatedCollectionType(field.getType()) || isRepeatedArray();
     }
 
+    public boolean acceptsPackedEncoding() {
+        return isRepeated() && protoBufType.isPackable();
+    }
+
     public static boolean isRepeatedCollectionType(Class<?> type) {
         return List.class.isAssignableFrom(type) || Set.class.isAssignableFrom(type);
     }

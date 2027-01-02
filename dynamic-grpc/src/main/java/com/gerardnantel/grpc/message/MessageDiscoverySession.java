@@ -56,8 +56,15 @@ public final class MessageDiscoverySession {
     }
 
     public void commit() {
+        bindExplicitConstructors();
         sharedMetadataRegistry.registerMessageTypesFrom(discoveredMetadataRegistry, newMessageTypes);
         parserRegistryPopulator.addMessageTypes(newMessageTypes);
         writerRegistryPopulator.addMessageTypes(newMessageTypes);
+    }
+
+    private void bindExplicitConstructors() {
+        for (Type type : newMessageTypes) {
+            discoveredMetadataRegistry.getForType(type).bindExplicitConstructor();
+        }
     }
 }
